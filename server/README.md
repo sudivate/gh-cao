@@ -2845,8 +2845,9 @@ The Container Apps review bundle uses one hosted Go replica with managed HTTPS
 ingress, private PostgreSQL canonical and operational storage, scoped Key Vault
 references, managed-identity ACR pulls, separate provisioning/ingestion jobs and
 Log Analytics. The base profile uses Actions snapshots and public OAuth ingress;
-it does not provision Redis or Application Insights or support collector
-acquisition, OTLP or base ADX analytics.
+it does not provision Redis or support collector acquisition or base ADX
+analytics. Application Insights is provisioned only with
+`features.telemetry: otlp`.
 
 Built dashboard assets, OAuth, query APIs and revision events stay on one origin.
 GitHub remains the identity/membership provider; tokens and database credentials
@@ -3679,13 +3680,16 @@ is not instrumented, not that pauses are zero.
 
 There is no Azure-specific exporter linked into the binary. To ship telemetry to
 Application Insights, point `OTEL_EXPORTER_OTLP_ENDPOINT` at an OpenTelemetry
-Collector configured with the `azuremonitorexporter`; supply that collector's
-Application Insights connection string from its secret manager. The
+Collector that forwards to Azure Monitor. The
 `APPLICATIONINSIGHTS_CONNECTION_STRING` alone does not activate Go exports or
-configure an external collector. The base Container Apps review bundle supports
-Log Analytics container logs, not OTLP or Application Insights; generic
-operator-managed telemetry is a separate deployment choice, not a feature
-enabled by that bundle. Telemetry delivery is not a request-readiness dependency.
+configure an external collector. The Container Apps review bundle with
+`features.telemetry: otlp` provisions that path: an internal collector that
+exports to Azure Monitor's native OTLP data collection endpoint with a
+managed identity (no connection string), plus Application Insights and an
+Azure Monitor workspace. It sets the OTLP endpoint for the dashboard and
+ingestion job; logs still require `CAO_OTEL_LOGS_ENABLED=true`. Without that
+feature the bundle supports only Log Analytics container logs. Telemetry
+delivery is not a request-readiness dependency.
 
 ## Security boundaries
 

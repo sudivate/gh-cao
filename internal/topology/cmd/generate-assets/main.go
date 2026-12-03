@@ -82,6 +82,7 @@ func compileContainerApps() error {
 		"provisioning.bicep": "../../server/azure/provisioning.bicep",
 		"ingestion.bicep":    "../../server/azure/ingestion.bicep",
 		"worker-roles.bicep": "../../server/azure/worker-roles.bicep",
+		"telemetry.bicep":    "assets/container-apps/telemetry.bicep",
 	})
 }
 

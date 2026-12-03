@@ -73,7 +73,18 @@ func TestContainerAppsValidation(t *testing.T) {
 		{"collector", func(r *Requirements) { r.Features.Acquisition = "collector" }, "Actions snapshots only"},
 		{"private", func(r *Requirements) { r.Features.Ingress = "private" }, "Actions snapshots only"},
 		{"adx", func(r *Requirements) { r.Features.Analytics = "adx" }, "Actions snapshots only"},
-		{"telemetry", func(r *Requirements) { r.Features.Telemetry = "otlp" }, "Actions snapshots only"},
+		{"telemetry-without-collector-image", func(r *Requirements) { r.Features.Telemetry = "otlp" }, "telemetryCollectorImage requires an immutable"},
+		{"telemetry-mutable-collector-image", func(r *Requirements) {
+			r.Features.Telemetry = "otlp"
+			r.Azure.Parameters["telemetryCollectorImage"] = "otel/opentelemetry-collector-contrib:latest"
+		}, "telemetryCollectorImage requires an immutable"},
+		{"telemetry-enabled-parameter", func(r *Requirements) {
+			r.Features.Telemetry = "otlp"
+			r.Azure.Parameters["telemetryEnabled"] = true
+		}, "derived from features.telemetry"},
+		{"collector-image-without-telemetry", func(r *Requirements) {
+			r.Azure.Parameters["telemetryCollectorImage"] = "examplecaoacr.azurecr.io/otelcol@sha256:" + strings.Repeat("a", 64)
+		}, "requires features.telemetry: otlp"},
 		{"lake-without-secrets", func(r *Requirements) { r.Features.SessionDataLake = true }, "SEC-VAULT-001"},
 		{"gateway-without-secrets", func(r *Requirements) { r.Features.WebhookGateway = true }, "SEC-VAULT-001"},
 		{"vm-hosts", func(r *Requirements) { r.Azure.Hosts = &Hosts{} }, "azure.hosts"},
@@ -196,6 +207,44 @@ func TestContainerAppsBundleAndActivation(t *testing.T) {
 	}
 }
 
+func TestContainerAppsOTLPTelemetry(t *testing.T) {
+	input := containerAppsRequirements(t)
+	input.Features.Telemetry = "otlp"
+	input.Azure.Parameters["telemetryCollectorImage"] = "examplecaoacr.azurecr.io/otelcol@sha256:" + strings.Repeat("b", 64)
+	content, err := yaml.Marshal(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, graph, err := filesFor(context.Background(), content)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var raw struct {
+		Parameters map[string]struct {
+			Value any `json:"value"`
+		} `json:"parameters"`
+	}
+	if err := json.Unmarshal(files["parameters.json"], &raw); err != nil {
+		t.Fatal(err)
+	}
+	if raw.Parameters["telemetryEnabled"].Value != true || raw.Parameters["telemetryCollectorImage"].Value != input.Azure.Parameters["telemetryCollectorImage"] {
+		t.Fatal("telemetry parameters not derived from features.telemetry")
+	}
+	index := slices.IndexFunc(graph.Nodes, func(n Node) bool { return n.ID == "telemetry-pipeline" })
+	if index < 0 || !slices.Equal(slices.Sorted(slices.Values(graph.Nodes[index].DependsOn)), []string{"job-environment", "monitoring", "registry"}) {
+		t.Fatal("missing telemetry pipeline dependency")
+	}
+	for _, consumer := range []string{"dashboard", "snapshot-ingestion"} {
+		node := graph.Nodes[slices.IndexFunc(graph.Nodes, func(n Node) bool { return n.ID == consumer })]
+		if !slices.Contains(node.DependsOn, "telemetry-pipeline") {
+			t.Fatalf("%s must depend on the telemetry pipeline", consumer)
+		}
+	}
+	if !strings.Contains(string(files["MANIFEST.md"]), "OpenTelemetry Collector") {
+		t.Fatal("architecture omits the telemetry collector")
+	}
+}
+
 func TestContainerAppsCompiledContract(t *testing.T) {
 	files, err := deploymentFiles(Features{Deployment: "azure-container-apps"})
 	if err != nil {
@@ -214,13 +263,14 @@ func TestContainerAppsCompiledContract(t *testing.T) {
 	}
 	var resources []struct {
 		Type       string         `json:"type"`
+		Name       string         `json:"name"`
 		Condition  string         `json:"condition"`
 		Properties map[string]any `json:"properties"`
 	}
 	if err := json.Unmarshal(compiled.Resources, &resources); err != nil {
 		t.Fatal(err)
 	}
-	var web, environment map[string]any
+	var web, environment, telemetry map[string]any
 	for _, resource := range resources {
 		switch resource.Type {
 		case "Microsoft.App/containerApps":
@@ -230,10 +280,31 @@ func TestContainerAppsCompiledContract(t *testing.T) {
 			web = resource.Properties
 		case "Microsoft.App/managedEnvironments":
 			environment = resource.Properties
+		case "Microsoft.Resources/deployments":
+			if resource.Name == "container-apps-telemetry" {
+				if resource.Condition != "[parameters('telemetryEnabled')]" {
+					t.Fatal("telemetry pipeline is not gated by features.telemetry")
+				}
+				telemetry = resource.Properties
+			}
 		}
 	}
-	if web == nil || environment == nil {
-		t.Fatal("missing web app or environment")
+	if web == nil || environment == nil || telemetry == nil {
+		t.Fatal("missing web app, environment or telemetry pipeline")
+	}
+	telemetryTemplate, err := json.Marshal(telemetry["template"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, required := range []string{`"external":false`, `"Microsoft-OTel-Traces-Spans"`, `"Custom-Metrics-Otel"`, `"DisableLocalAuth":true`, "3913510d-42f4-4e42-8a64-420c390055eb"} {
+		if !bytes.Contains(telemetryTemplate, []byte(required)) {
+			t.Fatalf("telemetry pipeline contract omits %s", required)
+		}
+	}
+	for _, forbidden := range []string{"InstrumentationKey", "ConnectionString", "listKeys"} {
+		if bytes.Contains(telemetryTemplate, []byte(forbidden)) {
+			t.Fatalf("telemetry pipeline must use managed identity, not %s", forbidden)
+		}
 	}
 	configuration := web["configuration"].(map[string]any)
 	ingress := configuration["ingress"].(map[string]any)
@@ -264,6 +335,9 @@ func TestContainerAppsCompiledContract(t *testing.T) {
 		if env[forbidden] != nil {
 			t.Fatalf("web received bootstrap credentials: %s", forbidden)
 		}
+	}
+	if env["OTEL_EXPORTER_OTLP_ENDPOINT"]["value"] != "[if(parameters('telemetryEnabled'), variables('telemetryEndpoint'), '')]" || env["CAO_OTEL_LOGS_ENABLED"] != nil {
+		t.Fatal("OTLP export must be gated by features.telemetry with logs left opt-in")
 	}
 	// Compare the entire compiled contract, not just its parameter names.
 	embedded, err := assets.ReadFile("assets/container-apps/main.generated.json")

@@ -134,6 +134,17 @@ func containerAppsArchitecture(f Features) string {
 		"  vault -->|runtime URL ONLY| ingestion",
 		"  environment --> monitoring",
 	}
+	if f.Telemetry == "otlp" {
+		lines = append(lines,
+			`  otelcol["OpenTelemetry Collector<br/>internal-only ingress, own managed identity"]`,
+			`  appinsights["Application Insights + Azure Monitor workspace<br/>via DCE/DCR native OTLP"]`,
+			"  dashboard -->|OTLP/HTTP, in-environment| otelcol",
+			"  ingestion -->|OTLP/HTTP, in-environment| otelcol",
+			"  registry --> otelcol",
+			"  otelcol -->|Entra token, Monitoring Metrics Publisher on DCR only| appinsights",
+			"  appinsights --> monitoring",
+		)
+	}
 	lines = append(lines, optionalArchitecture(f)...)
 	return strings.Join(append(lines, agentMCPArchitecture(f)...), "\n")
 }

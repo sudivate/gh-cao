@@ -57,8 +57,9 @@ setup, schema bootstrap, TLS and evidence ingestion are explicit runbook steps.
 Existing vaults are external prerequisites, not free or verified resources.
 
 The supported profiles allow explicitly selected verified snapshots. Container Apps may additionally
-stage explicitly selected archive and gateway infrastructure; the base profile
-does not support collector acquisition, OTLP or base ADX analytics.
+stage explicitly selected archive and gateway infrastructure and, with
+`features.telemetry: otlp`, an Azure Monitor telemetry pipeline; the base
+profile does not support collector acquisition or base ADX analytics.
 Incompatible combinations fail rather than carrying hidden full-stack services.
 These are explicitly acquired operational inputs, not
 the public synthetic Pages demo. Production serves the complete Go/PostgreSQL
@@ -218,7 +219,11 @@ list are supplied when omitted; allow at least one organization, team or user.
 `azure.secretVaultId`. Optional secure parameters use the same mechanism.
 
 The Container Apps profile supports public OAuth ingress and explicitly selected snapshots,
-not collector acquisition, private ingress, OTLP or base ADX analytics.
+not collector acquisition, private ingress or base ADX analytics. It alone
+supports `features.telemetry: otlp`, which requires an immutable
+`telemetryCollectorImage` and adds Application Insights, an Azure Monitor
+workspace, a native OTLP data collection endpoint/rule and an internal
+managed-identity OpenTelemetry Collector (see the Azure guide).
 Optional archive/gateway infrastructure has its own explicit activation gates
 and does not broaden this runtime contract.
 

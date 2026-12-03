@@ -36,7 +36,17 @@ func solveContainerApps(ctx context.Context, input Requirements) (Solution, erro
 		}
 	}
 	registry, _ := value("containerRegistryName").(string)
-	for _, name := range []string{"dashboardImage", "provisioningImage", "ingestionImage"} {
+	images := []string{"dashboardImage", "provisioningImage", "ingestionImage"}
+	if _, exists := parameters["telemetryEnabled"]; exists {
+		return result, fmt.Errorf("telemetryEnabled is derived from features.telemetry; remove the parameter")
+	}
+	if input.Features.Telemetry == "otlp" {
+		parameters["telemetryEnabled"] = Parameter{Value: true}
+		images = append(images, "telemetryCollectorImage")
+	} else if _, exists := parameters["telemetryCollectorImage"]; exists {
+		return result, fmt.Errorf("telemetryCollectorImage requires features.telemetry: otlp")
+	}
+	for _, name := range images {
 		image, _ := value(name).(string)
 		prefix := strings.ToLower(registry) + ".azurecr.io/"
 		if !strings.HasPrefix(image, prefix) || !match(`^[a-z0-9][a-z0-9._/-]*@sha256:[a-f0-9]{64}$`, strings.TrimPrefix(image, prefix)) {

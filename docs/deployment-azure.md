@@ -46,13 +46,28 @@ for the complete parameter and activation contract.
 | Azure Container Registry | Operator-approved, immutable dashboard, provisioning and ingestion images |
 | VNet, delegated subnets and private DNS | Private database connectivity with separately verified ingress proxy peers |
 | Log Analytics | Container logs, not canonical data or evidence of application telemetry delivery |
+| Optional telemetry pipeline (`features.telemetry: otlp`) | Application Insights, Azure Monitor workspace, native OTLP data collection endpoint/rule and an internal OpenTelemetry Collector using managed identity |
 
 The base profile uses public OAuth ingress and explicitly selected verified
 snapshots. It provisions neither Redis nor Application Insights. Optional
 session-lake and webhook-gateway infrastructure remains separately selected
 and staged; it grants no runtime activation or broader authority. The base
-profile does not support collector acquisition, OTLP or base ADX analytics.
+profile does not support collector acquisition or base ADX analytics.
 Unsupported feature combinations fail closed.
+
+### Application telemetry
+
+Set `features.telemetry: otlp` and `telemetryCollectorImage` (an immutable ACR
+digest of a reviewed `otel/opentelemetry-collector-contrib` 0.148.0+ release)
+to send traces, metrics and opt-in logs to Azure Monitor. The dashboard and
+ingestion job export OTLP/HTTP to an internal-only collector app; the
+collector signs requests to the data collection endpoint with its own
+user-assigned identity, scoped to Monitoring Metrics Publisher on the rule.
+No instrumentation keys or connection strings are generated. Traces and logs
+appear in Application Insights (backed by Log Analytics); metrics land in the
+Azure Monitor workspace. Logs remain off unless `CAO_OTEL_LOGS_ENABLED=true` is
+separately configured. Offline generation does not prove delivery; verify data
+in Application Insights after deployment.
 
 Keep GitHub user/organization/team authorization explicit. The browser never
 receives database credentials or GitHub tokens and never falls back to Pages,

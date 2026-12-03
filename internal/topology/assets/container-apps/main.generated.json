@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.49.2.45890",
-      "templateHash": "4438590814747222826"
+      "templateHash": "14803765157899396110"
     }
   },
   "parameters": {
@@ -108,9 +108,39 @@
       "type": "int",
       "minValue": 7,
       "maxValue": 3650
+    },
+    "telemetryEnabled": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "Solver-derived from features.telemetry: otlp; do not set directly."
+      }
+    },
+    "telemetryCollectorImage": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Reviewed OpenTelemetry Collector contrib image pinned by digest in the selected ACR; required when telemetryEnabled."
+      }
     }
   },
   "variables": {
+    "telemetryCollectorName": "[format('{0}-otelcol', parameters('deploymentName'))]",
+    "telemetryEndpoint": "[format('http://{0}', variables('telemetryCollectorName'))]",
+    "ingestionOtlpEnvironment": [
+      {
+        "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+        "value": "[variables('telemetryEndpoint')]"
+      },
+      {
+        "name": "OTEL_EXPORTER_OTLP_PROTOCOL",
+        "value": "http/protobuf"
+      },
+      {
+        "name": "OTEL_SERVICE_NAME",
+        "value": "cao-ingest"
+      }
+    ],
     "postgresUrlSecretName": "cao-postgres-runtime-url",
     "operationalCacheMaxBytes": 33554432,
     "operationalCacheMaxValueBytes": 4194304,
@@ -444,6 +474,18 @@
                 {
                   "name": "CAO_OPERATIONAL_PROTECTED_MAX_ENTRIES",
                   "value": "[string(variables('operationalProtectedMaxEntries'))]"
+                },
+                {
+                  "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+                  "value": "[if(parameters('telemetryEnabled'), variables('telemetryEndpoint'), '')]"
+                },
+                {
+                  "name": "OTEL_EXPORTER_OTLP_PROTOCOL",
+                  "value": "http/protobuf"
+                },
+                {
+                  "name": "OTEL_SERVICE_NAME",
+                  "value": "cao-dashboard"
                 }
               ],
               "resources": {
@@ -483,6 +525,7 @@
         "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-web-identity', parameters('deploymentName')))]",
         "[resourceId('Microsoft.ContainerRegistry/registries', parameters('containerRegistryName'))]",
         "[resourceId('Microsoft.Resources/deployments', 'container-apps-web-roles')]",
+        "[resourceId('Microsoft.Resources/deployments', 'container-apps-telemetry')]",
         "[resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName'))]"
       ]
     },
@@ -631,6 +674,367 @@
       },
       "dependsOn": [
         "[resourceId('Microsoft.Network/virtualNetworks', format('{0}-vnet', parameters('deploymentName')))]"
+      ]
+    },
+    {
+      "condition": "[parameters('telemetryEnabled')]",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "container-apps-telemetry",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "namePrefix": {
+            "value": "[parameters('deploymentName')]"
+          },
+          "environmentName": {
+            "value": "[format('{0}-apps', parameters('deploymentName'))]"
+          },
+          "containerRegistryName": {
+            "value": "[parameters('containerRegistryName')]"
+          },
+          "logAnalyticsWorkspaceId": {
+            "value": "[resourceId('Microsoft.OperationalInsights/workspaces', format('{0}-logs', parameters('deploymentName')))]"
+          },
+          "collectorName": {
+            "value": "[variables('telemetryCollectorName')]"
+          },
+          "collectorImage": {
+            "value": "[parameters('telemetryCollectorImage')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.49.2.45890",
+              "templateHash": "1013865887942110520"
+            }
+          },
+          "parameters": {
+            "location": {
+              "type": "string"
+            },
+            "namePrefix": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 19
+            },
+            "environmentName": {
+              "type": "string"
+            },
+            "containerRegistryName": {
+              "type": "string"
+            },
+            "logAnalyticsWorkspaceId": {
+              "type": "string"
+            },
+            "collectorName": {
+              "type": "string",
+              "metadata": {
+                "description": "Collector Container App name; workloads reach it at http://<name> inside the environment."
+              }
+            },
+            "collectorImage": {
+              "type": "string",
+              "metadata": {
+                "description": "Reviewed OpenTelemetry Collector contrib image (0.148.0+ with azure_auth and cumulativetodelta), pinned by digest in the selected ACR."
+              }
+            }
+          },
+          "variables": {
+            "metricsStream": "Custom-Metrics-Otel",
+            "appInsightsReference": "applicationInsights"
+          },
+          "resources": [
+            {
+              "type": "Microsoft.Insights/components",
+              "apiVersion": "2020-02-02",
+              "name": "[format('{0}-insights', parameters('namePrefix'))]",
+              "location": "[parameters('location')]",
+              "kind": "other",
+              "properties": {
+                "Application_Type": "other",
+                "WorkspaceResourceId": "[parameters('logAnalyticsWorkspaceId')]",
+                "IngestionMode": "LogAnalytics",
+                "DisableLocalAuth": true
+              }
+            },
+            {
+              "type": "Microsoft.Monitor/accounts",
+              "apiVersion": "2023-04-03",
+              "name": "[format('{0}-metrics', parameters('namePrefix'))]",
+              "location": "[parameters('location')]"
+            },
+            {
+              "type": "Microsoft.Insights/dataCollectionEndpoints",
+              "apiVersion": "2024-03-11",
+              "name": "[format('{0}-otlp-dce', parameters('namePrefix'))]",
+              "location": "[parameters('location')]",
+              "properties": {
+                "networkAcls": {
+                  "publicNetworkAccess": "Enabled"
+                }
+              }
+            },
+            {
+              "type": "Microsoft.Insights/dataCollectionRules",
+              "apiVersion": "2024-03-11",
+              "name": "[format('{0}-otlp-dcr', parameters('namePrefix'))]",
+              "location": "[parameters('location')]",
+              "properties": {
+                "description": "CAO OTLP telemetry sent directly by the internal OpenTelemetry Collector.",
+                "dataCollectionEndpointId": "[resourceId('Microsoft.Insights/dataCollectionEndpoints', format('{0}-otlp-dce', parameters('namePrefix')))]",
+                "references": {
+                  "applicationInsights": [
+                    {
+                      "resourceId": "[resourceId('Microsoft.Insights/components', format('{0}-insights', parameters('namePrefix')))]",
+                      "name": "[variables('appInsightsReference')]"
+                    }
+                  ]
+                },
+                "directDataSources": {
+                  "otelMetrics": [
+                    {
+                      "name": "otelMetrics",
+                      "streams": [
+                        "[variables('metricsStream')]"
+                      ],
+                      "enrichWithResourceAttributes": [
+                        "*"
+                      ],
+                      "enrichWithReference": "[variables('appInsightsReference')]"
+                    }
+                  ],
+                  "otelLogs": [
+                    {
+                      "name": "otelLogs",
+                      "streams": [
+                        "Microsoft-OTel-Logs"
+                      ],
+                      "enrichWithResourceAttributes": [
+                        "*"
+                      ],
+                      "enrichWithReference": "[variables('appInsightsReference')]",
+                      "replaceResourceIdWithReference": true
+                    }
+                  ],
+                  "otelTraces": [
+                    {
+                      "name": "otelTraces",
+                      "streams": [
+                        "Microsoft-OTel-Traces-Spans",
+                        "Microsoft-OTel-Traces-Events",
+                        "Microsoft-OTel-Traces-Resources"
+                      ],
+                      "enrichWithResourceAttributes": [
+                        "*"
+                      ],
+                      "enrichWithReference": "[variables('appInsightsReference')]",
+                      "replaceResourceIdWithReference": true
+                    }
+                  ]
+                },
+                "destinations": {
+                  "monitoringAccounts": [
+                    {
+                      "accountResourceId": "[resourceId('Microsoft.Monitor/accounts', format('{0}-metrics', parameters('namePrefix')))]",
+                      "name": "metrics"
+                    }
+                  ],
+                  "logAnalytics": [
+                    {
+                      "workspaceResourceId": "[parameters('logAnalyticsWorkspaceId')]",
+                      "name": "logs"
+                    }
+                  ]
+                },
+                "dataFlows": [
+                  {
+                    "streams": [
+                      "[variables('metricsStream')]"
+                    ],
+                    "destinations": [
+                      "metrics"
+                    ]
+                  },
+                  {
+                    "streams": [
+                      "Microsoft-OTel-Logs",
+                      "Microsoft-OTel-Traces-Spans",
+                      "Microsoft-OTel-Traces-Events",
+                      "Microsoft-OTel-Traces-Resources"
+                    ],
+                    "destinations": [
+                      "logs"
+                    ]
+                  }
+                ]
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Insights/dataCollectionEndpoints', format('{0}-otlp-dce', parameters('namePrefix')))]",
+                "[resourceId('Microsoft.Insights/components', format('{0}-insights', parameters('namePrefix')))]",
+                "[resourceId('Microsoft.Monitor/accounts', format('{0}-metrics', parameters('namePrefix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+              "apiVersion": "2023-01-31",
+              "name": "[format('{0}-otelcol-identity', parameters('namePrefix'))]",
+              "location": "[parameters('location')]"
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.ContainerRegistry/registries', parameters('containerRegistryName'))]",
+              "name": "[guid(resourceId('Microsoft.ContainerRegistry/registries', parameters('containerRegistryName')), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-otelcol-identity', parameters('namePrefix'))), 'AcrPull')]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d')]",
+                "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-otelcol-identity', parameters('namePrefix'))), '2023-01-31').principalId]",
+                "principalType": "ServicePrincipal"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-otelcol-identity', parameters('namePrefix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix')))]",
+              "name": "[guid(resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix'))), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-otelcol-identity', parameters('namePrefix'))), 'Monitoring Metrics Publisher')]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '3913510d-42f4-4e42-8a64-420c390055eb')]",
+                "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-otelcol-identity', parameters('namePrefix'))), '2023-01-31').principalId]",
+                "principalType": "ServicePrincipal"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-otelcol-identity', parameters('namePrefix')))]",
+                "[resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.App/containerApps",
+              "apiVersion": "2024-03-01",
+              "name": "[parameters('collectorName')]",
+              "location": "[parameters('location')]",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-otelcol-identity', parameters('namePrefix'))))]": {}
+                }
+              },
+              "properties": {
+                "managedEnvironmentId": "[resourceId('Microsoft.App/managedEnvironments', parameters('environmentName'))]",
+                "workloadProfileName": "Consumption",
+                "configuration": {
+                  "activeRevisionsMode": "Single",
+                  "ingress": {
+                    "external": false,
+                    "targetPort": 4318,
+                    "transport": "http",
+                    "allowInsecure": true
+                  },
+                  "registries": [
+                    {
+                      "server": "[reference(resourceId('Microsoft.ContainerRegistry/registries', parameters('containerRegistryName')), '2023-07-01').loginServer]",
+                      "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-otelcol-identity', parameters('namePrefix')))]"
+                    }
+                  ]
+                },
+                "template": {
+                  "scale": {
+                    "minReplicas": 1,
+                    "maxReplicas": 1
+                  },
+                  "containers": [
+                    {
+                      "name": "otelcol",
+                      "image": "[parameters('collectorImage')]",
+                      "args": [
+                        "--config=env:CAO_OTELCOL_CONFIG"
+                      ],
+                      "env": [
+                        {
+                          "name": "CAO_OTELCOL_CONFIG",
+                          "value": "[string(createObject('extensions', createObject('health_check', createObject('endpoint', '0.0.0.0:13133'), 'azure_auth', createObject('managed_identity', createObject('client_id', reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-otelcol-identity', parameters('namePrefix'))), '2023-01-31').clientId), 'scopes', createArray('https://monitor.azure.com/.default'))), 'receivers', createObject('otlp', createObject('protocols', createObject('http', createObject('endpoint', '0.0.0.0:4318')))), 'processors', createObject('memory_limiter', createObject('check_interval', '1s', 'limit_percentage', 80, 'spike_limit_percentage', 20), 'cumulativetodelta', createObject(), 'batch', createObject()), 'exporters', createObject('otlphttp/azuremonitor', createObject('traces_endpoint', format('{0}/{1}/Microsoft-OTLP-Traces/otlp/v1/traces', reference(resourceId('Microsoft.Insights/dataCollectionEndpoints', format('{0}-otlp-dce', parameters('namePrefix'))), '2024-03-11').logsIngestion.endpoint, format('datacollectionRules/{0}/streams', reference(resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix'))), '2024-03-11').immutableId)), 'logs_endpoint', format('{0}/{1}/Microsoft-OTLP-Logs/otlp/v1/logs', reference(resourceId('Microsoft.Insights/dataCollectionEndpoints', format('{0}-otlp-dce', parameters('namePrefix'))), '2024-03-11').logsIngestion.endpoint, format('datacollectionRules/{0}/streams', reference(resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix'))), '2024-03-11').immutableId)), 'metrics_endpoint', format('{0}/{1}/{2}/otlp/v1/metrics', reference(resourceId('Microsoft.Insights/dataCollectionEndpoints', format('{0}-otlp-dce', parameters('namePrefix'))), '2024-03-11').metricsIngestion.endpoint, format('datacollectionRules/{0}/streams', reference(resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix'))), '2024-03-11').immutableId), variables('metricsStream')), 'auth', createObject('authenticator', 'azure_auth'))), 'service', createObject('extensions', createArray('health_check', 'azure_auth'), 'pipelines', createObject('traces', createObject('receivers', createArray('otlp'), 'processors', createArray('memory_limiter', 'batch'), 'exporters', createArray('otlphttp/azuremonitor')), 'metrics', createObject('receivers', createArray('otlp'), 'processors', createArray('memory_limiter', 'cumulativetodelta', 'batch'), 'exporters', createArray('otlphttp/azuremonitor')), 'logs', createObject('receivers', createArray('otlp'), 'processors', createArray('memory_limiter', 'batch'), 'exporters', createArray('otlphttp/azuremonitor'))))))]"
+                        }
+                      ],
+                      "resources": {
+                        "cpu": "[json('0.5')]",
+                        "memory": "1Gi"
+                      },
+                      "probes": [
+                        {
+                          "type": "Startup",
+                          "httpGet": {
+                            "path": "/",
+                            "port": 13133
+                          },
+                          "periodSeconds": 5,
+                          "failureThreshold": 60
+                        },
+                        {
+                          "type": "Liveness",
+                          "httpGet": {
+                            "path": "/",
+                            "port": 13133
+                          },
+                          "periodSeconds": 30
+                        },
+                        {
+                          "type": "Readiness",
+                          "httpGet": {
+                            "path": "/",
+                            "port": 13133
+                          },
+                          "periodSeconds": 10
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "dependsOn": [
+                "[extensionResourceId(resourceId('Microsoft.ContainerRegistry/registries', parameters('containerRegistryName')), 'Microsoft.Authorization/roleAssignments', guid(resourceId('Microsoft.ContainerRegistry/registries', parameters('containerRegistryName')), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-otelcol-identity', parameters('namePrefix'))), 'AcrPull'))]",
+                "[resourceId('Microsoft.Insights/dataCollectionEndpoints', format('{0}-otlp-dce', parameters('namePrefix')))]",
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-otelcol-identity', parameters('namePrefix')))]",
+                "[extensionResourceId(resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix'))), 'Microsoft.Authorization/roleAssignments', guid(resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix'))), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-otelcol-identity', parameters('namePrefix'))), 'Monitoring Metrics Publisher'))]",
+                "[resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix')))]"
+              ]
+            }
+          ],
+          "outputs": {
+            "otlpEndpoint": {
+              "type": "string",
+              "value": "[format('http://{0}', parameters('collectorName'))]"
+            },
+            "applicationInsightsName": {
+              "type": "string",
+              "value": "[format('{0}-insights', parameters('namePrefix'))]"
+            },
+            "dataCollectionRuleId": {
+              "type": "string",
+              "value": "[resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix')))]"
+            },
+            "azureMonitorWorkspaceId": {
+              "type": "string",
+              "value": "[resourceId('Microsoft.Monitor/accounts', format('{0}-metrics', parameters('namePrefix')))]"
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.App/managedEnvironments', format('{0}-apps', parameters('deploymentName')))]",
+        "[resourceId('Microsoft.ContainerRegistry/registries', parameters('containerRegistryName'))]",
+        "[resourceId('Microsoft.OperationalInsights/workspaces', format('{0}-logs', parameters('deploymentName')))]"
       ]
     },
     {
@@ -1010,7 +1414,8 @@
           },
           "postgresRunRetentionDays": {
             "value": "[parameters('postgresRunRetentionDays')]"
-          }
+          },
+          "otlpEnvironment": "[if(parameters('telemetryEnabled'), createObject('value', variables('ingestionOtlpEnvironment')), createObject('value', createArray()))]"
         },
         "template": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
@@ -1019,7 +1424,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.49.2.45890",
-              "templateHash": "10087756060864633620"
+              "templateHash": "11078212008675595159"
             }
           },
           "parameters": {
@@ -1058,6 +1463,13 @@
             "canonicalNamespace": {
               "type": "string",
               "defaultValue": "azure-dashboard"
+            },
+            "otlpEnvironment": {
+              "type": "array",
+              "defaultValue": [],
+              "metadata": {
+                "description": "Optional non-secret OTEL_* environment entries; authentication belongs to the receiving collector."
+              }
             }
           },
           "resources": [
@@ -1119,20 +1531,7 @@
                         "--namespace",
                         "[parameters('canonicalNamespace')]"
                       ],
-                      "env": [
-                        {
-                          "name": "CAO_POSTGRES_URL",
-                          "secretRef": "cao-postgres-url"
-                        },
-                        {
-                          "name": "CAO_POSTGRES_RUN_RETENTION_DAYS",
-                          "value": "[string(parameters('postgresRunRetentionDays'))]"
-                        },
-                        {
-                          "name": "CAO_POSTGRES_LINKED_RETENTION_DAYS",
-                          "value": "[string(parameters('postgresRunRetentionDays'))]"
-                        }
-                      ],
+                      "env": "[concat(createArray(createObject('name', 'CAO_POSTGRES_URL', 'secretRef', 'cao-postgres-url'), createObject('name', 'CAO_POSTGRES_RUN_RETENTION_DAYS', 'value', string(parameters('postgresRunRetentionDays'))), createObject('name', 'CAO_POSTGRES_LINKED_RETENTION_DAYS', 'value', string(parameters('postgresRunRetentionDays')))), parameters('otlpEnvironment'))]",
                       "resources": {
                         "cpu": "[json('1.0')]",
                         "memory": "2Gi"
@@ -1242,6 +1641,7 @@
         "[resourceId('Microsoft.App/managedEnvironments', format('{0}-apps', parameters('deploymentName')))]",
         "[resourceId('Microsoft.ContainerRegistry/registries', parameters('containerRegistryName'))]",
         "secrets",
+        "[resourceId('Microsoft.Resources/deployments', 'container-apps-telemetry')]",
         "[resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName'))]"
       ]
     },
@@ -1354,6 +1754,14 @@
     "ingestionJobName": {
       "type": "string",
       "value": "[reference(resourceId('Microsoft.Resources/deployments', 'container-apps-ingestion'), '2025-04-01').outputs.jobName.value]"
+    },
+    "applicationInsightsName": {
+      "type": "string",
+      "value": "[if(parameters('telemetryEnabled'), reference(resourceId('Microsoft.Resources/deployments', 'container-apps-telemetry'), '2025-04-01').outputs.applicationInsightsName.value, '')]"
+    },
+    "telemetryOtlpEndpoint": {
+      "type": "string",
+      "value": "[if(parameters('telemetryEnabled'), reference(resourceId('Microsoft.Resources/deployments', 'container-apps-telemetry'), '2025-04-01').outputs.otlpEndpoint.value, '')]"
     }
   }
 }
