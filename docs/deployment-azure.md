@@ -65,9 +65,24 @@ collector signs requests to the data collection endpoint with its own
 user-assigned identity, scoped to Monitoring Metrics Publisher on the rule.
 No instrumentation keys or connection strings are generated. Traces and logs
 appear in Application Insights (backed by Log Analytics); metrics land in the
-Azure Monitor workspace. Logs remain off unless `CAO_OTEL_LOGS_ENABLED=true` is
-separately configured. Offline generation does not prove delivery; verify data
-in Application Insights after deployment:
+Azure Monitor workspace. Offline generation does not prove delivery; verify
+data in Application Insights after deployment.
+
+Optional `telemetry*` parameters (all require `features.telemetry: otlp`):
+
+| Parameter | Default | Effect |
+|-----------|---------|--------|
+| `telemetryTraceSamplePercent` | `100` | Parent-based trace ratio. Sampled counts are not extrapolated, so count-based alerts see kept spans only. |
+| `telemetryLogsEnabled` | `false` | Sets `CAO_OTEL_LOGS_ENABLED`. Review log content before enabling. |
+| `telemetryMetricsTemporality` | `cumulative` | `cumulative`, `delta` or `lowmemory`. |
+| `telemetryActionGroupId` | empty | Existing action group notified by the generated alerts. |
+| `telemetryAvailabilityTestEnabled` | `false` | Standard webtest on `/api/health`. Leave off while external requests return 421 behind the ingress proxy. |
+
+The pipeline also deploys log alerts (failed requests, failed dependencies,
+ingestion failures, collector export errors), metric alerts (PostgreSQL CPU
+and storage, collector restarts), a `CAO operations` workbook and
+`cao-telemetry` diagnostic settings for PostgreSQL, Key Vault and Container
+Registry. Check:
 
 - Application Insights `requests` and `dependencies` show `cao-dashboard` and
   `cao-ingest` as `cloud_RoleName`; the underlying Log Analytics tables are

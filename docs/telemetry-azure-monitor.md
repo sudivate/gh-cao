@@ -39,7 +39,7 @@ cao-ingest (Container Apps job)┼─ OTLP/HTTP ─▶ internal OTel Collector �
   data collection rule.
 - Container console and system logs continue to flow to Log Analytics through
   the Container Apps environment diagnostic setting
-  (`ContainerAppConsoleLogs_CL`, `ContainerAppSystemLogs_CL`). They are not
+  (`ContainerAppConsoleLogs`, `ContainerAppSystemLogs`). They are not
   OpenTelemetry signals.
 
 ## Configuration surface
@@ -50,8 +50,11 @@ cao-ingest (Container Apps job)┼─ OTLP/HTTP ─▶ internal OTel Collector �
 | `OTEL_EXPORTER_OTLP_{TRACES,METRICS,LOGS}_ENDPOINT` | Per-signal override | Not set |
 | `OTEL_SERVICE_NAME` | `service.name` / App Insights `cloud_RoleName` | `cao-dashboard`, `cao-ingest` |
 | `OTEL_RESOURCE_ATTRIBUTES` | Extra resource attributes | Not set |
-| `OTEL_TRACES_SAMPLER` | SDK sampler | Not set (parent-based always-on) |
-| `CAO_OTEL_LOGS_ENABLED` | Enables OTLP log export | Not set (logs off) |
+| `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG` | SDK sampler and ratio | `parentbased_traceidratio`; ratio from `telemetryTraceSamplePercent` (default 100) |
+| `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | `cumulative`, `delta` or `lowmemory` | `telemetryMetricsTemporality` (default `cumulative`) |
+| `OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION` | `base2_exponential_bucket_histogram` opts into exponential histograms | Not set (explicit buckets) |
+| `CAO_OTEL_LOGS_ENABLED` | Enables OTLP log export | `telemetryLogsEnabled` (default `false`) |
+| `CONTAINER_APP_REPLICA_NAME`, `HOSTNAME` | `service.instance.id` / `cloud_RoleInstance` | Set by Container Apps |
 | `OTEL_SDK_DISABLED` | Disables every exporter | Not set |
 
 ## Captured today
@@ -66,7 +69,9 @@ These signals were observed end to end in a test subscription.
 | `cao-dashboard` | Client spans | `cao_dashboard.postgres.query` | App Insights `dependencies` |
 | `cao-ingest` | Internal span | `cao_dashboard.ingest.run` (revision, source count) | `OTelSpans` |
 | `cao-ingest` | Client spans | `cao_dashboard.postgres.query` | App Insights `dependencies` |
-| Both | Resource | `service.name`, `service.version`, SDK attributes | `OTelResources`, `cloud_RoleName` |
+| Both | Resource | `service.name`, `service.version`, `service.instance.id`, SDK attributes | `OTelResources`, `cloud_RoleName`, `cloud_RoleInstance` |
+| `cao-dashboard` | Sampling | `parentbased_traceidratio` at 50% kept 20 of 40 requests | App Insights `requests` |
+| Azure resources | Diagnostic settings | PostgreSQL `allLogs`, Key Vault `audit`, Container Registry `allLogs` | Log Analytics workspace |
 | Both | Metrics | `http.server.request.duration`, `http.server.request.body.size`, `http.server.response.body.size` | Azure Monitor workspace |
 | Both | Metrics | `db.client.operation.duration`, `cao_dashboard.postgres.query.count`, `cao_dashboard.postgres.query.duration` | Azure Monitor workspace |
 | Both | Metrics | Go runtime (`go.memory.*`, `go.goroutine.count`, `go.processor.limit`, GC) | Azure Monitor workspace |
@@ -79,6 +84,8 @@ that the verification deployment did not exercise.
 
 | Area | Spans | Metrics |
 |------|-------|---------|
+| GitHub and OAuth HTTP clients | `{METHOD} github`, `{METHOD} github-oauth` CLIENT spans with only method, `peer.service`, `server.address`, `server.port`, status and `error.type` | `http.client.request.duration` |
+| Failed spans | `exception` event with a bounded `exception.type` and the span's fixed status description | — |
 | Query engine | `cao_dashboard.query.execute` with cost and structure attributes (rows, bytes, joins, aggregates, push-down) | — |
 | Query cache | `cao_dashboard.query.cache.lookup`, `.store` | `cao_dashboard.query.cache.operations`, `.duration`, `.result.bytes`, `.retired` |
 | Authentication | `GET /auth/callback`, `cao_dashboard.auth.revalidate`, `cao_dashboard.auth.mcp`; `cao_dashboard.auth.decision` events | `cao_dashboard.auth.decision.count`, `cao_dashboard.auth.callback.count` |
@@ -98,8 +105,12 @@ The webhook gateway and collector worker are instrumented and call
 `telemetry.Setup`, but the Azure Container Apps base profile does not deploy
 them. Their OTLP wiring must be added when those workloads are staged.
 
-Application spans set an error status on failure (`SetStatus(codes.Error, …)`),
-so failed operations appear as failed requests and dependencies.
+Failed application spans set an error status and record an `exception` event
+through `telemetry.MarkSpanFailed`, so failures appear in App Insights
+`exceptions` as well as failed requests and dependencies. The event carries
+only a bounded type and the fixed status description, never the raw error text.
+The GitHub client transport does not use `otelhttp` because its spans record
+`url.full`, which contains repository paths and OAuth codes.
 
 ### Outside the Go server
 
@@ -107,30 +118,28 @@ so failed operations appear as failed requests and dependencies.
 |--------|-------------------|-----------------------|
 | gh-aw workflows (GitHub-hosted runners) | gh-aw OTLP spans when `GH_AW_DEFAULT_OTLP_ENDPOINT` is set; `central-agentic-ops.dispatcher` span from `shared/control.md`; optional Datadog, Grafana and Sentry fan-out | No |
 | Browser dashboard | `X-Trace-Id` / `X-Span-Id` response headers for correlation; no client SDK | No |
-| `cao-cli-relay` | None | No |
+| `cao-cli-relay` | None by design; host-side `cao_hostedcli.*` spans cover each relay run | Through `cao-dashboard` |
 | Azure platform resources | Container Apps console and system logs; Azure platform metrics (always available in Azure Monitor metrics) | Logs and platform metrics only |
 
-## Needs to be captured
+## Gap status
 
-Gaps are ordered by operational value. Items 1–6 are application changes in
-the Go server (planned as a follow-up); 7–12 are deployment or product
-decisions.
+Phase 2 (Go) and phase 3 (Azure profile) closed every gap that needs no
+product or privacy decision. Items 9 and 10 remain open.
 
-| # | Gap | Impact | Proposed change |
-|---|-----|--------|-----------------|
-| 1 | No outbound HTTP client spans. GitHub REST/GraphQL, OAuth token exchange and GitHub App calls create no `dependencies`. | Cannot see GitHub latency, failures or rate limiting in the application map. | Wrap outbound `http.Client` transports with `otelhttp.NewTransport`; keep URLs low-cardinality and never record tokens or query strings. |
-| 2 | Errors are not recorded as exceptions (`span.RecordError` is unused). | App Insights `exceptions` is empty; failures show only as status codes. | Call `RecordError` with sanitized, non-sensitive error types where `SetStatus(codes.Error)` is set today. |
-| 3 | No `service.instance.id`. | Replicas are indistinguishable (`cloud_RoleInstance`). | Set it from the Container Apps replica name (`CONTAINER_APP_REPLICA_NAME`) or `HOSTNAME`. |
-| 4 | No sampling configured in the Azure profile. | Every trace is exported; ingestion cost scales with traffic. | Set `OTEL_TRACES_SAMPLER=parentbased_traceidratio` with a reviewed `OTEL_TRACES_SAMPLER_ARG` per deployment. |
-| 5 | Explicit-bucket cumulative histograms, converted in the collector. | Works, but adds collector state and coarse percentiles. | Optionally select delta temporality and exponential histograms in the SDK. |
-| 6 | `cao-cli-relay` has no telemetry. | Relay failures are only visible in container logs. | Call `telemetry.Setup` and add relay request spans. |
-| 7 | OTLP logs are off in Azure. | App Insights `traces` is empty; logs exist only as container console text. | Decide per deployment whether to set `CAO_OTEL_LOGS_ENABLED=true`; review log content for sensitive data first. |
-| 8 | Webhook gateway and collector worker are not wired into the Azure profile. | Their existing instrumentation never reaches Azure. | Pass the collector endpoint and service names when those modules are staged. |
-| 9 | gh-aw workflow telemetry cannot reach Azure. The collector is internal-only. | No end-to-end view from dispatch to dashboard ingestion. | Add an authenticated, internet-reachable OTLP ingress (for example a separate collector using GitHub OIDC federation to Entra) or forward from an existing vendor; never expose an unauthenticated endpoint. |
-| 10 | No browser telemetry. | No page views, client timings or front-end errors. | Evaluate an OpenTelemetry Web or Application Insights JavaScript SDK behind the same origin; requires a privacy review and must not send tokens, prompts or record data. |
-| 11 | No diagnostic settings for PostgreSQL, Key Vault or Container Registry. | Slow queries, secret-access audit and image pulls are not in Log Analytics. | Add diagnostic settings to the workspace for those resources. |
-| 12 | No alerts, workbooks or availability tests. | Data is collected but nothing notifies operators. | Add alert rules (failed requests, ingestion failures, collector export errors, PostgreSQL saturation), an App Insights workbook and a standard availability test for `/api/health`. |
-
+| # | Gap | Status |
+|---|-----|--------|
+| 1 | No outbound HTTP client spans | Closed. `telemetry.ClientTransport` wraps the GitHub App, GitHub resource, native collection and OAuth clients. |
+| 2 | Errors not recorded as exceptions | Closed. `MarkSpanFailed` replaces bare `SetStatus(codes.Error)` and adds a bounded `exception` event. |
+| 3 | No `service.instance.id` | Closed. Uses `CONTAINER_APP_REPLICA_NAME`, then `HOSTNAME`. |
+| 4 | No sampling in the Azure profile | Closed. `telemetryTraceSamplePercent` sets a parent-based ratio sampler. Sampled counts are not extrapolated, so count-based alert thresholds apply to kept spans. |
+| 5 | Cumulative explicit-bucket histograms | Closed. The SDK honors the temporality preference; exponential histograms are opt-in until Azure Monitor workspace support is verified. |
+| 6 | `cao-cli-relay` has no telemetry | Not applicable. The relay has no network except its policy-controlled socket, so OTLP export would fail or bypass egress policy. Host-side `cao_hostedcli.*` spans cover relay runs. |
+| 7 | OTLP logs off in Azure | Closed. `telemetryLogsEnabled` (default `false`); review log content before enabling. |
+| 8 | Webhook gateway and collector worker not wired | Not applicable. The Container Apps profile deploys neither workload; wire OTLP when they are staged. |
+| 9 | gh-aw workflow telemetry cannot reach Azure | Open. Needs an authenticated public OTLP ingress decision. |
+| 10 | No browser telemetry | Open. Needs a privacy review. |
+| 11 | No diagnostic settings for PostgreSQL, Key Vault or ACR | Closed. Diagnostic settings named `cao-telemetry`. |
+| 12 | No alerts, workbooks or availability tests | Closed. Log alerts for failed requests, failed dependencies, ingestion failures and collector export errors; metric alerts for PostgreSQL CPU and storage and collector restarts; a `CAO operations` workbook; an opt-in `/api/health` availability test. Alerts notify `telemetryActionGroupId` when set. |
 ## Verify
 
 After deployment, allow 3–5 minutes for ingestion and run:
