@@ -8,6 +8,7 @@ This profile uses one Azure Container Apps **Consumption** environment and a
 single Go `serve-hosted` replica behind managed HTTPS ingress. Dashboard assets,
 OAuth and PostgreSQL query execution share that origin. The baseline has **no
 App Service plan, runtime Storage account, Redis, VMs or Application Insights**.
+`features.telemetry: otlp` adds the optional telemetry pipeline described below.
 Separately staged optional hosts may add VMs and session-lake storage.
 Private PostgreSQL Flexible Server, ACR, a target
 Key Vault and Log Analytics remain paid resources. Consumption with one minimum
@@ -78,8 +79,26 @@ Managed HTTP ingress has a platform request timeout; verify revision-event
 stream reconnection through that boundary rather than claiming unlimited
 stream lifetime.
 
-Actions snapshots only: collector, private ingress, baseline ADX and OTLP
-combinations fail closed. Session lake and gateway hosts are separately staged
+## Optional OTLP telemetry
+
+`features.telemetry: otlp` adds Application Insights (workspace-based, local
+auth disabled), an Azure Monitor workspace, a data collection endpoint and rule
+using native Azure Monitor OTLP ingestion, and an internal-only OpenTelemetry
+Collector app. The dashboard and ingestion job export OTLP/HTTP to the
+collector; the collector authenticates to Azure Monitor with its own
+user-assigned identity (Monitoring Metrics Publisher on the rule only). No
+instrumentation key, connection string or shared key is generated. Traces and
+logs land in Log Analytics/Application Insights; metrics in the Azure Monitor
+workspace. Logs stay opt-in: set `CAO_OTEL_LOGS_ENABLED=true` separately.
+
+Import a reviewed `otel/opentelemetry-collector-contrib` release (0.148.0 or
+later for `azure_auth`) into the declared ACR and set `telemetryCollectorImage`
+to its immutable digest. Template wiring is offline-validated only; verify
+collector reachability, rule ingestion, role propagation and data in
+Application Insights in the target subscription before relying on it.
+
+Actions snapshots only: collector acquisition, private ingress and baseline
+ADX combinations fail closed. Session lake and gateway hosts are separately staged
 only when explicitly selected; see OPTIONAL-FEATURES.md when present.
 Optional MCP is documented in AGENT-MCP.md,
 but neither its flag nor caller-repository authority is enabled by this profile.

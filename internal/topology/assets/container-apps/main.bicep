@@ -44,7 +44,18 @@ param postgresSkuTier string = 'Burstable'
 @minValue(7)
 @maxValue(3650)
 param postgresRunRetentionDays int
+@description('Solver-derived from features.telemetry: otlp; do not set directly.')
+param telemetryEnabled bool = false
+@description('Reviewed OpenTelemetry Collector contrib image pinned by digest in the selected ACR; required when telemetryEnabled.')
+param telemetryCollectorImage string = ''
 
+var telemetryCollectorName = '${deploymentName}-otelcol'
+var telemetryEndpoint = 'http://${telemetryCollectorName}'
+var ingestionOtlpEnvironment = [
+  { name: 'OTEL_EXPORTER_OTLP_ENDPOINT', value: telemetryEndpoint }
+  { name: 'OTEL_EXPORTER_OTLP_PROTOCOL', value: 'http/protobuf' }
+  { name: 'OTEL_SERVICE_NAME', value: 'cao-ingest' }
+]
 var postgresUrlSecretName = 'cao-postgres-runtime-url'
 var operationalCacheMaxBytes = 33554432
 var operationalCacheMaxValueBytes = 4194304
@@ -182,6 +193,19 @@ resource diagnostics 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' 
   }
 }
 
+module telemetry 'telemetry.bicep' = if (telemetryEnabled) {
+  name: 'container-apps-telemetry'
+  params: {
+    location: location
+    namePrefix: deploymentName
+    environmentName: environment.name
+    containerRegistryName: registry.name
+    logAnalyticsWorkspaceId: workspace.id
+    collectorName: telemetryCollectorName
+    collectorImage: telemetryCollectorImage
+  }
+}
+
 module provision 'provisioning.bicep' = {
   name: 'container-apps-provisioning'
   params: {
@@ -215,8 +239,9 @@ module ingestion 'ingestion.bicep' = {
     ingestionImage: ingestionImage
     postgresUrlSecretName: postgresUrlSecretName
     postgresRunRetentionDays: postgresRunRetentionDays
+    otlpEnvironment: telemetryEnabled ? ingestionOtlpEnvironment : []
   }
-  dependsOn: [secrets]
+  dependsOn: [secrets, telemetry]
 }
 
 resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
@@ -311,6 +336,10 @@ resource dashboard 'Microsoft.App/containerApps@2024-03-01' = if (runtimeEnabled
             { name: 'CAO_OPERATIONAL_CACHE_MAX_ENTRIES', value: string(operationalCacheMaxEntries) }
             { name: 'CAO_OPERATIONAL_PROTECTED_MAX_BYTES', value: string(operationalProtectedMaxBytes) }
             { name: 'CAO_OPERATIONAL_PROTECTED_MAX_ENTRIES', value: string(operationalProtectedMaxEntries) }
+            // An empty endpoint leaves OpenTelemetry export disabled.
+            { name: 'OTEL_EXPORTER_OTLP_ENDPOINT', value: telemetryEnabled ? telemetryEndpoint : '' }
+            { name: 'OTEL_EXPORTER_OTLP_PROTOCOL', value: 'http/protobuf' }
+            { name: 'OTEL_SERVICE_NAME', value: 'cao-dashboard' }
           ]
           resources: { cpu: json('1.0'), memory: '2Gi' }
           probes: [
@@ -322,7 +351,7 @@ resource dashboard 'Microsoft.App/containerApps@2024-03-01' = if (runtimeEnabled
       ]
     }
   }
-  dependsOn: [roles]
+  dependsOn: [roles, telemetry]
 }
 
 output dashboardHostName string = dashboardHost
@@ -331,3 +360,5 @@ output containerRegistryLoginServer string = registry.properties.loginServer
 output environmentName string = environment.name
 output provisioningJobName string = provision.outputs.jobName
 output ingestionJobName string = ingestion.outputs.jobName
+output applicationInsightsName string = telemetryEnabled ? telemetry!.outputs.applicationInsightsName : ''
+output telemetryOtlpEndpoint string = telemetryEnabled ? telemetry!.outputs.otlpEndpoint : ''

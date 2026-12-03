@@ -2082,7 +2082,10 @@ not authorize cross-repository evidence access.
   existing process-owned container host with PostgreSQL operational state,
   managed HTTPS ingress and explicitly verified private proxy peers. It reuses
   private PostgreSQL and the separate provisioning/ingestion job modules, but
-  uses Log Analytics without Application Insights or Redis.
+  uses Log Analytics without Redis. `features.telemetry: otlp` adds Application
+  Insights, an Azure Monitor workspace, a native OTLP data collection rule and
+  an internal managed-identity OpenTelemetry Collector for dashboard and
+  ingestion telemetry.
   A private manual ingestion job publishes explicitly selected adopter snapshots
   or an explicit empty dataset; builds never download a catalog-owned dataset
   implicitly. Instance policy, credentials, and target enrollment remain
