@@ -76,9 +76,9 @@ Optional `telemetry*` parameters (all require `features.telemetry: otlp`):
 | `telemetryLogsEnabled` | `false` | Sets `CAO_OTEL_LOGS_ENABLED`. Review log content before enabling. |
 | `telemetryMetricsTemporality` | `cumulative` | `cumulative`, `delta` or `lowmemory`. |
 | `telemetryActionGroupId` | empty | Existing action group notified by the generated alerts. |
-| `telemetryAvailabilityTestEnabled` | `false` | Standard webtest on `/api/health`. Leave off while external requests return 421 behind the ingress proxy. |
+| `telemetryAvailabilityTestEnabled` | `false` | Standard webtest on `/api/health`. |
 
-The pipeline also deploys log alerts (failed requests, failed dependencies,
+The pipeline also deploys log alerts (failed requests, failed dependencies excluding expected GitHub 404/410 responses,
 ingestion failures, collector export errors), metric alerts (PostgreSQL CPU
 and storage, collector restarts), a `CAO operations` workbook and
 `cao-telemetry` diagnostic settings for PostgreSQL, Key Vault and Container

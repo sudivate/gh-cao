@@ -249,7 +249,7 @@ var logAlerts = [
     description: 'CAO calls to PostgreSQL, GitHub or other dependencies are failing.'
     severity: 3
     scope: insights.id
-    query: 'dependencies | where success == false and name != \'cao_dashboard.ingest.run\''
+    query: 'dependencies | where success == false and name != \'cao_dashboard.ingest.run\' and resultCode !in (\'404\', \'410\')'
     threshold: 10
     window: 'PT15M'
   }
@@ -341,7 +341,7 @@ resource metricAlertRules 'Microsoft.Insights/metricAlerts@2018-03-01' = [for al
 var workbookQuery = [
   {
     title: 'Requests and failures by service'
-    query: 'requests | summarize requests = count(), failures = countif(success == false), p95_ms = percentile(duration, 95) by cloud_RoleName, bin(timestamp, 5m) | order by timestamp asc'
+    query: 'requests | summarize requests = count(), failures = countif(success == false and resultCode !in (\'404\', \'410\')), p95_ms = percentile(duration, 95) by cloud_RoleName, bin(timestamp, 5m) | order by timestamp asc'
     visualization: 'timechart'
   }
   {
@@ -351,7 +351,7 @@ var workbookQuery = [
   }
   {
     title: 'Dependencies by target'
-    query: 'dependencies | summarize calls = count(), failures = countif(success == false), p95_ms = percentile(duration, 95) by cloud_RoleName, type, target, name | top 25 by calls desc'
+    query: 'dependencies | summarize calls = count(), failures = countif(success == false and resultCode !in (\'404\', \'410\')), p95_ms = percentile(duration, 95) by cloud_RoleName, type, target, name | top 25 by calls desc'
     visualization: 'table'
   }
   {

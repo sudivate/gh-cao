@@ -55,7 +55,7 @@ param telemetryTraceSamplePercent int = 100
 @description('Export structured logs over OTLP (App Insights traces); review log content first. Requires features.telemetry: otlp.')
 param telemetryLogsEnabled bool = false
 @description('SDK metric temporality; delta skips collector conversion. Requires features.telemetry: otlp.')
-@allowed(['cumulative', 'delta'])
+@allowed(['cumulative', 'delta', 'lowmemory'])
 param telemetryMetricsTemporality string = 'cumulative'
 @description('Existing action group resource ID notified by telemetry alerts; empty creates alerts without notifications.')
 param telemetryActionGroupId string = ''

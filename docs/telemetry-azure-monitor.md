@@ -139,7 +139,7 @@ product or privacy decision. Items 9 and 10 remain open.
 | 9 | gh-aw workflow telemetry cannot reach Azure | Open. Needs an authenticated public OTLP ingress decision. |
 | 10 | No browser telemetry | Open. Needs a privacy review. |
 | 11 | No diagnostic settings for PostgreSQL, Key Vault or ACR | Closed. Diagnostic settings named `cao-telemetry`. |
-| 12 | No alerts, workbooks or availability tests | Closed. Log alerts for failed requests, failed dependencies, ingestion failures and collector export errors; metric alerts for PostgreSQL CPU and storage and collector restarts; a `CAO operations` workbook; an opt-in `/api/health` availability test. Alerts notify `telemetryActionGroupId` when set. |
+| 12 | No alerts, workbooks or availability tests | Closed. Log alerts for failed requests, failed dependencies (excluding expected 404/410), ingestion failures and collector export errors; metric alerts for PostgreSQL CPU and storage and collector restarts; a `CAO operations` workbook; an opt-in `/api/health` availability test. Alerts notify `telemetryActionGroupId` when set. |
 ## Verify
 
 After deployment, allow 3–5 minutes for ingestion and run:
@@ -153,7 +153,7 @@ dependencies | summarize count() by cloud_RoleName, type, name
 ```kusto
 // Log Analytics workspace
 OTelSpans | summarize count() by ServiceName, SpanName
-ContainerAppConsoleLogs_CL | where ContainerAppName_s endswith "-otelcol" | project TimeGenerated, Log_s
+ContainerAppConsoleLogs | where ContainerAppName endswith "-otelcol" | project TimeGenerated, Log
 ```
 
 For metrics, query the Azure Monitor workspace's Prometheus endpoint or use

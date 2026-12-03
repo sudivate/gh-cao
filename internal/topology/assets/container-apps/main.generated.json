@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.49.2.45890",
-      "templateHash": "17821682866098467895"
+      "templateHash": "1287900718057981655"
     }
   },
   "parameters": {
@@ -144,7 +144,8 @@
       "defaultValue": "cumulative",
       "allowedValues": [
         "cumulative",
-        "delta"
+        "delta",
+        "lowmemory"
       ],
       "metadata": {
         "description": "SDK metric temporality; delta skips collector conversion. Requires features.telemetry: otlp."
@@ -845,7 +846,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.49.2.45890",
-              "templateHash": "7743566847240432575"
+              "templateHash": "11618479934699854816"
             }
           },
           "parameters": {
@@ -941,7 +942,7 @@
                 "description": "CAO calls to PostgreSQL, GitHub or other dependencies are failing.",
                 "severity": 3,
                 "scope": "[resourceId('Microsoft.Insights/components', format('{0}-insights', parameters('namePrefix')))]",
-                "query": "dependencies | where success == false and name != 'cao_dashboard.ingest.run'",
+                "query": "dependencies | where success == false and name != 'cao_dashboard.ingest.run' and resultCode !in ('404', '410')",
                 "threshold": 10,
                 "window": "PT15M"
               },
@@ -990,7 +991,7 @@
             "workbookQuery": [
               {
                 "title": "Requests and failures by service",
-                "query": "requests | summarize requests = count(), failures = countif(success == false), p95_ms = percentile(duration, 95) by cloud_RoleName, bin(timestamp, 5m) | order by timestamp asc",
+                "query": "requests | summarize requests = count(), failures = countif(success == false and resultCode !in ('404', '410')), p95_ms = percentile(duration, 95) by cloud_RoleName, bin(timestamp, 5m) | order by timestamp asc",
                 "visualization": "timechart"
               },
               {
@@ -1000,7 +1001,7 @@
               },
               {
                 "title": "Dependencies by target",
-                "query": "dependencies | summarize calls = count(), failures = countif(success == false), p95_ms = percentile(duration, 95) by cloud_RoleName, type, target, name | top 25 by calls desc",
+                "query": "dependencies | summarize calls = count(), failures = countif(success == false and resultCode !in ('404', '410')), p95_ms = percentile(duration, 95) by cloud_RoleName, type, target, name | top 25 by calls desc",
                 "visualization": "table"
               },
               {
