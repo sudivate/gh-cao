@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/metric"
 	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
 	"go.opentelemetry.io/otel/trace"
@@ -43,7 +42,7 @@ func (operation redisOperation) finish(ctx context.Context, err error) {
 	if err != nil {
 		operation.attrs = append(operation.attrs, redisErrorAttributes(err)...)
 		operation.span.SetAttributes(operation.attrs...)
-		operation.span.SetStatus(codes.Error, "redis operation failed")
+		telemetry.MarkSpanFailed(operation.span, "redis operation failed", err)
 	}
 	operation.duration.Record(ctx, ended.Sub(operation.started).Seconds(), metric.WithAttributes(operation.attrs...))
 	operation.span.End(trace.WithTimestamp(ended))

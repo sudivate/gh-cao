@@ -43,8 +43,16 @@ func solveContainerApps(ctx context.Context, input Requirements) (Solution, erro
 	if input.Features.Telemetry == "otlp" {
 		parameters["telemetryEnabled"] = Parameter{Value: true}
 		images = append(images, "telemetryCollectorImage")
-	} else if _, exists := parameters["telemetryCollectorImage"]; exists {
-		return result, fmt.Errorf("telemetryCollectorImage requires features.telemetry: otlp")
+	} else {
+		for name := range parameters {
+			if strings.HasPrefix(name, "telemetry") {
+				return result, fmt.Errorf("%s requires features.telemetry: otlp", name)
+			}
+		}
+	}
+	if actionGroup, _ := value("telemetryActionGroupId").(string); actionGroup != "" &&
+		!match(`(?i)^/subscriptions/[0-9a-f-]{36}/resourceGroups/[^/]+/providers/Microsoft\.Insights/actionGroups/[^/]+$`, actionGroup) {
+		return result, fmt.Errorf("telemetryActionGroupId must be an Azure Monitor action group resource ID")
 	}
 	for _, name := range images {
 		image, _ := value(name).(string)

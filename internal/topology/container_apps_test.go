@@ -85,6 +85,14 @@ func TestContainerAppsValidation(t *testing.T) {
 		{"collector-image-without-telemetry", func(r *Requirements) {
 			r.Azure.Parameters["telemetryCollectorImage"] = "examplecaoacr.azurecr.io/otelcol@sha256:" + strings.Repeat("a", 64)
 		}, "requires features.telemetry: otlp"},
+		{"telemetry-tuning-without-telemetry", func(r *Requirements) {
+			r.Azure.Parameters["telemetryLogsEnabled"] = true
+		}, "telemetryLogsEnabled requires features.telemetry: otlp"},
+		{"telemetry-invalid-action-group", func(r *Requirements) {
+			r.Features.Telemetry = "otlp"
+			r.Azure.Parameters["telemetryCollectorImage"] = "examplecaoacr.azurecr.io/otelcol@sha256:" + strings.Repeat("a", 64)
+			r.Azure.Parameters["telemetryActionGroupId"] = "https://hooks.example.com/alert"
+		}, "action group resource ID"},
 		{"lake-without-secrets", func(r *Requirements) { r.Features.SessionDataLake = true }, "SEC-VAULT-001"},
 		{"gateway-without-secrets", func(r *Requirements) { r.Features.WebhookGateway = true }, "SEC-VAULT-001"},
 		{"vm-hosts", func(r *Requirements) { r.Azure.Hosts = &Hosts{} }, "azure.hosts"},
@@ -336,8 +344,26 @@ func TestContainerAppsCompiledContract(t *testing.T) {
 			t.Fatalf("web received bootstrap credentials: %s", forbidden)
 		}
 	}
-	if env["OTEL_EXPORTER_OTLP_ENDPOINT"]["value"] != "[if(parameters('telemetryEnabled'), variables('telemetryEndpoint'), '')]" || env["CAO_OTEL_LOGS_ENABLED"] != nil {
+	if env["OTEL_EXPORTER_OTLP_ENDPOINT"]["value"] != "[if(parameters('telemetryEnabled'), variables('telemetryEndpoint'), '')]" ||
+		env["CAO_OTEL_LOGS_ENABLED"]["value"] != "[string(and(parameters('telemetryEnabled'), parameters('telemetryLogsEnabled')))]" {
 		t.Fatal("OTLP export must be gated by features.telemetry with logs left opt-in")
+	}
+	for _, required := range []string{`"Microsoft.Insights/scheduledQueryRules"`, `"Microsoft.Insights/metricAlerts"`, `"Microsoft.Insights/workbooks"`} {
+		if !bytes.Contains(telemetryTemplate, []byte(required)) {
+			t.Fatalf("telemetry pipeline contract omits %s", required)
+		}
+	}
+	diagnostics := 0
+	for _, resource := range resources {
+		if resource.Type == "Microsoft.Insights/diagnosticSettings" && resource.Name == "cao-telemetry" {
+			diagnostics++
+			if resource.Condition != "[parameters('telemetryEnabled')]" {
+				t.Fatalf("diagnostic setting %s is not gated by features.telemetry", resource.Name)
+			}
+		}
+	}
+	if diagnostics != 3 {
+		t.Fatalf("diagnostic settings = %d, want PostgreSQL, Key Vault and ACR", diagnostics)
 	}
 	// Compare the entire compiled contract, not just its parameter names.
 	embedded, err := assets.ReadFile("assets/container-apps/main.generated.json")

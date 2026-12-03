@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/githubnext/gh-cao/server/internal/telemetry/telemetrytest"
+
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
@@ -98,7 +100,7 @@ func TestQueryCacheTelemetryTracksUsageWithoutPrivateContent(t *testing.T) {
 				t.Fatalf("cache span exposed private content: %q", private)
 			}
 		}
-		if len(span.Events) != 0 {
+		if len(telemetrytest.UnexpectedEvents(span.Events, span.Status.Description)) != 0 {
 			t.Fatal("cache spans must not record raw errors or query events")
 		}
 	}
