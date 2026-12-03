@@ -8,6 +8,7 @@ This profile uses one Azure Container Apps **Consumption** environment and a
 single Go `serve-hosted` replica behind managed HTTPS ingress. Dashboard assets,
 OAuth and PostgreSQL query execution share that origin. The baseline has **no
 App Service plan, runtime Storage account, Redis, VMs or Application Insights**.
+`features.telemetry: otlp` adds the optional telemetry pipeline described below.
 Separately staged optional hosts may add VMs and session-lake storage.
 Private PostgreSQL Flexible Server, ACR, a target
 Key Vault and Log Analytics remain paid resources. Consumption with one minimum
@@ -16,13 +17,17 @@ replica is not scale-to-zero or a claim that the deployment is free.
 The public environment has a dedicated delegated subnet; PostgreSQL has a
 separate delegated subnet and linked private DNS, with public access disabled.
 Review the fixed 10.45.0.0/16 network for overlap. Set trustedProxyCidrs to
-independently verified private IPv4/loopback ingress peers, NOT client networks.
-The sample's 10.45.0.0/23 is illustrative, not evidence that the platform uses
-those peers. Never trust all private networks to work around rejected requests.
-Verify actual peers and spoofed-header rejection before admitting users; an
-unsupported platform peer range is a blocker, not permission to bypass the
-hosted trust policy. The platform terminates HTTPS; the private hop to port
-8080 uses HTTP. No direct public container port or alternate frontend is added.
+independently verified ingress peers, NOT client networks. Azure reserves
+100.100.0.0/17, 100.100.128.0/19, 100.100.160.0/19 and 100.100.192.0/19
+for workload-profile environments; ingress peers have been observed in
+100.100.0.0/17, as illustrated by the sample. This is not evidence of your
+actual peers. See [Azure subnet restrictions](https://learn.microsoft.com/azure/container-apps/custom-virtual-networks#restrictions-for-subnet-address-ranges).
+Trust only the verified ranges needed, and ensure untrusted sources cannot
+reach the listener from those ranges. Verify actual peers and spoofed-header
+rejection before admitting users; an unsupported platform peer range is a
+blocker, not permission to bypass the hosted trust policy. The platform
+terminates HTTPS; the private hop to port 8080 uses HTTP. No direct public
+container port or alternate frontend is added.
 
 ## Ordered deployment and activation
 
@@ -78,8 +83,33 @@ Managed HTTP ingress has a platform request timeout; verify revision-event
 stream reconnection through that boundary rather than claiming unlimited
 stream lifetime.
 
-Actions snapshots only: collector, private ingress, baseline ADX and OTLP
-combinations fail closed. Session lake and gateway hosts are separately staged
+## Optional OTLP telemetry
+
+`features.telemetry: otlp` adds Application Insights (workspace-based, local
+auth disabled), an Azure Monitor workspace, a data collection endpoint and rule
+using native Azure Monitor OTLP ingestion, and an internal-only OpenTelemetry
+Collector app. The dashboard and ingestion job export OTLP/HTTP to the
+collector; the collector authenticates to Azure Monitor with its own
+user-assigned identity (Monitoring Metrics Publisher on the rule only). No
+instrumentation key, connection string or shared key is generated. Traces and
+logs land in Log Analytics/Application Insights; metrics in the Azure Monitor
+workspace. Logs stay opt-in through `telemetryLogsEnabled`.
+
+It also adds log and metric alerts, a `CAO operations` workbook and
+`cao-telemetry` diagnostic settings for PostgreSQL, Key Vault and Container
+Registry. Optional parameters: `telemetryTraceSamplePercent` (default 100;
+sampled counts are not extrapolated), `telemetryMetricsTemporality`
+(default `cumulative`), `telemetryActionGroupId` (alert notifications) and
+`telemetryAvailabilityTestEnabled` (default false; a `/api/health` webtest).
+
+Import a reviewed `otel/opentelemetry-collector-contrib` release (0.148.0 or
+later for `azure_auth`) into the declared ACR and set `telemetryCollectorImage`
+to its immutable digest. Template wiring is offline-validated only; verify
+collector reachability, rule ingestion, role propagation and data in
+Application Insights in the target subscription before relying on it.
+
+Actions snapshots only: collector acquisition, private ingress and baseline
+ADX combinations fail closed. Session lake and gateway hosts are separately staged
 only when explicitly selected; see OPTIONAL-FEATURES.md when present.
 Optional MCP is documented in AGENT-MCP.md,
 but neither its flag nor caller-repository authority is enabled by this profile.

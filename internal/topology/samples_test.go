@@ -147,6 +147,13 @@ func countCompiledResources(t *testing.T, template sampleARM, managedDatabase bo
 		}
 	}
 	for _, resource := range resources {
+		// No deployment sample enables features.telemetry; the gated module must stay excluded.
+		if resource.Name == "container-apps-telemetry" {
+			if resource.Condition != "[parameters('telemetryEnabled')]" {
+				t.Fatalf("unexpected telemetry condition: %s", resource.Condition)
+			}
+			continue
+		}
 		if resource.Name == "compact-managed-postgres" {
 			if resource.Condition != "[parameters('managedPostgres')]" {
 				t.Fatalf("unexpected managed-database condition: %s", resource.Condition)

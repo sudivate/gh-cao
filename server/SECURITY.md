@@ -485,7 +485,8 @@ Hosted mode has no developer override for public transport protections:
 - direct TLS uses the actual TLS transport without requiring forwarded headers,
   unless `CAO_TRUSTED_PROXY_CIDRS` explicitly configures a trusted proxy; and
 - a non-loopback bind requires an operator-supplied TLS certificate and key,
-  or explicit private `CAO_TRUSTED_PROXY_CIDRS`. Forwarded headers are accepted
+  or explicit `CAO_TRUSTED_PROXY_CIDRS` (private, loopback, or Azure Container
+  Apps reserved ranges). Forwarded headers are accepted
   only from a direct peer in those CIDRs and must identify an allow-listed host
   over HTTPS.
 
@@ -561,8 +562,10 @@ local harness support are retired.
 Generate and check an offline `azure-container-apps` review bundle; operators
 execute reviewed templates separately. The base profile uses one replica,
 public OAuth ingress, Actions snapshots, Key Vault, ACR and Log Analytics.
-It does not provision Redis or Application Insights or support collector
-acquisition, OTLP or base ADX analytics. Optional archive/gateway infrastructure
+It does not provision Redis or support collector acquisition or base ADX
+analytics. `features.telemetry: otlp` adds Application Insights and an internal
+collector that authenticates to Azure Monitor with a scoped managed identity;
+no instrumentation key or connection string is generated. Optional archive/gateway infrastructure
 remains independently selected and staged.
 
 Trust forwarded host/protocol headers only from independently verified private
@@ -867,7 +870,8 @@ backup recovery or upstream credential revocation.
 Keep `runtimeEnabled: false` until privileged provisioning and explicit
 snapshot/empty ingestion independently succeed. ARM dependencies do not run
 or verify jobs. Log Analytics container logs do not establish Go exporter
-delivery; the base profile does not support OTLP. Optional lake/gateway hosts
+delivery; OTLP requires `features.telemetry: otlp`, and offline checks do not
+establish Azure Monitor ingestion. Optional lake/gateway hosts
 need separate authority, persistent ownership and real destination acceptance.
 
 Offline bundle checks are not cloud deployment acceptance, image scan/SBOM/

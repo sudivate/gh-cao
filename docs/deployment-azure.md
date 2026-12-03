@@ -46,20 +46,64 @@ for the complete parameter and activation contract.
 | Azure Container Registry | Operator-approved, immutable dashboard, provisioning and ingestion images |
 | VNet, delegated subnets and private DNS | Private database connectivity with separately verified ingress proxy peers |
 | Log Analytics | Container logs, not canonical data or evidence of application telemetry delivery |
+| Optional telemetry pipeline (`features.telemetry: otlp`) | Application Insights, Azure Monitor workspace, native OTLP data collection endpoint/rule and an internal OpenTelemetry Collector using managed identity |
 
 The base profile uses public OAuth ingress and explicitly selected verified
 snapshots. It provisions neither Redis nor Application Insights. Optional
 session-lake and webhook-gateway infrastructure remains separately selected
 and staged; it grants no runtime activation or broader authority. The base
-profile does not support collector acquisition, OTLP or base ADX analytics.
+profile does not support collector acquisition or base ADX analytics.
 Unsupported feature combinations fail closed.
+
+### Application telemetry
+
+Set `features.telemetry: otlp` and `telemetryCollectorImage` (an immutable ACR
+digest of a reviewed `otel/opentelemetry-collector-contrib` 0.148.0+ release)
+to send traces, metrics and opt-in logs to Azure Monitor. The dashboard and
+ingestion job export OTLP/HTTP to an internal-only collector app; the
+collector signs requests to the data collection endpoint with its own
+user-assigned identity, scoped to Monitoring Metrics Publisher on the rule.
+No instrumentation keys or connection strings are generated. Traces and logs
+appear in Application Insights (backed by Log Analytics); metrics land in the
+Azure Monitor workspace. Offline generation does not prove delivery; verify
+data in Application Insights after deployment.
+
+Optional `telemetry*` parameters (all require `features.telemetry: otlp`):
+
+| Parameter | Default | Effect |
+|-----------|---------|--------|
+| `telemetryTraceSamplePercent` | `100` | Parent-based trace ratio. Sampled counts are not extrapolated, so count-based alerts see kept spans only. |
+| `telemetryLogsEnabled` | `false` | Sets `CAO_OTEL_LOGS_ENABLED`. Review log content before enabling. |
+| `telemetryMetricsTemporality` | `cumulative` | `cumulative`, `delta` or `lowmemory`. |
+| `telemetryActionGroupId` | empty | Existing action group notified by the generated alerts. |
+| `telemetryAvailabilityTestEnabled` | `false` | Standard webtest on `/api/health`. |
+
+The pipeline also deploys log alerts (failed requests, failed dependencies excluding expected GitHub 404/410 responses,
+ingestion failures, collector export errors), metric alerts (PostgreSQL CPU
+and storage, collector restarts), a `CAO operations` workbook and
+`cao-telemetry` diagnostic settings for PostgreSQL, Key Vault and Container
+Registry. Check:
+
+- Application Insights `requests` and `dependencies` show `cao-dashboard` and
+  `cao-ingest` as `cloud_RoleName`; the underlying Log Analytics tables are
+  `OTelSpans` and `OTelResources`.
+- The Azure Monitor workspace Prometheus endpoint lists `http.server.*`,
+  `db.client.operation.duration`, `cao_dashboard.postgres.query.*` and `go.*`
+  metrics.
+- Collector console logs contain no export errors. New managed-identity role
+  assignments can take minutes to propagate; rerun the reviewed deployment if a
+  first apply reports image-pull or Key Vault reference failures.
+
+See [Telemetry in Azure Monitor](/telemetry-azure-monitor/) for the full
+inventory of captured signals and remaining gaps.
 
 Keep GitHub user/organization/team authorization explicit. The browser never
 receives database credentials or GitHub tokens and never falls back to Pages,
 static operational shards or IndexedDB when hosted services fail. Keep the
 dashboard and OAuth on the same origin. Configure independently verified
-private ingress proxy CIDRs; do not treat sample CIDRs or forwarded headers as
-proof of trusted peers.
+ingress proxy CIDRs, including Azure's reserved workload-profile ranges where
+applicable; do not treat sample CIDRs or forwarded headers as proof of trusted
+peers.
 
 ## Operator-run activation
 

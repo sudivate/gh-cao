@@ -36,7 +36,25 @@ func solveContainerApps(ctx context.Context, input Requirements) (Solution, erro
 		}
 	}
 	registry, _ := value("containerRegistryName").(string)
-	for _, name := range []string{"dashboardImage", "provisioningImage", "ingestionImage"} {
+	images := []string{"dashboardImage", "provisioningImage", "ingestionImage"}
+	if _, exists := parameters["telemetryEnabled"]; exists {
+		return result, fmt.Errorf("telemetryEnabled is derived from features.telemetry; remove the parameter")
+	}
+	if input.Features.Telemetry == "otlp" {
+		parameters["telemetryEnabled"] = Parameter{Value: true}
+		images = append(images, "telemetryCollectorImage")
+	} else {
+		for name := range parameters {
+			if strings.HasPrefix(name, "telemetry") {
+				return result, fmt.Errorf("%s requires features.telemetry: otlp", name)
+			}
+		}
+	}
+	if actionGroup, _ := value("telemetryActionGroupId").(string); actionGroup != "" &&
+		!match(`(?i)^/subscriptions/[0-9a-f-]{36}/resourceGroups/[^/]+/providers/Microsoft\.Insights/actionGroups/[^/]+$`, actionGroup) {
+		return result, fmt.Errorf("telemetryActionGroupId must be an Azure Monitor action group resource ID")
+	}
+	for _, name := range images {
 		image, _ := value(name).(string)
 		prefix := strings.ToLower(registry) + ".azurecr.io/"
 		if !strings.HasPrefix(image, prefix) || !match(`^[a-z0-9][a-z0-9._/-]*@sha256:[a-f0-9]{64}$`, strings.TrimPrefix(image, prefix)) {
@@ -50,14 +68,15 @@ func solveContainerApps(ctx context.Context, input Requirements) (Solution, erro
 	for _, text := range cidrs {
 		prefix, err := netip.ParsePrefix(text)
 		private := false
-		for _, allowed := range []string{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8"} {
+		for _, allowed := range []string{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8",
+			"100.100.0.0/17", "100.100.128.0/19", "100.100.160.0/19", "100.100.192.0/19"} {
 			network := netip.MustParsePrefix(allowed)
 			if err == nil && prefix.Bits() >= network.Bits() && network.Contains(prefix.Masked().Addr()) {
 				private = true
 			}
 		}
 		if !private {
-			return result, fmt.Errorf("trustedProxyCidrs must contain only private IPv4 or loopback CIDRs supported by the hosted runtime")
+			return result, fmt.Errorf("trustedProxyCidrs must contain only private IPv4 or loopback CIDRs or Azure Container Apps reserved CIDRs supported by the hosted runtime")
 		}
 	}
 	if err := validateHostedParameters(input, value); err != nil {

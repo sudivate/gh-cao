@@ -22,7 +22,6 @@ import (
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 
@@ -298,7 +297,7 @@ func (config *GitHubOAuthConfig) validate() error {
 func newGitHubOAuth(config GitHubOAuthConfig, sessions operational.SessionStore, invalidator operational.SessionInvalidator, revocations operational.RevocationQueue) *githubOAuth {
 	client := config.HTTPClient
 	if client == nil {
-		client = &http.Client{Timeout: 10 * time.Second}
+		client = &http.Client{Timeout: 10 * time.Second, Transport: telemetry.ClientTransport(nil, "github-oauth")}
 	}
 	sum := sha256.Sum256([]byte(config.SessionSecret))
 	keys := map[string][]byte{sessionKeyID(sum[:]): sum[:]}
@@ -493,7 +492,7 @@ func (oauth *githubOAuth) callback(response http.ResponseWriter, request *http.R
 	fail := func(status int, reason string) {
 		outcome, errorType = "failure", reason
 		if status >= http.StatusInternalServerError {
-			span.SetStatus(codes.Error, "OAuth callback failed")
+			telemetry.MarkSpanFailedAs(span, "OAuth callback failed", reason)
 		}
 		home, host := oauth.providerHome()
 		writeOAuthFailure(response, status, reason, span.SpanContext().TraceID(), home, host)

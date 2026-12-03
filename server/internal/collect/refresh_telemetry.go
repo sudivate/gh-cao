@@ -6,7 +6,6 @@ import (
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 
@@ -49,7 +48,7 @@ func startRefreshTelemetry(ctx context.Context, stage, kind string) (context.Con
 		}
 		span.SetAttributes(attrs...)
 		if err != nil {
-			span.SetStatus(codes.Error, "collection refresh failed")
+			telemetry.MarkSpanFailed(span, "collection refresh failed", err)
 		}
 		meter := otel.Meter(backfillMeterName)
 		if counter, err := meter.Int64Counter("cao_dashboard.collection.refresh.count"); err == nil {

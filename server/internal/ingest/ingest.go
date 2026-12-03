@@ -175,7 +175,7 @@ func Run(ctx context.Context, store *postgresx.Store, directory string, options 
 	started := time.Now()
 	defer func() {
 		if err != nil {
-			span.SetStatus(codes.Error, "ingestion failed")
+			telemetry.MarkSpanFailed(span, "ingestion failed", err)
 			ingestLog.Printf("snapshot ingestion failed: stage=%q error_type=%T duration_ms=%d",
 				stage, err, time.Since(started).Milliseconds())
 		} else {

@@ -24,6 +24,7 @@ import (
 
 	"github.com/githubnext/gh-cao/server/internal/githubquota"
 	"github.com/githubnext/gh-cao/server/internal/logger"
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
 var appLog = logger.New("cao:githubapp")
@@ -133,6 +134,7 @@ func New(config Config) (*Client, error) {
 	if config.RequestTimeout <= 0 {
 		config.RequestTimeout = 30 * time.Second
 	}
+	config.Transport = telemetry.ClientTransport(config.Transport, "github")
 	baseTransport := config.Transport
 	if baseTransport == nil {
 		baseTransport = http.DefaultTransport

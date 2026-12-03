@@ -837,6 +837,7 @@ func (a *App) Handler() http.Handler {
 		register("POST /api/v1/ingestion/start", a.startIngestion)
 		register("GET /api/v1/extension/update", a.extensionUpdateStatus)
 		register("POST /api/v1/extension/update", a.installExtensionUpdate)
+		register("GET /api/v1/marketplace/runtime", a.marketplaceRuntimeStatus)
 		if a.hostedCLI != nil && a.hostedCLI.local != nil {
 			register("POST /__cli_commands/selector", a.repositorySelector)
 		}
@@ -1573,7 +1574,7 @@ func (a *App) query(response http.ResponseWriter, request *http.Request) {
 	request = request.WithContext(ctx)
 	fail := func(status int, message string) {
 		if status >= http.StatusInternalServerError {
-			span.SetStatus(codes.Error, "query execution failed")
+			telemetry.MarkSpanFailedAs(span, "query execution failed", strconv.Itoa(status))
 		}
 		writeError(ctx, response, status, message)
 	}
