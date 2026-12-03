@@ -89,7 +89,14 @@ collector; the collector authenticates to Azure Monitor with its own
 user-assigned identity (Monitoring Metrics Publisher on the rule only). No
 instrumentation key, connection string or shared key is generated. Traces and
 logs land in Log Analytics/Application Insights; metrics in the Azure Monitor
-workspace. Logs stay opt-in: set `CAO_OTEL_LOGS_ENABLED=true` separately.
+workspace. Logs stay opt-in through `telemetryLogsEnabled`.
+
+It also adds log and metric alerts, a `CAO operations` workbook and
+`cao-telemetry` diagnostic settings for PostgreSQL, Key Vault and Container
+Registry. Optional parameters: `telemetryTraceSamplePercent` (default 100;
+sampled counts are not extrapolated), `telemetryMetricsTemporality`
+(default `cumulative`), `telemetryActionGroupId` (alert notifications) and
+`telemetryAvailabilityTestEnabled` (default false; a `/api/health` webtest).
 
 Import a reviewed `otel/opentelemetry-collector-contrib` release (0.148.0 or
 later for `azure_auth`) into the declared ACR and set `telemetryCollectorImage`

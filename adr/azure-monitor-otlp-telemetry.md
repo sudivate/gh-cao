@@ -211,18 +211,36 @@ Live, in a test subscription:
 - Application Insights local authentication remained disabled, and collector
   ingress remained internal.
 
+Phase 2 and 3, in the same test subscription:
+
+- `cloud_RoleInstance` was populated for both services.
+- A 50% parent-based ratio sampler kept 20 of 40 requests; `itemCount`
+  stayed 1, so sampled counts are not extrapolated.
+- Four log alerts, three metric alerts, the `CAO operations` workbook and
+  `cao-telemetry` diagnostic settings on PostgreSQL, Key Vault and Container
+  Registry deployed.
+
 ## Follow-up
 
-- Go instrumentation gaps:
-  - outbound HTTP client spans
-  - `span.RecordError`
-  - `service.instance.id`
-  - sampling configuration
-  - optional SDK delta and exponential histograms
-  - CLI relay setup
-- Wire OTLP environment variables into the webhook gateway and collector
-  worker when those modules are staged.
-- Platform diagnostic settings for PostgreSQL, Key Vault and Container
-  Registry; alert rules, a workbook and an availability test.
+Phase 2 (Go) and phase 3 (Azure profile) closed:
+
+- outbound GitHub and OAuth client spans through a bounded transport, not
+  `otelhttp`, because `url.full` carries repository paths and OAuth codes
+- bounded `exception` events on failed spans
+- `service.instance.id`, sampling, metric temporality and opt-in exponential
+  histograms
+- an OTLP logs switch, default off
+- diagnostic settings, alerts, a workbook and an opt-in availability test
+
+Not applicable:
+
+- CLI relay telemetry: the relay has no network except its policy-controlled
+  socket; host-side `cao_hostedcli.*` spans cover it.
+- Webhook gateway and collector worker: the Container Apps profile does not
+  deploy them. Wire OTLP when they are staged.
+
+Open, pending decisions:
+
 - An authenticated ingestion path for gh-aw workflow telemetry from
   GitHub-hosted runners.
+- Browser telemetry, after a privacy review.
