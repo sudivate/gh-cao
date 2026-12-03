@@ -349,12 +349,12 @@ func (runtime *mcpRuntime) callQuery(ctx context.Context, args map[string]any) (
 	defer span.End()
 	result, _, err := runtime.app.executeQuery(queryCtx, input, true)
 	if err != nil {
-		span.SetStatus(codes.Error, "query execution failed")
+		telemetry.MarkSpanFailed(span, "query execution failed", err)
 		return nil, err
 	}
 	result.Metrics.RateLimitCost = queryRateLimitCost(result.Metrics)
 	if _, err := runtime.app.chargeQueryRateLimit(queryCtx, nil, result.Metrics.RateLimitCost); err != nil {
-		span.SetStatus(codes.Error, "query rate limit exceeded")
+		telemetry.MarkSpanFailed(span, "query rate limit exceeded", err)
 		return nil, err
 	}
 	span.SetAttributes(queryTelemetryAttributes(input, result)...)

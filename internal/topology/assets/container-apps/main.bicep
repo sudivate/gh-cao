@@ -48,14 +48,36 @@ param postgresRunRetentionDays int
 param telemetryEnabled bool = false
 @description('Reviewed OpenTelemetry Collector contrib image pinned by digest in the selected ACR; required when telemetryEnabled.')
 param telemetryCollectorImage string = ''
+@description('Percentage of new root traces exported (parent-based ratio sampling); requires features.telemetry: otlp.')
+@minValue(1)
+@maxValue(100)
+param telemetryTraceSamplePercent int = 100
+@description('Export structured logs over OTLP (App Insights traces); review log content first. Requires features.telemetry: otlp.')
+param telemetryLogsEnabled bool = false
+@description('SDK metric temporality; delta skips collector conversion. Requires features.telemetry: otlp.')
+@allowed(['cumulative', 'delta'])
+param telemetryMetricsTemporality string = 'cumulative'
+@description('Existing action group resource ID notified by telemetry alerts; empty creates alerts without notifications.')
+param telemetryActionGroupId string = ''
+@description('Probe https://<dashboard>/api/health with a standard availability test once the runtime is enabled and externally reachable.')
+param telemetryAvailabilityTestEnabled bool = false
 
 var telemetryCollectorName = '${deploymentName}-otelcol'
 var telemetryEndpoint = 'http://${telemetryCollectorName}'
-var ingestionOtlpEnvironment = [
+var telemetryTuning = [
+  { name: 'OTEL_TRACES_SAMPLER', value: 'parentbased_traceidratio' }
+  {
+    name: 'OTEL_TRACES_SAMPLER_ARG'
+    value: telemetryTraceSamplePercent == 100 ? '1' : '0.${padLeft(string(telemetryTraceSamplePercent), 2, '0')}'
+  }
+  { name: 'OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE', value: telemetryMetricsTemporality }
+  { name: 'CAO_OTEL_LOGS_ENABLED', value: string(telemetryLogsEnabled) }
+]
+var ingestionOtlpEnvironment = concat([
   { name: 'OTEL_EXPORTER_OTLP_ENDPOINT', value: telemetryEndpoint }
   { name: 'OTEL_EXPORTER_OTLP_PROTOCOL', value: 'http/protobuf' }
   { name: 'OTEL_SERVICE_NAME', value: 'cao-ingest' }
-]
+], telemetryTuning)
 var postgresUrlSecretName = 'cao-postgres-runtime-url'
 var operationalCacheMaxBytes = 33554432
 var operationalCacheMaxValueBytes = 4194304
@@ -203,6 +225,40 @@ module telemetry 'telemetry.bicep' = if (telemetryEnabled) {
     logAnalyticsWorkspaceId: workspace.id
     collectorName: telemetryCollectorName
     collectorImage: telemetryCollectorImage
+    postgresServerName: '${deploymentName}-pg'
+    actionGroupId: telemetryActionGroupId
+    availabilityTestUrl: runtimeEnabled && telemetryAvailabilityTestEnabled ? 'https://${deploymentName}.${environment.properties.defaultDomain}/api/health' : ''
+  }
+  dependsOn: [database]
+}
+
+// Platform logs for the data, secret and image boundaries, gated with telemetry.
+resource postgresServer 'Microsoft.DBforPostgreSQL/flexibleServers@2024-08-01' existing = {
+  name: '${deploymentName}-pg'
+}
+resource postgresDiagnostics 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = if (telemetryEnabled) {
+  name: 'cao-telemetry'
+  scope: postgresServer
+  properties: {
+    workspaceId: workspace.id
+    logs: [{ categoryGroup: 'allLogs', enabled: true }]
+  }
+  dependsOn: [database]
+}
+resource vaultDiagnostics 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = if (telemetryEnabled) {
+  name: 'cao-telemetry'
+  scope: vault
+  properties: {
+    workspaceId: workspace.id
+    logs: [{ categoryGroup: 'audit', enabled: true }]
+  }
+}
+resource registryDiagnostics 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = if (telemetryEnabled) {
+  name: 'cao-telemetry'
+  scope: registry
+  properties: {
+    workspaceId: workspace.id
+    logs: [{ categoryGroup: 'allLogs', enabled: true }]
   }
 }
 
@@ -340,6 +396,10 @@ resource dashboard 'Microsoft.App/containerApps@2024-03-01' = if (runtimeEnabled
             { name: 'OTEL_EXPORTER_OTLP_ENDPOINT', value: telemetryEnabled ? telemetryEndpoint : '' }
             { name: 'OTEL_EXPORTER_OTLP_PROTOCOL', value: 'http/protobuf' }
             { name: 'OTEL_SERVICE_NAME', value: 'cao-dashboard' }
+            { name: 'OTEL_TRACES_SAMPLER', value: telemetryTuning[0].value }
+            { name: 'OTEL_TRACES_SAMPLER_ARG', value: telemetryTuning[1].value }
+            { name: 'OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE', value: telemetryTuning[2].value }
+            { name: 'CAO_OTEL_LOGS_ENABLED', value: string(telemetryEnabled && telemetryLogsEnabled) }
           ]
           resources: { cpu: json('1.0'), memory: '2Gi' }
           probes: [

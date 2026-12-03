@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/githubnext/gh-cao/server/internal/telemetry/telemetrytest"
+
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"go.opentelemetry.io/otel"
@@ -335,7 +337,7 @@ func TestRecordMCPServerErrorServerErrorMarksSpanFailed(t *testing.T) {
 	if got := attributes[errorTypeKey]; got != "*errors.errorString" {
 		t.Fatalf("error.type = %#v, want *errors.errorString", got)
 	}
-	if len(recorded.Events) != 0 || recorded.Status.Description != "MCP request failed" {
+	if len(telemetrytest.UnexpectedEvents(recorded.Events, recorded.Status.Description)) != 0 || recorded.Status.Description != "MCP request failed" {
 		t.Fatalf("server-error span must not export raw errors: events=%v status=%v", recorded.Events, recorded.Status)
 	}
 }

@@ -1573,7 +1573,7 @@ func (a *App) query(response http.ResponseWriter, request *http.Request) {
 	request = request.WithContext(ctx)
 	fail := func(status int, message string) {
 		if status >= http.StatusInternalServerError {
-			span.SetStatus(codes.Error, "query execution failed")
+			telemetry.MarkSpanFailedAs(span, "query execution failed", strconv.Itoa(status))
 		}
 		writeError(ctx, response, status, message)
 	}

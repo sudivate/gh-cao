@@ -30,7 +30,7 @@ func RunBundles(ctx context.Context, store *postgresx.Store, directory string, o
 	span.SetAttributes(attribute.String("cao_dashboard.ingest.mode", "run-bundles"))
 	defer func() {
 		if err != nil {
-			span.SetStatus(codes.Error, "run-bundle ingestion failed")
+			telemetry.MarkSpanFailed(span, "run-bundle ingestion failed", err)
 		} else {
 			span.SetAttributes(attribute.Int64("cao_dashboard.ingest.revision", result.Revision))
 			span.SetStatus(codes.Ok, "")
