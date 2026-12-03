@@ -67,7 +67,17 @@ No instrumentation keys or connection strings are generated. Traces and logs
 appear in Application Insights (backed by Log Analytics); metrics land in the
 Azure Monitor workspace. Logs remain off unless `CAO_OTEL_LOGS_ENABLED=true` is
 separately configured. Offline generation does not prove delivery; verify data
-in Application Insights after deployment.
+in Application Insights after deployment:
+
+- Application Insights `requests` and `dependencies` show `cao-dashboard` and
+  `cao-ingest` as `cloud_RoleName`; the underlying Log Analytics tables are
+  `OTelSpans` and `OTelResources`.
+- The Azure Monitor workspace Prometheus endpoint lists `http.server.*`,
+  `db.client.operation.duration`, `cao_dashboard.postgres.query.*` and `go.*`
+  metrics.
+- Collector console logs contain no export errors. New managed-identity role
+  assignments can take minutes to propagate; rerun the reviewed deployment if a
+  first apply reports image-pull or Key Vault reference failures.
 
 Keep GitHub user/organization/team authorization explicit. The browser never
 receives database credentials or GitHub tokens and never falls back to Pages,
