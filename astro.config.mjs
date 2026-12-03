@@ -90,6 +90,7 @@ export default defineConfig({
             "setup/quickstart",
             "setup-multiple-*",
             "setup-one-*",
+            "telemetry-*",
           ],
           optionalLinks: [
             {
@@ -295,6 +296,7 @@ export default defineConfig({
             { label: "Deployment Options", link: "/deployment/" },
             { label: "Deployment (GitHub Actions)", link: "/deployment-actions/" },
             { label: "Deployment (Azure)", link: "/deployment-azure/" },
+            { label: "Telemetry in Azure Monitor", link: "/telemetry-azure-monitor/" },
           ],
         },
         {
