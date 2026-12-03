@@ -79,6 +79,9 @@ in Application Insights after deployment:
   assignments can take minutes to propagate; rerun the reviewed deployment if a
   first apply reports image-pull or Key Vault reference failures.
 
+See [Telemetry in Azure Monitor](/telemetry-azure-monitor/) for the full
+inventory of captured signals and remaining gaps.
+
 Keep GitHub user/organization/team authorization explicit. The browser never
 receives database credentials or GitHub tokens and never falls back to Pages,
 static operational shards or IndexedDB when hosted services fail. Keep the
