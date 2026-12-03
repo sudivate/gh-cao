@@ -16,7 +16,9 @@ states:
 
 See [Deploying the dashboard to Azure](/deployment-azure/) for enabling the
 pipeline and [Deployment topology](/deployment-topology/) for the generated
-resources.
+resources. The design rationale and rejected alternatives (including the
+Container Apps managed OpenTelemetry agent) are recorded in the
+[Azure Monitor telemetry ADR](https://github.com/githubnext/gh-cao/blob/main/adr/azure-monitor-otlp-telemetry.md).
 
 ## Pipeline
 
