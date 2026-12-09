@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.49.2.45890",
-      "templateHash": "1287900718057981655"
+      "templateHash": "7559729440068113572"
     }
   },
   "parameters": {
@@ -846,7 +846,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.49.2.45890",
-              "templateHash": "11618479934699854816"
+              "templateHash": "6114274908052964470"
             }
           },
           "parameters": {
@@ -898,121 +898,120 @@
               "metadata": {
                 "description": "HTTPS health URL probed by a standard availability test; empty disables the test."
               }
+            },
+            "maxDataAgeSeconds": {
+              "type": "int",
+              "defaultValue": 93600,
+              "minValue": 600,
+              "metadata": {
+                "description": "Alert when the active canonical publication is older than this many seconds. Ingestion is operator-triggered; the default allows a daily cadence plus slack."
+              }
             }
           },
           "variables": {
-            "copy": [
-              {
-                "name": "workbookItems",
-                "count": "[length(variables('workbookQuery'))]",
-                "input": {
-                  "type": 3,
-                  "name": "[format('query-{0}', copyIndex('workbookItems'))]",
-                  "content": {
-                    "version": "KqlItem/1.0",
-                    "title": "[variables('workbookQuery')[copyIndex('workbookItems')].title]",
-                    "query": "[variables('workbookQuery')[copyIndex('workbookItems')].query]",
-                    "size": 0,
-                    "timeContext": {
-                      "durationMs": 86400000
-                    },
-                    "queryType": 0,
-                    "resourceType": "microsoft.insights/components",
-                    "visualization": "[variables('workbookQuery')[copyIndex('workbookItems')].visualization]"
-                  }
-                }
-              }
-            ],
             "metricsStream": "Custom-Metrics-Otel",
             "appInsightsReference": "applicationInsights",
+            "runbookUrl": "https://github.com/githubnext/gh-cao/blob/main/docs/telemetry-azure-monitor.md#runbook",
             "logAlertActions": "[if(empty(parameters('actionGroupId')), createObject(), createObject('actionGroups', createArray(parameters('actionGroupId'))))]",
             "metricAlertActions": "[if(empty(parameters('actionGroupId')), createArray(), createArray(createObject('actionGroupId', parameters('actionGroupId'))))]",
+            "prometheusActions": "[if(empty(parameters('actionGroupId')), createArray(), createArray(createObject('actionGroupId', parameters('actionGroupId'))))]",
             "logAlerts": [
               {
-                "name": "failed-requests",
-                "description": "CAO server requests are failing.",
-                "severity": 2,
-                "scope": "[resourceId('Microsoft.Insights/components', format('{0}-insights', parameters('namePrefix')))]",
-                "query": "requests | where success == false",
-                "threshold": 5,
-                "window": "PT5M"
-              },
-              {
                 "name": "failed-dependencies",
-                "description": "CAO calls to PostgreSQL, GitHub or other dependencies are failing.",
+                "description": "[format('CAO calls to PostgreSQL, GitHub or other dependencies are failing (sampled traces). Runbook: {0}', variables('runbookUrl'))]",
                 "severity": 3,
                 "scope": "[resourceId('Microsoft.Insights/components', format('{0}-insights', parameters('namePrefix')))]",
                 "query": "dependencies | where success == false and name != 'cao_dashboard.ingest.run' and resultCode !in ('404', '410')",
                 "threshold": 10,
-                "window": "PT15M"
-              },
-              {
-                "name": "ingestion-failed",
-                "description": "A CAO snapshot ingestion run failed.",
-                "severity": 2,
-                "scope": "[resourceId('Microsoft.Insights/components', format('{0}-insights', parameters('namePrefix')))]",
-                "query": "union requests, dependencies | where name == 'cao_dashboard.ingest.run' and success == false",
-                "threshold": 0,
-                "window": "PT1H"
-              },
-              {
-                "name": "collector-export-errors",
-                "description": "The OpenTelemetry Collector cannot export to Azure Monitor; telemetry is being dropped.",
-                "severity": 2,
-                "scope": "[parameters('logAnalyticsWorkspaceId')]",
-                "query": "[format('ContainerAppConsoleLogs | where ContainerAppName == ''{0}'' | where Log has_any (''Exporting failed'', ''Permanent error'', ''Dropping data'')', parameters('collectorName'))]",
-                "threshold": 0,
                 "window": "PT15M"
               }
             ],
             "metricAlerts": [
               {
                 "name": "postgres-cpu",
-                "description": "PostgreSQL CPU is saturated.",
+                "description": "[format('PostgreSQL CPU is saturated. Runbook: {0}#postgres-cpu', variables('runbookUrl'))]",
                 "scope": "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', parameters('postgresServerName'))]",
                 "metric": "cpu_percent",
                 "threshold": 80
               },
               {
                 "name": "postgres-storage",
-                "description": "PostgreSQL storage is nearly full.",
+                "description": "[format('PostgreSQL storage is nearly full. Runbook: {0}#postgres-storage', variables('runbookUrl'))]",
                 "scope": "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', parameters('postgresServerName'))]",
                 "metric": "storage_percent",
                 "threshold": 85
               },
               {
                 "name": "collector-restarts",
-                "description": "The OpenTelemetry Collector is restarting.",
+                "description": "[format('The OpenTelemetry Collector is restarting. Runbook: {0}#collector-restarts', variables('runbookUrl'))]",
                 "scope": "[resourceId('Microsoft.App/containerApps', parameters('collectorName'))]",
                 "metric": "RestartCount",
                 "threshold": 0
               }
             ],
-            "workbookQuery": [
+            "sloAlerts": [
               {
-                "title": "Requests and failures by service",
-                "query": "requests | summarize requests = count(), failures = countif(success == false and resultCode !in ('404', '410')), p95_ms = percentile(duration, 95) by cloud_RoleName, bin(timestamp, 5m) | order by timestamp asc",
-                "visualization": "timechart"
+                "alert": "cao-operational-store-unavailable",
+                "severity": 1,
+                "for": "PT5M",
+                "expression": "max({\"cao_dashboard.health.operational.up\"}) < 1",
+                "description": "The CAO dashboard cannot reach its operational store."
               },
               {
-                "title": "Slowest operations",
-                "query": "requests | summarize count(), p50_ms = percentile(duration, 50), p95_ms = percentile(duration, 95) by cloud_RoleName, name | top 20 by p95_ms desc",
-                "visualization": "table"
+                "alert": "cao-data-unavailable",
+                "severity": 2,
+                "for": "PT15M",
+                "expression": "max({\"cao_dashboard.health.data.available\"}) < 1",
+                "description": "The CAO dashboard has no readable canonical publication."
               },
               {
-                "title": "Dependencies by target",
-                "query": "dependencies | summarize calls = count(), failures = countif(success == false and resultCode !in ('404', '410')), p95_ms = percentile(duration, 95) by cloud_RoleName, type, target, name | top 25 by calls desc",
-                "visualization": "table"
+                "alert": "cao-data-stale",
+                "severity": 3,
+                "for": "PT15M",
+                "expression": "[format('min({{\"cao_dashboard.data.age\"}}) > {0}', parameters('maxDataAgeSeconds'))]",
+                "description": "[format('The active CAO canonical publication is older than {0} seconds.', parameters('maxDataAgeSeconds'))]"
               },
               {
-                "title": "Exceptions by type",
-                "query": "exceptions | summarize count() by cloud_RoleName, type, outerMessage | top 25 by count_ desc",
-                "visualization": "table"
+                "alert": "cao-dashboard-telemetry-absent",
+                "severity": 2,
+                "for": "PT5M",
+                "expression": "absent_over_time({\"cao_dashboard.health.operational.up\"}[15m])",
+                "description": "No CAO dashboard health metrics arrived for 15 minutes: the dashboard or the telemetry path is down."
               },
               {
-                "title": "Replicas",
-                "query": "union requests, dependencies | summarize items = count() by cloud_RoleName, cloud_RoleInstance, bin(timestamp, 15m) | order by timestamp asc",
-                "visualization": "timechart"
+                "alert": "cao-server-errors",
+                "severity": 2,
+                "for": "PT10M",
+                "expression": "sum(histogram_count(sum_over_time({\"http.server.request.duration\", \"http.response.status_code\"=~\"5..\"}[5m]))) / sum(histogram_count(sum_over_time({\"http.server.request.duration\"}[5m]))) > 0.05",
+                "description": "More than 5% of CAO dashboard requests returned 5xx."
+              },
+              {
+                "alert": "cao-server-latency",
+                "severity": 3,
+                "for": "PT15M",
+                "expression": "histogram_quantile(0.95, sum by (le) (sum_over_time({\"http.server.request.duration\"}[10m]))) > 2",
+                "description": "CAO dashboard p95 request latency is above 2 seconds."
+              },
+              {
+                "alert": "cao-ingestion-failed",
+                "severity": 2,
+                "for": "PT0M",
+                "expression": "sum(sum_over_time({\"cao_dashboard.ingest.run.count\", \"cao_dashboard.ingest.outcome\"=\"failure\"}[1h])) > 0",
+                "description": "A CAO snapshot ingestion run failed in the last hour."
+              },
+              {
+                "alert": "cao-collector-export-failures",
+                "severity": 2,
+                "for": "PT0M",
+                "expression": "sum(sum_over_time({__name__=~\"otelcol_exporter_send_failed_.*\"}[15m])) > 0",
+                "description": "The OpenTelemetry Collector failed to export telemetry to Azure Monitor; data was dropped."
+              },
+              {
+                "alert": "cao-collector-queue-saturated",
+                "severity": 3,
+                "for": "PT10M",
+                "expression": "max({\"otelcol_exporter_queue_size\"}) / max({\"otelcol_exporter_queue_capacity\"}) > 0.8",
+                "description": "The OpenTelemetry Collector export queue is above 80% of capacity."
               }
             ],
             "availabilityEnabled": "[not(empty(parameters('availabilityTestUrl')))]",
@@ -1228,7 +1227,7 @@
                       "env": [
                         {
                           "name": "CAO_OTELCOL_CONFIG",
-                          "value": "[string(createObject('extensions', createObject('health_check', createObject('endpoint', '0.0.0.0:13133'), 'azure_auth', createObject('managed_identity', createObject('client_id', reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-otelcol-identity', parameters('namePrefix'))), '2023-01-31').clientId), 'scopes', createArray('https://monitor.azure.com/.default'))), 'receivers', createObject('otlp', createObject('protocols', createObject('http', createObject('endpoint', '0.0.0.0:4318')))), 'processors', createObject('memory_limiter', createObject('check_interval', '1s', 'limit_percentage', 80, 'spike_limit_percentage', 20), 'cumulativetodelta', createObject(), 'batch', createObject()), 'exporters', createObject('otlphttp/azuremonitor', createObject('traces_endpoint', format('{0}/{1}/Microsoft-OTLP-Traces/otlp/v1/traces', reference(resourceId('Microsoft.Insights/dataCollectionEndpoints', format('{0}-otlp-dce', parameters('namePrefix'))), '2024-03-11').logsIngestion.endpoint, format('datacollectionRules/{0}/streams', reference(resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix'))), '2024-03-11').immutableId)), 'logs_endpoint', format('{0}/{1}/Microsoft-OTLP-Logs/otlp/v1/logs', reference(resourceId('Microsoft.Insights/dataCollectionEndpoints', format('{0}-otlp-dce', parameters('namePrefix'))), '2024-03-11').logsIngestion.endpoint, format('datacollectionRules/{0}/streams', reference(resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix'))), '2024-03-11').immutableId)), 'metrics_endpoint', format('{0}/{1}/{2}/otlp/v1/metrics', reference(resourceId('Microsoft.Insights/dataCollectionEndpoints', format('{0}-otlp-dce', parameters('namePrefix'))), '2024-03-11').metricsIngestion.endpoint, format('datacollectionRules/{0}/streams', reference(resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix'))), '2024-03-11').immutableId), variables('metricsStream')), 'auth', createObject('authenticator', 'azure_auth'))), 'service', createObject('extensions', createArray('health_check', 'azure_auth'), 'pipelines', createObject('traces', createObject('receivers', createArray('otlp'), 'processors', createArray('memory_limiter', 'batch'), 'exporters', createArray('otlphttp/azuremonitor')), 'metrics', createObject('receivers', createArray('otlp'), 'processors', createArray('memory_limiter', 'cumulativetodelta', 'batch'), 'exporters', createArray('otlphttp/azuremonitor')), 'logs', createObject('receivers', createArray('otlp'), 'processors', createArray('memory_limiter', 'batch'), 'exporters', createArray('otlphttp/azuremonitor'))))))]"
+                          "value": "[string(createObject('extensions', createObject('health_check', createObject('endpoint', '0.0.0.0:13133'), 'azure_auth', createObject('managed_identity', createObject('client_id', reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('{0}-otelcol-identity', parameters('namePrefix'))), '2023-01-31').clientId), 'scopes', createArray('https://monitor.azure.com/.default'))), 'receivers', createObject('otlp', createObject('protocols', createObject('http', createObject('endpoint', '0.0.0.0:4318')))), 'processors', createObject('memory_limiter', createObject('check_interval', '1s', 'limit_percentage', 80, 'spike_limit_percentage', 20), 'cumulativetodelta', createObject(), 'batch', createObject()), 'exporters', createObject('otlphttp/azuremonitor', createObject('traces_endpoint', format('{0}/{1}/Microsoft-OTLP-Traces/otlp/v1/traces', reference(resourceId('Microsoft.Insights/dataCollectionEndpoints', format('{0}-otlp-dce', parameters('namePrefix'))), '2024-03-11').logsIngestion.endpoint, format('datacollectionRules/{0}/streams', reference(resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix'))), '2024-03-11').immutableId)), 'logs_endpoint', format('{0}/{1}/Microsoft-OTLP-Logs/otlp/v1/logs', reference(resourceId('Microsoft.Insights/dataCollectionEndpoints', format('{0}-otlp-dce', parameters('namePrefix'))), '2024-03-11').logsIngestion.endpoint, format('datacollectionRules/{0}/streams', reference(resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix'))), '2024-03-11').immutableId)), 'metrics_endpoint', format('{0}/{1}/{2}/otlp/v1/metrics', reference(resourceId('Microsoft.Insights/dataCollectionEndpoints', format('{0}-otlp-dce', parameters('namePrefix'))), '2024-03-11').metricsIngestion.endpoint, format('datacollectionRules/{0}/streams', reference(resourceId('Microsoft.Insights/dataCollectionRules', format('{0}-otlp-dcr', parameters('namePrefix'))), '2024-03-11').immutableId), variables('metricsStream')), 'auth', createObject('authenticator', 'azure_auth'), 'sending_queue', createObject('enabled', true(), 'num_consumers', 4, 'queue_size', 1000), 'retry_on_failure', createObject('enabled', true(), 'initial_interval', '5s', 'max_interval', '30s', 'max_elapsed_time', '300s'))), 'service', createObject('extensions', createArray('health_check', 'azure_auth'), 'telemetry', createObject('logs', createObject('level', 'info'), 'metrics', createObject('level', 'normal', 'readers', createArray(createObject('periodic', createObject('interval', 60000, 'exporter', createObject('otlp', createObject('protocol', 'http/protobuf', 'endpoint', 'http://localhost:4318/v1/metrics'))))))), 'pipelines', createObject('traces', createObject('receivers', createArray('otlp'), 'processors', createArray('memory_limiter', 'batch'), 'exporters', createArray('otlphttp/azuremonitor')), 'metrics', createObject('receivers', createArray('otlp'), 'processors', createArray('memory_limiter', 'cumulativetodelta', 'batch'), 'exporters', createArray('otlphttp/azuremonitor')), 'logs', createObject('receivers', createArray('otlp'), 'processors', createArray('memory_limiter', 'batch'), 'exporters', createArray('otlphttp/azuremonitor'))))))]"
                         }
                       ],
                       "resources": {
@@ -1353,19 +1352,41 @@
               ]
             },
             {
-              "type": "Microsoft.Insights/workbooks",
-              "apiVersion": "2023-06-01",
-              "name": "[guid(resourceId('Microsoft.Insights/components', format('{0}-insights', parameters('namePrefix'))), 'cao-operations-workbook')]",
+              "type": "Microsoft.AlertsManagement/prometheusRuleGroups",
+              "apiVersion": "2023-03-01",
+              "name": "[format('{0}-cao-slo', parameters('namePrefix'))]",
               "location": "[parameters('location')]",
-              "kind": "shared",
               "properties": {
-                "displayName": "[format('{0} CAO operations', parameters('namePrefix'))]",
-                "category": "workbook",
-                "sourceId": "[resourceId('Microsoft.Insights/components', format('{0}-insights', parameters('namePrefix')))]",
-                "serializedData": "[string(createObject('version', 'Notebook/1.0', 'items', variables('workbookItems'), 'isLocked', false(), 'fallbackResourceIds', createArray(resourceId('Microsoft.Insights/components', format('{0}-insights', parameters('namePrefix'))))))]"
+                "copy": [
+                  {
+                    "name": "rules",
+                    "count": "[length(variables('sloAlerts'))]",
+                    "input": {
+                      "alert": "[variables('sloAlerts')[copyIndex('rules')].alert]",
+                      "enabled": true,
+                      "expression": "[variables('sloAlerts')[copyIndex('rules')].expression]",
+                      "for": "[variables('sloAlerts')[copyIndex('rules')].for]",
+                      "severity": "[variables('sloAlerts')[copyIndex('rules')].severity]",
+                      "annotations": {
+                        "description": "[format('{0} Runbook: {1}#{2}', variables('sloAlerts')[copyIndex('rules')].description, variables('runbookUrl'), variables('sloAlerts')[copyIndex('rules')].alert)]"
+                      },
+                      "resolveConfiguration": {
+                        "autoResolved": true,
+                        "timeToResolve": "PT10M"
+                      },
+                      "actions": "[variables('prometheusActions')]"
+                    }
+                  }
+                ],
+                "description": "[format('CAO platform SLO and telemetry-health alerts. Runbook: {0}', variables('runbookUrl'))]",
+                "scopes": [
+                  "[resourceId('Microsoft.Monitor/accounts', format('{0}-metrics', parameters('namePrefix')))]"
+                ],
+                "enabled": true,
+                "interval": "PT1M"
               },
               "dependsOn": [
-                "[resourceId('Microsoft.Insights/components', format('{0}-insights', parameters('namePrefix')))]"
+                "[resourceId('Microsoft.Monitor/accounts', format('{0}-metrics', parameters('namePrefix')))]"
               ]
             },
             {
@@ -1430,7 +1451,7 @@
                 "[format('hidden-link:{0}', resourceId('Microsoft.Insights/webtests', variables('availabilityName')))]": "Resource"
               },
               "properties": {
-                "description": "The CAO dashboard health endpoint is failing from multiple locations.",
+                "description": "[format('The CAO dashboard health endpoint is failing from multiple locations. Runbook: {0}#availability', variables('runbookUrl'))]",
                 "severity": 1,
                 "enabled": true,
                 "scopes": [
@@ -1470,9 +1491,9 @@
               "type": "string",
               "value": "[resourceId('Microsoft.Monitor/accounts', format('{0}-metrics', parameters('namePrefix')))]"
             },
-            "workbookId": {
+            "sloRuleGroupId": {
               "type": "string",
-              "value": "[resourceId('Microsoft.Insights/workbooks', guid(resourceId('Microsoft.Insights/components', format('{0}-insights', parameters('namePrefix'))), 'cao-operations-workbook'))]"
+              "value": "[resourceId('Microsoft.AlertsManagement/prometheusRuleGroups', format('{0}-cao-slo', parameters('namePrefix')))]"
             }
           }
         }

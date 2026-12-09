@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
@@ -28,7 +29,9 @@ const maxRunBundlesBytes = 32 << 20
 func RunBundles(ctx context.Context, store *postgresx.Store, directory string, options Options) (result Result, err error) {
 	ctx, span := telemetry.Tracer().Start(ctx, telemetry.SpanIngestRun)
 	span.SetAttributes(attribute.String("cao_dashboard.ingest.mode", "run-bundles"))
+	started := time.Now()
 	defer func() {
+		recordRun(ctx, "run-bundles", started, err)
 		if err != nil {
 			telemetry.MarkSpanFailed(span, "run-bundle ingestion failed", err)
 		} else {

@@ -216,9 +216,28 @@ Phase 2 and 3, in the same test subscription:
 - `cloud_RoleInstance` was populated for both services.
 - A 50% parent-based ratio sampler kept 20 of 40 requests; `itemCount`
   stayed 1, so sampled counts are not extrapolated.
-- Four log alerts, three metric alerts, the `CAO operations` workbook and
-  `cao-telemetry` diagnostic settings on PostgreSQL, Key Vault and Container
-  Registry deployed.
+- One log alert, three metric alerts and `cao-telemetry` diagnostic settings
+  on PostgreSQL, Key Vault and Container Registry deployed.
+
+### Platform health monitoring
+
+A later revision replaced the `CAO operations` workbook and three log alerts
+with a managed Prometheus rule group. Campaign and run analytics already
+belong to the CAO dashboard; Azure Monitor owns platform health. The log
+alerts counted sampled spans or parsed console output, so their thresholds
+moved with `telemetryTraceSamplePercent`. The rules instead evaluate
+unsampled metrics:
+
+- readiness and freshness gauges (`cao_dashboard.health.*`,
+  `cao_dashboard.data.age`) and an ingestion outcome counter;
+- HTTP 5xx ratio and p95 latency from `http.server.request.duration`;
+- Collector self-telemetry, exported through the Collector's own pipeline,
+  with a bounded retry queue;
+- an absence rule for when the dashboard or the telemetry path stops.
+
+Rules use `sum_over_time` rather than `rate()` because the Collector converts
+metrics to delta. A topology contract test fails when a rule names a metric
+that CAO does not emit or an alert lacks a runbook section.
 
 ## Follow-up
 
@@ -230,7 +249,8 @@ Phase 2 (Go) and phase 3 (Azure profile) closed:
 - `service.instance.id`, sampling, metric temporality and opt-in exponential
   histograms
 - an OTLP logs switch, default off
-- diagnostic settings, alerts, a workbook and an opt-in availability test
+- diagnostic settings, Prometheus SLO and health alerts with a runbook,
+  Collector self-monitoring and an opt-in availability test
 
 Not applicable:
 

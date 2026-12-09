@@ -78,11 +78,12 @@ Optional `telemetry*` parameters (all require `features.telemetry: otlp`):
 | `telemetryActionGroupId` | empty | Existing action group notified by the generated alerts. |
 | `telemetryAvailabilityTestEnabled` | `false` | Standard webtest on `/api/health`. |
 
-The pipeline also deploys log alerts (failed requests, failed dependencies excluding expected GitHub 404/410 responses,
-ingestion failures, collector export errors), metric alerts (PostgreSQL CPU
-and storage, collector restarts), a `CAO operations` workbook and
-`cao-telemetry` diagnostic settings for PostgreSQL, Key Vault and Container
-Registry. Check:
+The pipeline also deploys a managed Prometheus rule group with health,
+freshness, HTTP error and latency, ingestion and Collector alerts; metric
+alerts for PostgreSQL CPU and storage and Collector restarts; a sampled
+failed-dependency log alert; and `cao-telemetry` diagnostic settings for
+PostgreSQL, Key Vault and Container Registry. See the
+[alerts and runbook](/telemetry-azure-monitor/#alerts). Check:
 
 - Application Insights `requests` and `dependencies` show `cao-dashboard` and
   `cao-ingest` as `cloud_RoleName`; the underlying Log Analytics tables are

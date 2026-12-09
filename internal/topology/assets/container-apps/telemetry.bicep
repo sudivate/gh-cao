@@ -19,6 +19,9 @@ param postgresServerName string
 param actionGroupId string = ''
 @description('HTTPS health URL probed by a standard availability test; empty disables the test.')
 param availabilityTestUrl string = ''
+@description('Alert when the active canonical publication is older than this many seconds. Ingestion is operator-triggered; the default allows a daily cadence plus slack.')
+@minValue(600)
+param maxDataAgeSeconds int = 93600
 
 // The metrics stream must match the DCR declaration and metrics URL exactly.
 var metricsStream = 'Custom-Metrics-Otel'
@@ -163,10 +166,32 @@ var collectorConfig = {
       logs_endpoint: '${endpoint.properties.logsIngestion.endpoint}/${ingestionPrefix}/Microsoft-OTLP-Logs/otlp/v1/logs'
       metrics_endpoint: '${endpoint.properties.metricsIngestion.endpoint}/${ingestionPrefix}/${metricsStream}/otlp/v1/metrics'
       auth: { authenticator: 'azure_auth' }
+      // Bounded in-memory buffering rides out short ingestion outages; data
+      // still in the queue is lost on restart and counted as send failures.
+      sending_queue: { enabled: true, num_consumers: 4, queue_size: 1000 }
+      retry_on_failure: { enabled: true, initial_interval: '5s', max_interval: '30s', max_elapsed_time: '300s' }
     }
   }
   service: {
     extensions: ['health_check', 'azure_auth']
+    // Self-monitoring: the Collector's own exporter and queue metrics enter
+    // its metrics pipeline through the local receiver and reach the Azure
+    // Monitor workspace beside workload metrics. Total export failure also
+    // stops these, which the absence rule detects.
+    telemetry: {
+      logs: { level: 'info' }
+      metrics: {
+        level: 'normal'
+        readers: [
+          {
+            periodic: {
+              interval: 60000
+              exporter: { otlp: { protocol: 'http/protobuf', endpoint: 'http://localhost:4318/v1/metrics' } }
+            }
+          }
+        ]
+      }
+    }
     pipelines: {
       traces: { receivers: ['otlp'], processors: ['memory_limiter', 'batch'], exporters: ['otlphttp/azuremonitor'] }
       metrics: { receivers: ['otlp'], processors: ['memory_limiter', 'cumulativetodelta', 'batch'], exporters: ['otlphttp/azuremonitor'] }
@@ -227,48 +252,26 @@ output otlpEndpoint string = 'http://${collector.name}'
 output applicationInsightsName string = insights.name
 output dataCollectionRuleId string = rule.id
 output azureMonitorWorkspaceId string = metricsWorkspace.id
-output workbookId string = workbook.id
+output sloRuleGroupId string = sloRules.id
 
-// Operational alerts. Queries select only counts and bounded names; they never
-// project request URLs, log bodies or attributes into notifications.
+// Alerts. Request, ingestion and Collector health alert on unsampled metrics in
+// the Azure Monitor workspace; trace sampling does not reduce them. Log alerts
+// remain only for diagnostics that metrics do not carry. Queries select only
+// counts and bounded names; notifications never include URLs, log bodies or
+// attributes. Runbook: docs/telemetry-azure-monitor.md#runbook.
+var runbookUrl = 'https://github.com/githubnext/gh-cao/blob/main/docs/telemetry-azure-monitor.md#runbook'
 var logAlertActions = empty(actionGroupId) ? {} : { actionGroups: [actionGroupId] }
 var metricAlertActions = empty(actionGroupId) ? [] : [{ actionGroupId: actionGroupId }]
+var prometheusActions = empty(actionGroupId) ? [] : [{ actionGroupId: actionGroupId }]
 
 var logAlerts = [
   {
-    name: 'failed-requests'
-    description: 'CAO server requests are failing.'
-    severity: 2
-    scope: insights.id
-    query: 'requests | where success == false'
-    threshold: 5
-    window: 'PT5M'
-  }
-  {
     name: 'failed-dependencies'
-    description: 'CAO calls to PostgreSQL, GitHub or other dependencies are failing.'
+    description: 'CAO calls to PostgreSQL, GitHub or other dependencies are failing (sampled traces). Runbook: ${runbookUrl}'
     severity: 3
     scope: insights.id
     query: 'dependencies | where success == false and name != \'cao_dashboard.ingest.run\' and resultCode !in (\'404\', \'410\')'
     threshold: 10
-    window: 'PT15M'
-  }
-  {
-    name: 'ingestion-failed'
-    description: 'A CAO snapshot ingestion run failed.'
-    severity: 2
-    scope: insights.id
-    query: 'union requests, dependencies | where name == \'cao_dashboard.ingest.run\' and success == false'
-    threshold: 0
-    window: 'PT1H'
-  }
-  {
-    name: 'collector-export-errors'
-    description: 'The OpenTelemetry Collector cannot export to Azure Monitor; telemetry is being dropped.'
-    severity: 2
-    scope: logAnalyticsWorkspaceId
-    query: 'ContainerAppConsoleLogs | where ContainerAppName == \'${collectorName}\' | where Log has_any (\'Exporting failed\', \'Permanent error\', \'Dropping data\')'
-    threshold: 0
     window: 'PT15M'
   }
 ]
@@ -305,9 +308,9 @@ resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2024-08-01' existin
 }
 
 var metricAlerts = [
-  { name: 'postgres-cpu', description: 'PostgreSQL CPU is saturated.', scope: postgres.id, metric: 'cpu_percent', threshold: 80 }
-  { name: 'postgres-storage', description: 'PostgreSQL storage is nearly full.', scope: postgres.id, metric: 'storage_percent', threshold: 85 }
-  { name: 'collector-restarts', description: 'The OpenTelemetry Collector is restarting.', scope: collector.id, metric: 'RestartCount', threshold: 0 }
+  { name: 'postgres-cpu', description: 'PostgreSQL CPU is saturated. Runbook: ${runbookUrl}#postgres-cpu', scope: postgres.id, metric: 'cpu_percent', threshold: 80 }
+  { name: 'postgres-storage', description: 'PostgreSQL storage is nearly full. Runbook: ${runbookUrl}#postgres-storage', scope: postgres.id, metric: 'storage_percent', threshold: 85 }
+  { name: 'collector-restarts', description: 'The OpenTelemetry Collector is restarting. Runbook: ${runbookUrl}#collector-restarts', scope: collector.id, metric: 'RestartCount', threshold: 0 }
 ]
 
 resource metricAlertRules 'Microsoft.Insights/metricAlerts@2018-03-01' = [for alert in metricAlerts: {
@@ -338,63 +341,94 @@ resource metricAlertRules 'Microsoft.Insights/metricAlerts@2018-03-01' = [for al
   }
 }]
 
-var workbookQuery = [
+// SLO and platform-health rules evaluated by Azure Monitor managed Prometheus
+// against the workspace that receives unsampled OTLP metrics. The Collector
+// converts metrics to delta temporality, so counters and histograms aggregate
+// with sum_over_time rather than rate() or increase().
+var sloAlerts = [
   {
-    title: 'Requests and failures by service'
-    query: 'requests | summarize requests = count(), failures = countif(success == false and resultCode !in (\'404\', \'410\')), p95_ms = percentile(duration, 95) by cloud_RoleName, bin(timestamp, 5m) | order by timestamp asc'
-    visualization: 'timechart'
+    alert: 'cao-operational-store-unavailable'
+    severity: 1
+    for: 'PT5M'
+    expression: 'max({"cao_dashboard.health.operational.up"}) < 1'
+    description: 'The CAO dashboard cannot reach its operational store.'
   }
   {
-    title: 'Slowest operations'
-    query: 'requests | summarize count(), p50_ms = percentile(duration, 50), p95_ms = percentile(duration, 95) by cloud_RoleName, name | top 20 by p95_ms desc'
-    visualization: 'table'
+    alert: 'cao-data-unavailable'
+    severity: 2
+    for: 'PT15M'
+    expression: 'max({"cao_dashboard.health.data.available"}) < 1'
+    description: 'The CAO dashboard has no readable canonical publication.'
   }
   {
-    title: 'Dependencies by target'
-    query: 'dependencies | summarize calls = count(), failures = countif(success == false and resultCode !in (\'404\', \'410\')), p95_ms = percentile(duration, 95) by cloud_RoleName, type, target, name | top 25 by calls desc'
-    visualization: 'table'
+    alert: 'cao-data-stale'
+    severity: 3
+    for: 'PT15M'
+    expression: 'min({"cao_dashboard.data.age"}) > ${maxDataAgeSeconds}'
+    description: 'The active CAO canonical publication is older than ${maxDataAgeSeconds} seconds.'
   }
   {
-    title: 'Exceptions by type'
-    query: 'exceptions | summarize count() by cloud_RoleName, type, outerMessage | top 25 by count_ desc'
-    visualization: 'table'
+    alert: 'cao-dashboard-telemetry-absent'
+    severity: 2
+    for: 'PT5M'
+    expression: 'absent_over_time({"cao_dashboard.health.operational.up"}[15m])'
+    description: 'No CAO dashboard health metrics arrived for 15 minutes: the dashboard or the telemetry path is down.'
   }
   {
-    title: 'Replicas'
-    query: 'union requests, dependencies | summarize items = count() by cloud_RoleName, cloud_RoleInstance, bin(timestamp, 15m) | order by timestamp asc'
-    visualization: 'timechart'
+    alert: 'cao-server-errors'
+    severity: 2
+    for: 'PT10M'
+    expression: 'sum(histogram_count(sum_over_time({"http.server.request.duration", "http.response.status_code"=~"5.."}[5m]))) / sum(histogram_count(sum_over_time({"http.server.request.duration"}[5m]))) > 0.05'
+    description: 'More than 5% of CAO dashboard requests returned 5xx.'
+  }
+  {
+    alert: 'cao-server-latency'
+    severity: 3
+    for: 'PT15M'
+    expression: 'histogram_quantile(0.95, sum by (le) (sum_over_time({"http.server.request.duration"}[10m]))) > 2'
+    description: 'CAO dashboard p95 request latency is above 2 seconds.'
+  }
+  {
+    alert: 'cao-ingestion-failed'
+    severity: 2
+    for: 'PT0M'
+    expression: 'sum(sum_over_time({"cao_dashboard.ingest.run.count", "cao_dashboard.ingest.outcome"="failure"}[1h])) > 0'
+    description: 'A CAO snapshot ingestion run failed in the last hour.'
+  }
+  {
+    alert: 'cao-collector-export-failures'
+    severity: 2
+    for: 'PT0M'
+    expression: 'sum(sum_over_time({__name__=~"otelcol_exporter_send_failed_.*"}[15m])) > 0'
+    description: 'The OpenTelemetry Collector failed to export telemetry to Azure Monitor; data was dropped.'
+  }
+  {
+    alert: 'cao-collector-queue-saturated'
+    severity: 3
+    for: 'PT10M'
+    expression: 'max({"otelcol_exporter_queue_size"}) / max({"otelcol_exporter_queue_capacity"}) > 0.8'
+    description: 'The OpenTelemetry Collector export queue is above 80% of capacity.'
   }
 ]
 
-var workbookItems = [for (item, i) in workbookQuery: {
-  type: 3
-  name: 'query-${i}'
-  content: {
-    version: 'KqlItem/1.0'
-    title: item.title
-    query: item.query
-    size: 0
-    timeContext: { durationMs: 86400000 }
-    queryType: 0
-    resourceType: 'microsoft.insights/components'
-    visualization: item.visualization
-  }
-}]
-
-resource workbook 'Microsoft.Insights/workbooks@2023-06-01' = {
-  name: guid(insights.id, 'cao-operations-workbook')
+resource sloRules 'Microsoft.AlertsManagement/prometheusRuleGroups@2023-03-01' = {
+  name: '${namePrefix}-cao-slo'
   location: location
-  kind: 'shared'
   properties: {
-    displayName: '${namePrefix} CAO operations'
-    category: 'workbook'
-    sourceId: insights.id
-    serializedData: string({
-      version: 'Notebook/1.0'
-      items: workbookItems
-      isLocked: false
-      fallbackResourceIds: [insights.id]
-    })
+    description: 'CAO platform SLO and telemetry-health alerts. Runbook: ${runbookUrl}'
+    scopes: [metricsWorkspace.id]
+    enabled: true
+    interval: 'PT1M'
+    rules: [for item in sloAlerts: {
+      alert: item.alert
+      enabled: true
+      expression: item.expression
+      for: item.for
+      severity: item.severity
+      annotations: { description: '${item.description} Runbook: ${runbookUrl}#${item.alert}' }
+      resolveConfiguration: { autoResolved: true, timeToResolve: 'PT10M' }
+      actions: prometheusActions
+    }]
   }
 }
 
@@ -431,7 +465,7 @@ resource availabilityAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (av
   location: 'global'
   tags: { 'hidden-link:${insights.id}': 'Resource', 'hidden-link:${availability.id}': 'Resource' }
   properties: {
-    description: 'The CAO dashboard health endpoint is failing from multiple locations.'
+    description: 'The CAO dashboard health endpoint is failing from multiple locations. Runbook: ${runbookUrl}#availability'
     severity: 1
     enabled: true
     scopes: [availability.id, insights.id]

@@ -348,10 +348,13 @@ func TestContainerAppsCompiledContract(t *testing.T) {
 		env["CAO_OTEL_LOGS_ENABLED"]["value"] != "[string(and(parameters('telemetryEnabled'), parameters('telemetryLogsEnabled')))]" {
 		t.Fatal("OTLP export must be gated by features.telemetry with logs left opt-in")
 	}
-	for _, required := range []string{`"Microsoft.Insights/scheduledQueryRules"`, `"Microsoft.Insights/metricAlerts"`, `"Microsoft.Insights/workbooks"`} {
+	for _, required := range []string{`"Microsoft.Insights/scheduledQueryRules"`, `"Microsoft.Insights/metricAlerts"`, `"Microsoft.AlertsManagement/prometheusRuleGroups"`, `otelcol_exporter_send_failed_`, `retry_on_failure`} {
 		if !bytes.Contains(telemetryTemplate, []byte(required)) {
 			t.Fatalf("telemetry pipeline contract omits %s", required)
 		}
+	}
+	if bytes.Contains(telemetryTemplate, []byte(`"Microsoft.Insights/workbooks"`)) {
+		t.Fatal("platform telemetry must not ship a workbook; campaign analytics belong to the dashboard")
 	}
 	diagnostics := 0
 	for _, resource := range resources {

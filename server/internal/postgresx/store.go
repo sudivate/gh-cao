@@ -295,6 +295,28 @@ func (s *Store) State(ctx context.Context) (state State, err error) {
 	return state, err
 }
 
+// PublicationState reads only the active publication header. It skips row
+// counts so health telemetry can poll it cheaply.
+func (s *Store) PublicationState(ctx context.Context) (State, error) {
+	ctx, cancel := context.WithTimeout(ctx, inputlimits.PostgresReadTransactionTimeout)
+	defer cancel()
+	state := State{Counts: map[string]int{}}
+	if s == nil || s.db == nil {
+		return State{}, errors.New("read postgres publication state: store is not open")
+	}
+	err := s.db.QueryRowContext(ctx, `SELECT revision, data_revision, evaluated_at FROM cao_state
+		WHERE namespace=$1`, s.namespace).Scan(&state.Revision, &state.DataRevision, &state.EvaluatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return state, nil
+	}
+	if err != nil {
+		return State{}, fmt.Errorf("read postgres publication state: %w", err)
+	}
+	state.Ready = state.Revision > 0
+	state.EvaluatedAt = state.EvaluatedAt.UTC()
+	return state, nil
+}
+
 // HasDataRevision checks publication identity without counting canonical rows.
 // Writers must recheck the revision under the namespace writer lock.
 func (s *Store) HasDataRevision(ctx context.Context, dataRevision string) (bool, error) {
