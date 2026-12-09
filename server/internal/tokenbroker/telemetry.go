@@ -7,7 +7,6 @@ import (
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/codes"
 	otelLog "go.opentelemetry.io/otel/log"
 
 	"github.com/githubnext/gh-cao/server/internal/admission"
@@ -25,7 +24,7 @@ func observeOperation[T any](ctx context.Context, name string, operation func(co
 		outcome = "denied"
 	} else if err != nil {
 		outcome, severity = "unavailable", otelLog.SeverityError
-		span.SetStatus(codes.Error, "token broker dependency unavailable")
+		telemetry.MarkSpanFailed(span, "token broker dependency unavailable", err)
 	}
 	var record otelLog.Record
 	record.SetTimestamp(time.Now())

@@ -7,9 +7,10 @@ import (
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
+
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
 const gatewayInstrumentation = "github.com/githubnext/gh-cao/server"
@@ -44,7 +45,7 @@ func gatewayStage(ctx context.Context, stage, event string) (context.Context, fu
 		attrs = append(attrs, attribute.String("cao_webhookgateway.outcome", outcome))
 		span.SetAttributes(attrs...)
 		if outcome == "error" || outcome == "ambiguous" {
-			span.SetStatus(codes.Error, "gateway stage incomplete")
+			telemetry.MarkSpanFailedAs(span, "gateway stage incomplete", outcome)
 		}
 		meter := otel.Meter(gatewayInstrumentation)
 		options := metric.WithAttributes(attrs...)

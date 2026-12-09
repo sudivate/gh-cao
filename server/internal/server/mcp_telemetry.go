@@ -11,7 +11,6 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/githubnext/gh-cao/server/internal/logger"
@@ -64,7 +63,7 @@ func mcpServerTelemetry() mcp.Middleware {
 				recordMCPServerError(span, err)
 			} else if toolResult, ok := result.(*mcp.CallToolResult); ok && toolResult.IsError {
 				span.SetAttributes(attribute.String(errorTypeKey, "tool_error"))
-				span.SetStatus(codes.Error, "MCP tool call failed")
+				telemetry.MarkSpanFailedAs(span, "MCP tool call failed", "tool_error")
 			}
 			return result, err
 		}
@@ -135,7 +134,7 @@ func recordMCPServerError(span trace.Span, err error) {
 		span.SetAttributes(attribute.String(errorTypeKey, classification.ErrorTypeAttribute))
 	}
 	mcpTelemetryLog.Printf("mcp server error classified as server_error")
-	span.SetStatus(codes.Error, "MCP request failed")
+	telemetry.MarkSpanFailed(span, "MCP request failed", err)
 }
 
 func isMCPCallerError(code int64) bool {

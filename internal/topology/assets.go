@@ -33,6 +33,7 @@ func deploymentFiles(features Features) (map[string][]byte, error) {
 			"provisioning.bicep": "assets/azure-baseline.generated/provisioning.bicep",
 			"ingestion.bicep":    "assets/azure-baseline.generated/ingestion.bicep",
 			"worker-roles.bicep": "assets/azure-baseline.generated/worker-roles.bicep",
+			"telemetry.bicep":    "assets/container-apps/telemetry.bicep",
 		} {
 			content, err := assets.ReadFile(source)
 			if err != nil {

@@ -678,7 +678,7 @@ func (archive *sessionArchiveService) publish(ctx context.Context) error {
 		attribute.Int64("cao_dashboard.archive.archive_bytes", status.ArchiveBytes),
 		attribute.Int64("cao_dashboard.archive.staging_bytes", status.StagingBytes))
 	if err != nil {
-		span.SetStatus(codes.Error, "archive publication incomplete")
+		telemetry.MarkSpanFailed(span, "archive publication incomplete", err)
 	} else {
 		span.SetStatus(codes.Ok, "")
 	}

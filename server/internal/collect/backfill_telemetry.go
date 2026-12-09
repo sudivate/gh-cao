@@ -31,7 +31,11 @@ func startBackfillTelemetry(ctx context.Context, window int) (context.Context, f
 			attribute.Bool("cao_dashboard.backfill.lake_replayed", state.LakeReplayed),
 		)
 		if err != nil || outcome == "partial" {
-			span.SetStatus(codes.Error, "backfill incomplete")
+			if err != nil {
+				telemetry.MarkSpanFailed(span, "backfill incomplete", err)
+			} else {
+				telemetry.MarkSpanFailedAs(span, "backfill incomplete", outcome)
+			}
 		} else {
 			span.SetStatus(codes.Ok, "")
 		}

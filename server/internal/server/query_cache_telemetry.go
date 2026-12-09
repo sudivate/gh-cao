@@ -13,6 +13,7 @@ import (
 
 	"github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/operational"
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
 var queryCacheLog = logger.New("cao:server:query-cache")
@@ -113,7 +114,7 @@ func (instruments *queryCacheTelemetry) observe(
 	if span != nil {
 		span.SetAttributes(attributes...)
 		if outcome == "error" {
-			span.SetStatus(codes.Error, "query cache operation failed")
+			telemetry.MarkSpanFailedAs(span, "query cache operation failed", operation)
 		} else {
 			span.SetStatus(codes.Ok, "")
 		}

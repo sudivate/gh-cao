@@ -229,8 +229,8 @@ unit, build, smoke, and authenticated doctor checks.
 The topology matrix covers public/private GitHub.com controls and
 private/internal GHE.com controls, public/private/internal/mixed targets where
 available on that host, and same/cross/mixed resource owners. Public controls
-reject non-public evidence. PAT cases retain simulated existing secret names
-and check exact owner-scoped read maps and control-only writes. App previews
+reject non-public evidence. PAT cases retain simulated existing slot secrets and check exact owner-scoped read maps and
+control-only writes. App previews
 cover both hosts, separate permissions, reuse plans, and cross-owner rejection
 for newly created organization Apps. Capability failures exercise denied
 secret lookup and variable writes, no Pages calls, and unchanged consumer
@@ -1879,7 +1879,7 @@ settings:
 | Variable | Purpose |
 | --- | --- |
 | `CAO_ALLOWED_HOSTS` | Required comma-separated trusted public host names. |
-| `CAO_TRUSTED_PROXY_CIDRS` | Required when a non-loopback `serve-hosted` listener relies on a TLS proxy. Only private CIDRs are accepted, and forwarded headers are rejected unless the direct peer is in one of them. |
+| `CAO_TRUSTED_PROXY_CIDRS` | Required when a non-loopback `serve-hosted` listener relies on a TLS proxy. Only private, loopback, or Azure Container Apps reserved CIDRs are accepted, and forwarded headers are rejected unless the direct peer is in one of them. |
 | `CAO_GITHUB_CLIENT_ID`, `CAO_GITHUB_CLIENT_SECRET`, `CAO_GITHUB_REDIRECT_URL` | GitHub OAuth application. |
 | `CAO_SESSION_SECRET` | Current session encryption/signing secret of at least 32 characters. |
 | `CAO_SESSION_SECRET_PREVIOUS` | Optional previous session secret retained only during controlled rotation. |
@@ -1891,7 +1891,7 @@ settings:
 | `CAO_EXTERNAL_INGESTION` | Explicit `true` for [separate jobs](../docs/deployment-topology.md#azure-container-apps); excludes source/collector. Default `false`. |
 
 Hosted HTTPS is mandatory. Direct TLS validates `Host`; forwarded headers
-require loopback or explicitly trusted private proxy CIDRs. Use the platform
+require loopback or explicitly trusted proxy CIDRs. Use the platform
 secret manager, never policy or command-line secrets.
 
 ### Administrator step-up
@@ -2845,8 +2845,9 @@ The Container Apps review bundle uses one hosted Go replica with managed HTTPS
 ingress, private PostgreSQL canonical and operational storage, scoped Key Vault
 references, managed-identity ACR pulls, separate provisioning/ingestion jobs and
 Log Analytics. The base profile uses Actions snapshots and public OAuth ingress;
-it does not provision Redis or Application Insights or support collector
-acquisition, OTLP or base ADX analytics.
+it does not provision Redis or support collector acquisition or base ADX
+analytics. Application Insights is provisioned only with
+`features.telemetry: otlp`.
 
 Built dashboard assets, OAuth, query APIs and revision events stay on one origin.
 GitHub remains the identity/membership provider; tokens and database credentials
@@ -3679,13 +3680,16 @@ is not instrumented, not that pauses are zero.
 
 There is no Azure-specific exporter linked into the binary. To ship telemetry to
 Application Insights, point `OTEL_EXPORTER_OTLP_ENDPOINT` at an OpenTelemetry
-Collector configured with the `azuremonitorexporter`; supply that collector's
-Application Insights connection string from its secret manager. The
+Collector that forwards to Azure Monitor. The
 `APPLICATIONINSIGHTS_CONNECTION_STRING` alone does not activate Go exports or
-configure an external collector. The base Container Apps review bundle supports
-Log Analytics container logs, not OTLP or Application Insights; generic
-operator-managed telemetry is a separate deployment choice, not a feature
-enabled by that bundle. Telemetry delivery is not a request-readiness dependency.
+configure an external collector. The Container Apps review bundle with
+`features.telemetry: otlp` provisions that path: an internal collector that
+exports to Azure Monitor's native OTLP data collection endpoint with a
+managed identity (no connection string), plus Application Insights and an
+Azure Monitor workspace. It sets the OTLP endpoint for the dashboard and
+ingestion job; logs still require `CAO_OTEL_LOGS_ENABLED=true`. Without that
+feature the bundle supports only Log Analytics container logs. Telemetry
+delivery is not a request-readiness dependency.
 
 ## Security boundaries
 

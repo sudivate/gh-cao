@@ -476,6 +476,14 @@ destinations before adding files. Existing policy is read, not replaced with a
 baseline. Invalid policy and conflicting runtime files fail closed. Complete
 runtime installs are reused; use `gh cao update --campaign root` for upgrades.
 
+Run `gh cao setup runtime` from the intended control checkout to prepare only
+the bare files and local tooling. It uses the same installer as guided setup,
+but does not create or change CAO policy, configure credentials or monitoring,
+change GitHub settings, add an operation, commit, push, or run workflows.
+Review and publish those files separately before relying on them in Actions.
+Guided setup will not publish policy alone when runtime from an earlier
+invocation is still unpublished.
+
 Control repositories receive the reviewed dashboard and shared control resources,
 `dashboard/`, and `.github/`, not tests, screenshots, contributor tooling, or
 plugin files. Normal materialization downloads a prebuilt exact-SHA archive,
@@ -1057,7 +1065,9 @@ Run `gh cao doctor` from the control repository root, or use
 required. Checks cover:
 
 - The GitHub CLI executable and installed gh-aw version.
-- Authentication reported by `gh auth status`, which may contact GitHub.
+- Authentication reported by `gh auth status --hostname HOST`, which may
+  contact GitHub. Doctor uses `GH_HOST` when set and otherwise checks
+  `github.com`; it does not infer a host from Git remotes or check other hosts.
 - The local `.github/workflows/cao.json` file's basic structure and exact
   `gh-aw-version` pin, including agreement with the installed compiler.
 

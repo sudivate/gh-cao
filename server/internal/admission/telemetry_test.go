@@ -13,6 +13,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/githubnext/gh-cao/server/internal/telemetry/telemetrytest"
+
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/propagation"
@@ -72,7 +74,7 @@ func TestAdmissionOperationSpansRedactDependencies(t *testing.T) {
 			t.Fatal("telemetry changed operation result")
 		}
 		spans := exporter.GetSpans()
-		if len(spans) != 1 || spans[0].Name != telemetry.SpanAdmissionDecision || len(spans[0].Events) != 0 || len(spans[0].Attributes) != 0 {
+		if len(spans) != 1 || spans[0].Name != telemetry.SpanAdmissionDecision || len(telemetrytest.UnexpectedEvents(spans[0].Events, spans[0].Status.Description)) != 0 || len(spans[0].Attributes) != 0 {
 			t.Fatalf("unexpected stage telemetry: %+v", spans)
 		}
 		if failure != nil && !errors.Is(failure, ErrDenied) {

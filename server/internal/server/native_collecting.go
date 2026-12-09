@@ -15,6 +15,7 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/githubquota"
 	"github.com/githubnext/gh-cao/server/internal/operational"
 	"github.com/githubnext/gh-cao/server/internal/postgresx"
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
 type nativeCollection struct {
@@ -93,7 +94,7 @@ func newNativeCollector(ctx context.Context, services operational.OperationalSer
 		return nil, fmt.Errorf("validate native control repository visibility: %w", err)
 	}
 	provider := collectnative.GitHub{BaseURL: config.BaseURL, Tokens: client, Quota: quota, App: quotaApp,
-		HTTP: &http.Client{Transport: config.Transport, Timeout: time.Minute}}
+		HTTP: &http.Client{Transport: telemetry.ClientTransport(config.Transport, "github"), Timeout: time.Minute}}
 	inventory, err := collect.NewNativeInventoryService(ctx, *config.NativeInventory, provider, acquisition)
 	if err != nil {
 		return nil, err
@@ -122,7 +123,7 @@ func newNativeCollector(ctx context.Context, services operational.OperationalSer
 			CatalogRoot: config.CatalogRoot, PolicyPath: config.PolicyPath,
 			GitHubAPIURL: config.BaseURL, Tokens: client, QuotaApp: quotaApp,
 			RemoteQuota: quota, RemoteSearchQuota: search, RemoteValuePlan: &collect.RemoteValuePlanCache{},
-			RemoteHTTP: &http.Client{Transport: config.Transport, Timeout: 65 * time.Second,
+			RemoteHTTP: &http.Client{Transport: telemetry.ClientTransport(config.Transport, "github"), Timeout: 65 * time.Second,
 				CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
 			MinInterval: config.MinValueInterval, InventoryRepositoryLimit: config.InventoryLimit,
 		}

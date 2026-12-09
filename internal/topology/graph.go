@@ -22,6 +22,7 @@ var contracts = map[string][]string{
 	"webhook-gateway":  {"gateway-receive", "gateway-dispatch"},
 	"vm":               {"network", "managed-disk"}, "managed-disk": {},
 	"runtime-secrets": {}, "runtime-image": {}, "runtime-activation": {},
+	"telemetry-pipeline": {"monitoring", "job-environment", "registry"},
 }
 
 var external = map[string]bool{
@@ -45,7 +46,7 @@ func (f Features) validate() error {
 			return fmt.Errorf("unsupported features.%s", name)
 		}
 	}
-	if f.Acquisition != "actions" || f.Ingress != "public" || f.Analytics != "none" || f.Telemetry != "none" {
+	if f.Acquisition != "actions" || f.Ingress != "public" || f.Analytics != "none" || (f.Telemetry != "none" && f.Deployment != "azure-container-apps") {
 		return fmt.Errorf("compact and Container Apps deployments support public hosted OAuth with Actions snapshots only")
 	}
 	if f.Deployment != "azure-container-apps" && (f.SessionDataLake || f.WebhookGateway) {
@@ -56,12 +57,17 @@ func (f Features) validate() error {
 
 func dependencies(id string, f Features) []string {
 	if f.Deployment == "azure-container-apps" {
+		var result []string
 		switch id {
 		case "dashboard":
-			return []string{"database-provisioning", "job-environment", "registry", "secrets", "runtime-activation", "snapshot-ingestion"}
+			result = []string{"database-provisioning", "job-environment", "registry", "secrets", "runtime-activation", "snapshot-ingestion"}
 		default:
-			return slices.Clone(contracts[id])
+			result = slices.Clone(contracts[id])
 		}
+		if f.Telemetry == "otlp" && (id == "dashboard" || id == "snapshot-ingestion") {
+			result = append(result, "telemetry-pipeline")
+		}
+		return result
 	}
 	if f.Deployment != "azure-container-apps" {
 		switch id {

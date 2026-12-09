@@ -7,9 +7,10 @@ import (
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
+
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
 // instrumentationName is the scope shared with the rest of the CAO server.
@@ -137,7 +138,7 @@ func observeBroker(broker *Broker) func() {
 
 func endSpan(span trace.Span, err error) {
 	if err != nil {
-		span.SetStatus(codes.Error, "failed")
+		telemetry.MarkSpanFailed(span, "failed", err)
 	}
 	span.End()
 }

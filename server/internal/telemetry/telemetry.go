@@ -21,6 +21,7 @@ import (
 
 	otelruntime "go.opentelemetry.io/contrib/instrumentation/runtime"
 	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp"
 	"go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
@@ -106,11 +107,15 @@ func Setup(ctx context.Context, version string) (Shutdown, error) {
 		return noop, nil
 	}
 	serviceName := firstNonEmpty(os.Getenv("OTEL_SERVICE_NAME"), ServiceName)
+	resourceAttrs := []attribute.KeyValue{
+		semconv.ServiceNameKey.String(serviceName),
+		semconv.ServiceVersionKey.String(version),
+	}
+	if instance := serviceInstanceID(os.Getenv); instance != "" {
+		resourceAttrs = append(resourceAttrs, semconv.ServiceInstanceIDKey.String(instance))
+	}
 	res, err := resource.New(ctx,
-		resource.WithAttributes(
-			semconv.ServiceNameKey.String(serviceName),
-			semconv.ServiceVersionKey.String(version),
-		),
+		resource.WithAttributes(resourceAttrs...),
 		resource.WithFromEnv(),
 		resource.WithTelemetrySDK(),
 	)
@@ -140,6 +145,7 @@ func Setup(ctx context.Context, version string) (Shutdown, error) {
 		if strings.HasPrefix(metricEndpoint, "http://") {
 			options = append(options, otlpmetrichttp.WithInsecure())
 		}
+		options = append(options, metricSelectorOptions(os.Getenv)...)
 		exporter, exporterErr := otlpmetrichttp.New(ctx, options...)
 		if exporterErr != nil {
 			if traceProvider != nil {

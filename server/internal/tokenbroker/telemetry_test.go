@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/githubnext/gh-cao/server/internal/telemetry/telemetrytest"
+
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
@@ -127,7 +129,7 @@ func TestBrokerTelemetryCorrelatesSafeOperationOutcomes(t *testing.T) {
 					expectedCode, expectedSeverity = codes.Error, otelLog.SeverityError
 				}
 				if span.Status.Code != expectedCode || record.Severity() != expectedSeverity ||
-					len(span.Attributes) != 0 || len(span.Events) != 0 ||
+					len(span.Attributes) != 0 || len(telemetrytest.UnexpectedEvents(span.Events, span.Status.Description)) != 0 ||
 					(span.Status.Description != "" && span.Status.Description != "token broker dependency unavailable") {
 					t.Fatal("operation telemetry exposed private state or an incorrect outcome")
 				}

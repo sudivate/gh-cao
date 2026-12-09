@@ -57,8 +57,9 @@ setup, schema bootstrap, TLS and evidence ingestion are explicit runbook steps.
 Existing vaults are external prerequisites, not free or verified resources.
 
 The supported profiles allow explicitly selected verified snapshots. Container Apps may additionally
-stage explicitly selected archive and gateway infrastructure; the base profile
-does not support collector acquisition, OTLP or base ADX analytics.
+stage explicitly selected archive and gateway infrastructure and, with
+`features.telemetry: otlp`, an Azure Monitor telemetry pipeline; the base
+profile does not support collector acquisition or base ADX analytics.
 Incompatible combinations fail rather than carrying hidden full-stack services.
 These are explicitly acquired operational inputs, not
 the public synthetic Pages demo. Production serves the complete Go/PostgreSQL
@@ -91,10 +92,16 @@ contain the operator's reviewed `cao.json` with `target.module: container`,
 
 The fixed VNet is `10.45.0.0/16`, with separate Container Apps and PostgreSQL
 delegated subnets and private database DNS. `trustedProxyCidrs` must identify
-independently verified private IPv4/loopback ingress peers, not clients; sample
-CIDRs are not live peer evidence. Managed ingress requires HTTPS, forwarding
-privately to HTTP port 8080. No trust bypass or alternate public container port
-is provided. Verify platform proxy behavior and revision-stream reconnection.
+independently verified ingress peers, not clients. Azure reserves
+`100.100.0.0/17`, `100.100.128.0/19`, `100.100.160.0/19` and
+`100.100.192.0/19` for workload-profile environments; ingress peers have been
+observed in `100.100.0.0/17`, as illustrated by the sample. See
+[Azure subnet restrictions](https://learn.microsoft.com/azure/container-apps/custom-virtual-networks#restrictions-for-subnet-address-ranges).
+Sample CIDRs are not live peer evidence: trust only verified ranges needed and
+ensure untrusted sources cannot reach the listener from those ranges. Verify
+peer behavior and spoofed-header rejection. Managed ingress requires HTTPS,
+forwarding privately to HTTP port 8080. No trust bypass or alternate public
+container port is provided. Verify revision-stream reconnection.
 
 The default `runtimeEnabled: false` stages infrastructure and manual job
 definitions without creating the web app. Separately bootstrap ACR and build
@@ -212,7 +219,11 @@ list are supplied when omitted; allow at least one organization, team or user.
 `azure.secretVaultId`. Optional secure parameters use the same mechanism.
 
 The Container Apps profile supports public OAuth ingress and explicitly selected snapshots,
-not collector acquisition, private ingress, OTLP or base ADX analytics.
+not collector acquisition, private ingress or base ADX analytics. It alone
+supports `features.telemetry: otlp`, which requires an immutable
+`telemetryCollectorImage` and adds Application Insights, an Azure Monitor
+workspace, a native OTLP data collection endpoint/rule and an internal
+managed-identity OpenTelemetry Collector (see the Azure guide).
 Optional archive/gateway infrastructure has its own explicit activation gates
 and does not broaden this runtime contract.
 

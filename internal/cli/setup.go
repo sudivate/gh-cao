@@ -33,7 +33,8 @@ Guided monitoring of the control repository and public remote targets uses the
 built-in Actions token without an App or PAT, even for a private control repository.
 Private/internal remote targets still require separately configured credentials.
 
-Run without a subcommand for guided setup, use auth to configure credentials,
+Run without a subcommand for guided setup, use runtime to prepare only local
+runtime files and tooling, use auth to configure credentials,
 admission to configure the cooperative OIDC gate's non-secret variables,
 or adx to prepare optional snapshot export settings for an existing destination.
 Use linear, jira, or ado (alias azure-devops) for offline external webhook
@@ -98,6 +99,31 @@ coverage after installation; browser approval does not change CAO policy.
 		boolFlag("replace-existing", "Replace existing token secrets"),
 	), authenticate)
 	token.MarkFlagsMutuallyExclusive("keep-existing", "replace-existing")
+	token.Long = `Configure owner-scoped fine-grained PAT pairs when Apps are unavailable.
+
+Groups the control repository and exact policy allowlist by resource owner and
+guides one read token per owner. The write token covers only the control
+repository by default; --write-repository replaces that default.
+
+Workflows reference only fixed, static repository secrets, never a dynamic
+secrets lookup or a deployment environment:
+  CAO_READ_PAT_1..4, CAO_WRITE_PAT_1..4
+Each owner receives one slot (the control owner uses slot 1), so PAT mode
+supports at most four owners; use a GitHub App for broader fleets.
+GH_AW_GITHUB_READ_PAT_SLOTS and GH_AW_GITHUB_WRITE_PAT_SLOTS map each exact
+repository to its owner's slot. Workflows fail closed before the agent runs
+when a repository has no slot.
+
+Setup inspects existing secrets before changing anything and refuses
+organization secrets with slot names that this repository would inherit. It
+accepts each token only at an interactive gh secret set prompt and selects PAT
+mode after every secret and map is stored.
+
+Upgrades are staged: setup leaves the earlier GH_AW_GITHUB_*_PAT_REPOSITORIES
+variables and their token secrets untouched, so earlier workflow revisions keep
+working and rollback only reverts workflows. Delete the listed earlier secrets
+after the updated workflows pass validation. --dry-run is offline when --repo is
+supplied.`
 	hosted := operatorCommand("hosted-cli", "Create the dedicated hosted-executor GitHub App", cobra.NoArgs, []operatorFlag{
 		textFlag("repo", "Control repository OWNER/REPO"),
 		{name: "target-repository", description: "Additional exact OWNER/REPO under the control owner (repeatable)", repeat: true},
@@ -123,7 +149,7 @@ execute-cli deployment's secret manager, then securely remove it. Keep this App
 separate from dashboard login and Actions read/write Apps. This command does not
 change CAO policy, Actions secrets, authentication mode, or hosted-feature gates.`
 	auth.AddCommand(app, enterprise, hosted, token)
-	setup.AddCommand(auth, setupADXCommand(), setupAdmissionCommand(gh), setupExternalCommand("linear"), setupExternalCommand("jira"), setupExternalCommand("ado"))
+	setup.AddCommand(setupRuntimeCommand(gh), auth, setupADXCommand(), setupAdmissionCommand(gh), setupExternalCommand("linear"), setupExternalCommand("jira"), setupExternalCommand("ado"))
 	return setup
 }
 

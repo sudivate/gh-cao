@@ -4,8 +4,6 @@ import (
 	"context"
 	"errors"
 
-	"go.opentelemetry.io/otel/codes"
-
 	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
@@ -16,7 +14,7 @@ func observeOperation[T any](ctx context.Context, name string, operation func(co
 	defer span.End()
 	result, err := operation(ctx)
 	if err != nil && !errors.Is(err, ErrDenied) {
-		span.SetStatus(codes.Error, "admission dependency unavailable")
+		telemetry.MarkSpanFailed(span, "admission dependency unavailable", err)
 	}
 	return result, err
 }

@@ -1365,9 +1365,11 @@ trusted resolver in both profiles. The on-demand local dashboard delegates
 resolution through its private native operator adapter to a short-lived resolver
 subprocess; its web server receives only safe catalog metadata, never registry
 credentials. The adapter invalidates its TTL-bound catalog cache when local
-policy changes or becomes unavailable. Marketplace views consume only the existing
-data-worker query boundary and render declarative package cards and copy-only
-CAO add commands; browsers never fetch registries or install packages.
+policy changes or becomes unavailable. Marketplace package cards consume the
+existing data-worker query boundary. The local operator adapter separately
+checks the control checkout and runs explicitly approved `gh cao setup runtime`
+and `gh cao add` commands; a hosted dashboard only provides a terminal handoff.
+Browsers never fetch registries or install packages directly.
 The browser materializes bounded runtime and failure-scope results by
 generation, computes detailed audit causes only for selected or prioritized
 partitions, and discards every result safely because canonical evidence remains
@@ -2082,7 +2084,10 @@ not authorize cross-repository evidence access.
   existing process-owned container host with PostgreSQL operational state,
   managed HTTPS ingress and explicitly verified private proxy peers. It reuses
   private PostgreSQL and the separate provisioning/ingestion job modules, but
-  uses Log Analytics without Application Insights or Redis.
+  uses Log Analytics without Redis. `features.telemetry: otlp` adds Application
+  Insights, an Azure Monitor workspace, a native OTLP data collection rule and
+  an internal managed-identity OpenTelemetry Collector for dashboard and
+  ingestion telemetry.
   A private manual ingestion job publishes explicitly selected adopter snapshots
   or an explicit empty dataset; builds never download a catalog-owned dataset
   implicitly. Instance policy, credentials, and target enrollment remain

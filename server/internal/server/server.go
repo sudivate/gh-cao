@@ -30,6 +30,7 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
 	"go.opentelemetry.io/otel/trace"
@@ -129,6 +130,7 @@ type Config struct {
 }
 
 type App struct {
+	healthMetrics    metric.Registration
 	services         operational.OperationalServices
 	ownedOperational operational.Store
 	database         dashboardstore.Store
@@ -402,6 +404,9 @@ func New(ctx context.Context, store operational.Store, config Config) (*App, err
 		quota: quota, drain: make(chan struct{}),
 	}
 	app.webhooks = config.WebhookService
+	if app.healthMetrics, err = app.registerHealthTelemetry(); err != nil {
+		return nil, fmt.Errorf("register health telemetry: %w", err)
+	}
 	if app.webhooks == nil {
 		app.webhooks = githubwebhook.NewRegistry()
 	}
@@ -621,6 +626,9 @@ func (a *App) Stop(ctx context.Context) error {
 		a.stop()
 	}
 	a.startMu.Unlock()
+	if a.healthMetrics != nil {
+		_ = a.healthMetrics.Unregister()
+	}
 	if a.hub != nil {
 		a.hub.shutdown()
 	}
@@ -837,6 +845,7 @@ func (a *App) Handler() http.Handler {
 		register("POST /api/v1/ingestion/start", a.startIngestion)
 		register("GET /api/v1/extension/update", a.extensionUpdateStatus)
 		register("POST /api/v1/extension/update", a.installExtensionUpdate)
+		register("GET /api/v1/marketplace/runtime", a.marketplaceRuntimeStatus)
 		if a.hostedCLI != nil && a.hostedCLI.local != nil {
 			register("POST /__cli_commands/selector", a.repositorySelector)
 		}
@@ -1573,7 +1582,7 @@ func (a *App) query(response http.ResponseWriter, request *http.Request) {
 	request = request.WithContext(ctx)
 	fail := func(status int, message string) {
 		if status >= http.StatusInternalServerError {
-			span.SetStatus(codes.Error, "query execution failed")
+			telemetry.MarkSpanFailedAs(span, "query execution failed", strconv.Itoa(status))
 		}
 		writeError(ctx, response, status, message)
 	}

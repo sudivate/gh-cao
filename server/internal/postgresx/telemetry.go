@@ -157,7 +157,7 @@ func (t *queryTracer) finish(ctx context.Context, err error, countQuery bool) {
 		outcome = "error"
 		state.attrs = append(state.attrs, postgresErrorAttributes(err)...)
 		state.span.SetAttributes(state.attrs...)
-		state.span.SetStatus(codes.Error, "postgres query failed")
+		telemetry.MarkSpanFailed(state.span, "postgres query failed", err)
 	} else {
 		state.span.SetStatus(codes.Ok, "")
 	}

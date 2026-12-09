@@ -18,6 +18,7 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/collect"
 	"github.com/githubnext/gh-cao/server/internal/githubquota"
 	"github.com/githubnext/gh-cao/server/internal/postgresx"
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
 const (
@@ -267,7 +268,7 @@ func (a *App) githubResourceCredentials(ctx context.Context, installation int64)
 	if a.githubResources.transport != nil {
 		transport = a.githubResources.transport
 	}
-	client := &http.Client{Transport: transport, Timeout: 15 * time.Second,
+	client := &http.Client{Transport: telemetry.ClientTransport(transport, "github"), Timeout: 15 * time.Second,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	return githubResourceCredentials{token: token, base: base, app: app, client: client}, nil
 }

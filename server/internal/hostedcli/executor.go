@@ -15,13 +15,13 @@ import (
 	"unicode/utf8"
 
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/githubnext/gh-cao/server/internal/audit"
 	"github.com/githubnext/gh-cao/server/internal/githubapp"
 	"github.com/githubnext/gh-cao/server/internal/logger"
 	"github.com/githubnext/gh-cao/server/internal/operational"
+	"github.com/githubnext/gh-cao/server/internal/telemetry"
 )
 
 var executorLog = logger.New("cao:hostedcli:executor")
@@ -357,7 +357,7 @@ func (e *Executor) execute(ctx context.Context, lease operational.CLICommandLeas
 		span.SetAttributes(attribute.Int(attributeExitCode, *exitCode))
 	}
 	if status != operational.CLICommandCompleted {
-		span.SetStatus(codes.Error, string(status))
+		telemetry.MarkSpanFailedAs(span, string(status), string(status))
 	}
 	recordCommand(ctx, string(status), started)
 	sink.close() //nolint:contextcheck // the sink carries the command context; OutputFunc callbacks have no context parameter.

@@ -11,6 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/githubnext/gh-cao/server/internal/telemetry/telemetrytest"
+
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
@@ -190,9 +192,12 @@ func TestOAuthCallbackTelemetryExcludesCredentialsAndIdentifiers(t *testing.T) {
 		if span.Name != "GET /auth/callback" || span.SpanKind != trace.SpanKindServer {
 			t.Fatalf("unexpected callback span: %s (%v)", span.Name, span.SpanKind)
 		}
+		for _, event := range telemetrytest.UnexpectedEvents(span.Events, span.Status.Description, "cao_dashboard.auth.decision") {
+			t.Fatalf("callback span recorded unexpected event %q", event.Name)
+		}
 		for _, event := range span.Events {
 			if event.Name != "cao_dashboard.auth.decision" {
-				t.Fatalf("callback span recorded unexpected event %q", event.Name)
+				continue
 			}
 			attrs := spanAttributes(event.Attributes)
 			if attrs["cao_dashboard.auth.operation"] != "callback_cleanup" ||
@@ -209,8 +214,14 @@ func TestOAuthCallbackTelemetryExcludesCredentialsAndIdentifiers(t *testing.T) {
 		if i == 5 || i == 6 {
 			want = 1
 		}
-		if len(span.Events) != want {
-			t.Fatalf("callback span %d recorded %d cleanup decisions, want %d", i, len(span.Events), want)
+		decisions := 0
+		for _, event := range span.Events {
+			if event.Name == "cao_dashboard.auth.decision" {
+				decisions++
+			}
+		}
+		if decisions != want {
+			t.Fatalf("callback span %d recorded %d cleanup decisions, want %d", i, decisions, want)
 		}
 	}
 	for i, response := range []*httptest.ResponseRecorder{invalid, missing, denied, exchange, unauthorized, failedSave} {

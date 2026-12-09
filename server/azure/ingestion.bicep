@@ -11,6 +11,8 @@ param postgresRunRetentionDays int = 45
 @description('Key Vault secret that stores the PostgreSQL URL.')
 param postgresUrlSecretName string = 'cao-postgres-runtime-url'
 param canonicalNamespace string = 'azure-dashboard'
+@description('Optional non-secret OTEL_* environment entries; authentication belongs to the receiving collector.')
+param otlpEnvironment array = []
 
 resource environment 'Microsoft.App/managedEnvironments@2024-03-01' existing = {
   name: environmentName
@@ -82,7 +84,7 @@ resource job 'Microsoft.App/jobs@2024-03-01' = {
             '--namespace'
             canonicalNamespace
           ]
-          env: [
+          env: concat([
             {
               name: 'CAO_POSTGRES_URL'
               secretRef: 'cao-postgres-url'
@@ -95,7 +97,7 @@ resource job 'Microsoft.App/jobs@2024-03-01' = {
               name: 'CAO_POSTGRES_LINKED_RETENTION_DAYS'
               value: string(postgresRunRetentionDays)
             }
-          ]
+          ], otlpEnvironment)
           resources: {
             cpu: json('1.0')
             memory: '2Gi'
