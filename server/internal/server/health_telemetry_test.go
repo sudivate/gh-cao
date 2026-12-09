@@ -99,6 +99,19 @@ func TestHealthTelemetryReportsFailuresWithoutInventingAge(t *testing.T) {
 	}
 }
 
+func TestHealthTelemetryOmitsAgeWithoutEvaluationTime(t *testing.T) {
+	values := collectHealthGauges(t, &App{
+		services: operational.OperationalServices{Health: healthProbeStub{}},
+		database: publicationStoreStub{state: dashboardstore.State{Ready: true, Revision: 1, EvaluatedAt: time.Unix(0, 0).UTC()}},
+	})
+	if values[metricDataAvailable] != 1 {
+		t.Fatalf("gauges = %v", values)
+	}
+	if _, ok := values[metricDataAge]; ok {
+		t.Fatal("data age reported for an epoch evaluation time")
+	}
+}
+
 func TestHealthTelemetrySkipsDataGaugesWithoutPublicationReader(t *testing.T) {
 	values := collectHealthGauges(t, &App{})
 	if values[metricOperationalUp] != 0 {

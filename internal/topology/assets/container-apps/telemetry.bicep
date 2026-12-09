@@ -385,21 +385,22 @@ var sloAlerts = [
     alert: 'cao-server-latency'
     severity: 3
     for: 'PT15M'
-    expression: 'histogram_quantile(0.95, sum by (le) (sum_over_time({"http.server.request.duration"}[10m]))) > 2'
+    expression: 'histogram_quantile(0.95, sum(sum_over_time({"http.server.request.duration"}[10m]))) > 2'
     description: 'CAO dashboard p95 request latency is above 2 seconds.'
   }
   {
     alert: 'cao-ingestion-failed'
     severity: 2
-    for: 'PT0M'
+    for: 'PT1M'
     expression: 'sum(sum_over_time({"cao_dashboard.ingest.run.count", "cao_dashboard.ingest.outcome"="failure"}[1h])) > 0'
     description: 'A CAO snapshot ingestion run failed in the last hour.'
   }
   {
     alert: 'cao-collector-export-failures'
     severity: 2
-    for: 'PT0M'
-    expression: 'sum(sum_over_time({__name__=~"otelcol_exporter_send_failed_.*"}[15m])) > 0'
+    for: 'PT1M'
+    // Managed Prometheus rejects metric-name regexes; failure series appear only after a failure.
+    expression: '(sum(sum_over_time({"otelcol_exporter_send_failed_spans"}[15m])) or vector(0)) + (sum(sum_over_time({"otelcol_exporter_send_failed_metric_points"}[15m])) or vector(0)) + (sum(sum_over_time({"otelcol_exporter_send_failed_log_records"}[15m])) or vector(0)) > 0'
     description: 'The OpenTelemetry Collector failed to export telemetry to Azure Monitor; data was dropped.'
   }
   {

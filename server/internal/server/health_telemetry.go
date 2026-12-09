@@ -55,9 +55,12 @@ func (a *App) registerHealthTelemetry() (metric.Registration, error) {
 			return nil
 		}
 		available := int64(0)
-		if state, stateErr := reader.PublicationState(ctx); stateErr == nil && state.Ready && !state.EvaluatedAt.IsZero() {
+		if state, stateErr := reader.PublicationState(ctx); stateErr == nil && state.Ready {
 			available = 1
-			observer.ObserveFloat64(dataAge, time.Since(state.EvaluatedAt).Seconds())
+			// Snapshots without an evaluation time store the Unix epoch.
+			if state.EvaluatedAt.Unix() > 0 {
+				observer.ObserveFloat64(dataAge, time.Since(state.EvaluatedAt).Seconds())
+			}
 		}
 		observer.ObserveInt64(dataAvailable, available)
 		return nil

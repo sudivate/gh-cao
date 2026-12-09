@@ -252,8 +252,11 @@ down. Telemetry from both is lost while this fires.
 
 The Collector exhausted retries and dropped telemetry.
 
-1. Identify the failing signal:
-   `sum by (__name__) (sum_over_time({__name__=~"otelcol_exporter_send_failed_.*"}[1h]))`.
+1. Identify the failing signal by querying each of
+   `sum(sum_over_time({"otelcol_exporter_send_failed_spans"}[1h]))`,
+   `..._metric_points` and `..._log_records`. Azure Monitor managed Prometheus
+   rejects regular-expression metric-name matchers, and a series exists only
+   after its first failure.
 2. Inspect export errors:
    `ContainerAppConsoleLogs | where ContainerAppName endswith "-otelcol" and Log has_any ("Exporting failed", "Permanent error", "Dropping data") | project TimeGenerated, Log`.
 3. HTTP 401 or 403 means the Collector identity lost Monitoring Metrics

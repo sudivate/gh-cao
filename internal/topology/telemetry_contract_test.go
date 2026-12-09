@@ -13,10 +13,13 @@ import (
 // source: otelhttp emits HTTP server semantic conventions and the Collector
 // emits its own otelcol_* self-telemetry.
 var libraryTelemetryNames = map[string]bool{
-	"http.server.request.duration":    true,
-	"http.response.status_code":       true,
-	"otelcol_exporter_queue_size":     true,
-	"otelcol_exporter_queue_capacity": true,
+	"http.server.request.duration":               true,
+	"http.response.status_code":                  true,
+	"otelcol_exporter_queue_size":                true,
+	"otelcol_exporter_queue_capacity":            true,
+	"otelcol_exporter_send_failed_spans":         true,
+	"otelcol_exporter_send_failed_metric_points": true,
+	"otelcol_exporter_send_failed_log_records":   true,
 }
 
 // TestTelemetryAlertContract keeps SLO rules aligned with instrumentation and
@@ -38,6 +41,12 @@ func TestTelemetryAlertContract(t *testing.T) {
 	sources := serverSources(t)
 	quoted := regexp.MustCompile(`"([A-Za-z_][A-Za-z0-9_.]*)"`)
 	for _, expression := range expressions {
+		// Managed Prometheus rejects metric-name regexes, and OTLP histograms are native, without le buckets.
+		for _, unsupported := range []string{"__name__=~", "by (le)"} {
+			if strings.Contains(string(expression[1]), unsupported) {
+				t.Errorf("SLO expression %q uses %q, which Azure Monitor managed Prometheus cannot evaluate", expression[1], unsupported)
+			}
+		}
 		for _, name := range quoted.FindAllSubmatch(expression[1], -1) {
 			identifier := string(name[1])
 			if libraryTelemetryNames[identifier] || strings.Contains(sources, `"`+identifier+`"`) {
