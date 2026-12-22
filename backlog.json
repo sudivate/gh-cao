@@ -2,24 +2,6 @@
   "version": 1,
   "features": [
     {
-      "id": "actions-job-chain",
-      "kind": "realism",
-      "title": "List the full Actions job chain for successful attempts",
-      "status": "done",
-      "priority": 1,
-      "evidence": "53 successful attempts, 6-9 jobs each vs simulator 1",
-      "pr": "Model the full Actions job chain of successful attempts"
-    },
-    {
-      "id": "job-steps",
-      "kind": "api-surface",
-      "title": "Include steps[] in job listings (8-61 steps per job)",
-      "status": "todo",
-      "priority": 2,
-      "evidence": "real jobs.json carries steps with per-step clocks",
-      "pr": null
-    },
-    {
       "id": "job-chain-failed",
       "kind": "realism",
       "title": "Job chain for failed/timed-out attempts (skipped downstream jobs)",
@@ -29,12 +11,30 @@
       "pr": null
     },
     {
+      "id": "copilot-exec-wall",
+      "kind": "realism",
+      "title": "Copilot session wall: sim Execute step p50 165s/p95 528s vs real p50 486s/p95 1151s (12 jobs; pi cohort ~98s)",
+      "status": "todo",
+      "priority": 3,
+      "evidence": "12 copilot Execute steps, 2026-12-22",
+      "pr": null
+    },
+    {
       "id": "pre-session-share",
       "kind": "realism",
       "title": "Refit pre-session window share (sim ~225s vs real p50 137s) and remainder (sim ~460s vs real 365s)",
       "status": "todo",
       "priority": 4,
       "evidence": "53 attempts, 3h window",
+      "pr": null
+    },
+    {
+      "id": "job-queue-time",
+      "kind": "realism",
+      "title": "Job created_at->started_at queue time (real p5/p50/p95 2/4/15s, sim 0s)",
+      "status": "todo",
+      "priority": 4,
+      "evidence": "29 agent jobs",
       "pr": null
     },
     {
@@ -56,6 +56,15 @@
       "pr": null
     },
     {
+      "id": "job-steps-pi",
+      "kind": "realism",
+      "title": "Pi-engine step template (Execute Pi CLI, Install Pi CLI, Setup Node.js; 60 steps)",
+      "status": "todo",
+      "priority": 6,
+      "evidence": "17 pi agent jobs",
+      "pr": null
+    },
+    {
       "id": "job-id-sequence",
       "kind": "realism",
       "title": "Real job IDs are globally sequential 12-digit; simulator uses 1<<36 base",
@@ -63,6 +72,33 @@
       "priority": 7,
       "evidence": "jobs.json",
       "pr": null
+    },
+    {
+      "id": "job-steps-lead-nonsuccess",
+      "kind": "realism",
+      "title": "Non-success runs have no pre-session lead, so setup steps compress to 0s; model lead before session for failure/cancelled",
+      "status": "todo",
+      "priority": 7,
+      "evidence": "sim limitation",
+      "pr": null
+    },
+    {
+      "id": "actions-job-chain",
+      "kind": "realism",
+      "title": "List the full Actions job chain for successful attempts",
+      "status": "done",
+      "priority": 1,
+      "evidence": "53 successful attempts, 6-9 jobs each vs simulator 1",
+      "pr": "Model the full Actions job chain of successful attempts"
+    },
+    {
+      "id": "job-steps",
+      "kind": "api-surface",
+      "title": "Include steps[] in job listings (8-61 steps per job)",
+      "status": "done",
+      "priority": 2,
+      "evidence": "12 copilot agent jobs, 57 gh-aw template steps, 2026-12-22 07:15-09:36Z",
+      "pr": "Serve fitted steps[] in agent job listings"
     }
   ]
 }

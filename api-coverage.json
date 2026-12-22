@@ -5,7 +5,7 @@
     {
       "endpoint": "GET /repos/{r}/actions/runs/{id}/attempts/{n}/jobs",
       "status": "partial",
-      "note": "full chain for successful attempts, agent-only otherwise, no steps[]",
+      "note": "agent job carries fitted steps[] (57 template steps, whole-second clocks) for session runs; empty steps for skipped/in-flight; non-agent jobs still absent in tree",
       "src": "server/internal/collectnative/jobs.go"
     },
     {
