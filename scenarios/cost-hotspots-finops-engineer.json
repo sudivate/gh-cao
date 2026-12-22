@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cost-hotspots-finops-engineer",
+  "area": "cost",
+  "task": "Find the most expensive repository and workflow and the cost per run this week",
+  "persona": "DevOps engineer owning CI/AI budget",
+  "expected": "Cost per repository, workflow and run panels are populated and consistent with canonical runs; no errors",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "all repositories and workflows, cost",
+    "path": "cost page > panels compared with workflows page and runs aic-total",
+    "data_condition": "default synthetic data, unobserved runs have no AIC"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "triage-failed-runs-for-repo-last-week",
+  "status": "active",
+  "created_run_id": "51149142917",
+  "runs": [
+    {
+      "run_id": "51149142917",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-22-19-42-58",
+      "outcome": "pass",
+      "note": "repo costs sum to runs aic-total; cost per run equals cost over positive-AIC runs"
+    }
+  ]
+}
