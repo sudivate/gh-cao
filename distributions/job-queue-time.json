@@ -1,0 +1,35 @@
+{
+  "family": "bounded empirical quantile table (ms at ranks 0,.05,.25,.5,.75,.95,1)",
+  "parameters": {
+    "agent": [
+      2000,
+      2000,
+      3000,
+      6000,
+      7000,
+      15500,
+      22000
+    ]
+  },
+  "quantiles": {
+    "p5": 2,
+    "p25": 3,
+    "p50": 6,
+    "p75": 7,
+    "p95": 15.5
+  },
+  "sample_size": 55,
+  "evidence_window": "2026-12-22T15:29Z/2026-12-22T19:18Z",
+  "source_repositories": [
+    "canonical-1"
+  ],
+  "fitted_at": "2026-12-22",
+  "run_id": "51149173497",
+  "other_jobs_p50_s": {
+    "pre_activation": 3,
+    "activation": 4,
+    "detection": 7,
+    "safe_outputs": 4,
+    "conclusion": 4
+  }
+}
