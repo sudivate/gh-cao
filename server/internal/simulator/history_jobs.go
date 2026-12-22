@@ -21,8 +21,8 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
 		return
 	}
-	// The existing scenario represents only the agent job. Do not infer other
-	// runner jobs or a step inventory from partial agent-session evidence.
+	// The existing scenario represents only the agent job. Its steps[] is the
+	// fitted gh-aw step template around the modeled session window.
 	// The per-job log route uses the same attempt-specific job ID.
 	sha := s.historyRunSHA(index, offset)
 	if sha == "" {
@@ -36,10 +36,15 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 		if run.Attempt == 2 {
 			completed = historyRunUpdatedAt(run, s.Seed).UTC().Format(time.RFC3339Nano)
 		}
+		// Sessionless runs (no conclusion, or skipped) never started a step.
+		steps := []any{}
+		if jobStart, jobEnd, modeled, ok := historyAgentJobSteps(run, s.Seed); ok {
+			at, completed, steps = historyStepTime(jobStart), historyStepTime(jobEnd), modeled
+		}
 		jobs = append(jobs, map[string]any{
 			"id": run.attemptResourceID(), "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": "agent",
 			"status": run.Status, "conclusion": run.Conclusion,
-			"created_at": at, "started_at": at, "completed_at": completed,
+			"created_at": at, "started_at": at, "completed_at": completed, "steps": steps,
 		})
 	}
 	start, end, page, valid := historyPage(request, len(jobs))
