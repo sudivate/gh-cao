@@ -1,0 +1,290 @@
+{
+  "family": "bounded empirical quantile tables (ms at ranks 0,.05,.25,.5,.75,.95,1) + categorical structures",
+  "parameters": {
+    "segments": {
+      "activation.duration": {
+        "n": 53,
+        "knots_ms": [
+          49000,
+          54600,
+          62000,
+          79000,
+          97000,
+          122400,
+          165000
+        ]
+      },
+      "activation.queue": {
+        "n": 53,
+        "knots_ms": [
+          2000,
+          2000,
+          3000,
+          4000,
+          6000,
+          8000,
+          19000
+        ]
+      },
+      "agent_queue": {
+        "n": 53,
+        "knots_ms": [
+          1000,
+          2000,
+          3000,
+          6000,
+          7000,
+          14800,
+          21000
+        ]
+      },
+      "conclusion.duration": {
+        "n": 53,
+        "knots_ms": [
+          26000,
+          27000,
+          33000,
+          40000,
+          47000,
+          63800,
+          72000
+        ]
+      },
+      "conclusion.queue": {
+        "n": 53,
+        "knots_ms": [
+          2000,
+          2000,
+          3000,
+          3000,
+          4000,
+          29400,
+          75000
+        ]
+      },
+      "detection.duration": {
+        "n": 53,
+        "knots_ms": [
+          83000,
+          86600,
+          93000,
+          99000,
+          107000,
+          113000,
+          116000
+        ]
+      },
+      "detection.queue": {
+        "n": 53,
+        "knots_ms": [
+          5000,
+          5000,
+          6000,
+          6000,
+          7000,
+          18000,
+          22000
+        ]
+      },
+      "evals.duration": {
+        "n": 36,
+        "knots_ms": [
+          16000,
+          17000,
+          19750,
+          24500,
+          28500,
+          31250,
+          32000
+        ]
+      },
+      "evals.queue": {
+        "n": 36,
+        "knots_ms": [
+          5000,
+          5000,
+          6000,
+          6000,
+          7000,
+          18250,
+          22000
+        ]
+      },
+      "pre_activation.duration": {
+        "n": 53,
+        "knots_ms": [
+          13000,
+          17200,
+          22000,
+          25000,
+          31000,
+          40600,
+          49000
+        ]
+      },
+      "pre_activation.queue": {
+        "n": 53,
+        "knots_ms": [
+          2000,
+          2000,
+          2000,
+          3000,
+          5000,
+          9000,
+          11000
+        ]
+      },
+      "prefilter.duration": {
+        "n": 15,
+        "knots_ms": [
+          41000,
+          42400,
+          46500,
+          53000,
+          57000,
+          59900,
+          62000
+        ]
+      },
+      "prefilter.queue": {
+        "n": 15,
+        "knots_ms": [
+          5000,
+          5000,
+          6000,
+          6000,
+          7000,
+          16800,
+          21000
+        ]
+      },
+      "push_evals_state.duration": {
+        "n": 36,
+        "knots_ms": [
+          30000,
+          32000,
+          38000,
+          44500,
+          54500,
+          76000,
+          103000
+        ]
+      },
+      "push_evals_state.queue": {
+        "n": 36,
+        "knots_ms": [
+          2000,
+          2000,
+          3000,
+          3000,
+          5000,
+          8500,
+          20000
+        ]
+      },
+      "run_queue": {
+        "n": 53,
+        "knots_ms": [
+          3000,
+          3000,
+          4000,
+          5000,
+          6000,
+          10000,
+          26000
+        ]
+      },
+      "safe_outputs.duration": {
+        "n": 53,
+        "knots_ms": [
+          17000,
+          20200,
+          24000,
+          30000,
+          37000,
+          54400,
+          61000
+        ]
+      },
+      "safe_outputs.queue": {
+        "n": 53,
+        "knots_ms": [
+          2000,
+          2000,
+          2000,
+          3000,
+          4000,
+          7000,
+          9000
+        ]
+      }
+    },
+    "structures": {
+      "core": 17,
+      "evals": 21,
+      "evals_prefilter": 15
+    },
+    "gap_1s_share": 0.29,
+    "lead_s_weights": {
+      "0": 3,
+      "1": 44,
+      "2": 6
+    },
+    "tail_s_weights": {
+      "0": 15,
+      "1": 37
+    }
+  },
+  "quantiles": {
+    "window_share_p5_p50_p95": {
+      "activation": [
+        0.3811,
+        0.6194,
+        0.7876
+      ],
+      "conclusion": [
+        0.1372,
+        0.1928,
+        0.3253
+      ],
+      "detection": [
+        0.3763,
+        0.4805,
+        0.5789
+      ],
+      "evals": [
+        0.0909,
+        0.1269,
+        0.1929
+      ],
+      "pre_activation": [
+        0.1177,
+        0.2269,
+        0.349
+      ],
+      "prefilter": [
+        0.2791,
+        0.3273,
+        0.4503
+      ],
+      "push_evals_state": [
+        0.1462,
+        0.2143,
+        0.3264
+      ],
+      "safe_outputs": [
+        0.0878,
+        0.1566,
+        0.2413
+      ]
+    }
+  },
+  "sample_size": 53,
+  "evidence_window": "2026-12-22T00:48Z/2026-12-22T04:12Z (stale: only 3h, three PR-review workflows)",
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "goodness_of_fit": "simulated vs real window-share p50/p95 within 15% for 8 jobs",
+  "fitted_at": "2026-12-22",
+  "run_id": "50971795329"
+}

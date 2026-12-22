@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "features": [
+    {
+      "id": "actions-job-chain",
+      "kind": "realism",
+      "title": "List the full Actions job chain for successful attempts",
+      "status": "done",
+      "priority": 1,
+      "evidence": "53 successful attempts, 6-9 jobs each vs simulator 1",
+      "pr": "Model the full Actions job chain of successful attempts"
+    },
+    {
+      "id": "job-steps",
+      "kind": "api-surface",
+      "title": "Include steps[] in job listings (8-61 steps per job)",
+      "status": "todo",
+      "priority": 2,
+      "evidence": "real jobs.json carries steps with per-step clocks",
+      "pr": null
+    },
+    {
+      "id": "job-chain-failed",
+      "kind": "realism",
+      "title": "Job chain for failed/timed-out attempts (skipped downstream jobs)",
+      "status": "todo",
+      "priority": 3,
+      "evidence": "needs failed-run job evidence",
+      "pr": null
+    },
+    {
+      "id": "pre-session-share",
+      "kind": "realism",
+      "title": "Refit pre-session window share (sim ~225s vs real p50 137s) and remainder (sim ~460s vs real 365s)",
+      "status": "todo",
+      "priority": 4,
+      "evidence": "53 attempts, 3h window",
+      "pr": null
+    },
+    {
+      "id": "pi-engine",
+      "kind": "realism",
+      "title": "Pi engine runs (tokens ~16k, aic ~1, ~600s) vs copilot cohort",
+      "status": "todo",
+      "priority": 5,
+      "evidence": "16 pi runs",
+      "pr": null
+    },
+    {
+      "id": "safe-output-kinds",
+      "kind": "api-surface",
+      "title": "add_comment/submit_pull_request_review/create_pull_request_review_comment safe-output kinds and 1-7 items per run",
+      "status": "todo",
+      "priority": 6,
+      "evidence": "124 items in 50 runs; simulator emits only create_issue/create_pull_request, 1 per run",
+      "pr": null
+    },
+    {
+      "id": "job-id-sequence",
+      "kind": "realism",
+      "title": "Real job IDs are globally sequential 12-digit; simulator uses 1<<36 base",
+      "status": "todo",
+      "priority": 7,
+      "evidence": "jobs.json",
+      "pr": null
+    }
+  ]
+}

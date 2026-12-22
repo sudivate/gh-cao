@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "source_sha": "071b9b9",
+  "consumers": [
+    {
+      "endpoint": "GET /repos/{r}/actions/runs/{id}/attempts/{n}/jobs",
+      "status": "partial",
+      "note": "full chain for successful attempts, agent-only otherwise, no steps[]",
+      "src": "server/internal/collectnative/jobs.go"
+    },
+    {
+      "endpoint": "GET /repos/{r}/actions/jobs/{id}/logs",
+      "status": "partial",
+      "note": "non-agent jobs serve a two-line synthetic log"
+    },
+    {
+      "endpoint": "actions runs/workflows/artifacts/releases/contents/commits/git",
+      "status": "simulated"
+    },
+    {
+      "endpoint": "issues/{n}/comments, pulls/{n}/reviews (safe-output add_comment kinds)",
+      "status": "missing"
+    },
+    {
+      "endpoint": "dependabot alerts, search/issues (value collectors)",
+      "status": "missing",
+      "note": "not verified this run"
+    }
+  ]
+}

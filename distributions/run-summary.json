@@ -1,0 +1,58 @@
+{
+  "family": "empirical",
+  "quantiles_p5_p25_p50_p75_p95": {
+    "run_duration_s": [
+      492,
+      600,
+      810,
+      906,
+      1134
+    ],
+    "token_usage": [
+      11598,
+      18869,
+      71245,
+      95228,
+      135267
+    ],
+    "aic": [
+      0.816,
+      1.452,
+      4.864,
+      8.645,
+      13.007
+    ],
+    "job_count": [
+      6,
+      6,
+      8,
+      9,
+      9
+    ],
+    "safe_items_count": [
+      1,
+      2,
+      2,
+      3,
+      4
+    ],
+    "github_api_calls": [
+      6,
+      6,
+      10,
+      11,
+      12
+    ],
+    "pre_session_s_p50": 137,
+    "post_session_s_p50": 227,
+    "agent_job_s_p50": 418
+  },
+  "pi_vs_copilot": "pi runs ~16k tokens, ~1 aic, ~600s; copilot ~89k tokens, ~7 aic, ~876s",
+  "sample_size": 56,
+  "evidence_window": "2026-12-22T00:48Z/04:12Z",
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "fitted_at": "2026-12-22",
+  "run_id": "50971795329"
+}

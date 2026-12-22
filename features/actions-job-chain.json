@@ -1,0 +1,12 @@
+{
+  "id": "actions-job-chain",
+  "outcome": "proposed",
+  "run_id": "50971795329",
+  "history": [
+    {
+      "run_id": "50971795329",
+      "outcome": "proposed",
+      "notes": "share p50/p95 within 15% of real for 8 jobs; job count 6/8/9"
+    }
+  ]
+}
