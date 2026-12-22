@@ -24,6 +24,13 @@
       "evaluated_at": "2026-12-22-04-45-00",
       "outcome": "expected-empty",
       "note": "no blockers; repo coverage 0/3, issue status Unknown, ingestion runs chart empty classified expected"
+    },
+    {
+      "run_id": "51054049175",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-22-12-30-00",
+      "outcome": "expected-empty",
+      "note": "chart 10 failed matches table and source; issue status Unknown, repo coverage 0/3 expected on fresh stack"
     }
   ]
 }
