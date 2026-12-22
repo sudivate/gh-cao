@@ -29,10 +29,14 @@ func TestHistoryJobLogsUseExactListedJob(t *testing.T) {
 		run := historyAttemptLogRun(t, s, conclusion, 0, 30)
 		attempt := fmt.Sprintf("/repos/%s/actions/runs/%d/attempts/%d", repository, run.ID, run.Attempt)
 		var listed historyJobResponse
-		if res := get(attempt+"/jobs", "", http.StatusOK); json.Unmarshal(res.Body.Bytes(), &listed) != nil || len(listed.Jobs) != 1 {
-			t.Fatal("expected one listed attempt job")
+		if res := get(attempt+"/jobs", "", http.StatusOK); json.Unmarshal(res.Body.Bytes(), &listed) != nil || len(listed.Jobs) == 0 || (conclusion == "failure") != (len(listed.Jobs) == 1) {
+			t.Fatal("unexpected listed attempt jobs")
 		}
-		path := historyJobLogPath(repository, listed.Jobs[0].ID)
+		agent := slices.IndexFunc(listed.Jobs, func(job historyListedJob) bool { return job.Name == "agent" })
+		if agent < 0 {
+			t.Fatal("agent job is not listed")
+		}
+		path := historyJobLogPath(repository, listed.Jobs[agent].ID)
 		first := get("/api/v3"+path, "", http.StatusOK)
 		etag := first.Header().Get("ETag")
 		if first.Header().Get("Content-Type") != "text/plain; charset=utf-8" || first.Header().Get("X-Content-Type-Options") != "nosniff" || etag == "" || first.Header().Get("Link") != "" {
@@ -50,6 +54,18 @@ func TestHistoryJobLogsUseExactListedJob(t *testing.T) {
 		again := requestHistoryJobs(t, newHistoryJobsAPI(t, s), http.MethodGet, path, "", http.StatusOK)
 		if !bytes.Equal(first.Body.Bytes(), again.Body.Bytes()) || again.Header().Get("ETag") != etag {
 			t.Fatal("job stdout changed across API instances")
+		}
+		// Every other listed job has its own runner log with the listed clocks.
+		for _, job := range listed.Jobs {
+			if job.Name == "agent" {
+				continue
+			}
+			log := get("/api/v3"+historyJobLogPath(repository, job.ID), "", http.StatusOK)
+			want := fmt.Sprintf("%s Job started.\n%s Job completed.\n",
+				strings.TrimSuffix(job.StartedAt, "Z")+".000Z", strings.TrimSuffix(job.CompletedAt, "Z")+".000Z")
+			if log.Body.String() != want || log.Header().Get("Content-Type") != "text/plain; charset=utf-8" || log.Header().Get("ETag") == "" {
+				t.Fatalf("job %s log %q does not match its listing %q", job.Name, log.Body.String(), want)
+			}
 		}
 	}
 	run := historyAttemptLogRun(t, s, "failure", 0, 30)
