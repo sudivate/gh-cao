@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "firewall-blocked-domains-security-engineer",
+  "area": "firewall",
+  "task": "Find which domains the agent firewall blocked most this week",
+  "persona": "security engineer reviewing egress policy",
+  "expected": "Blocked-domain ranking is populated and its total equals blocked requests in the canonical domains source; no errors",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "all repositories, blocked domains",
+    "path": "Data nav group > Firewall > chart compared with direct domains source query",
+    "data_condition": "default synthetic data, mix of allowed and denied requests"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "status": "active",
+  "created_run_id": "51203146768",
+  "runs": [
+    {
+      "run_id": "51203146768",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-23-00-09-57",
+      "outcome": "pass",
+      "note": "8 domains, 27 denied matches canonical domains source"
+    }
+  ]
+}
