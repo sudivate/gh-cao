@@ -17,6 +17,12 @@ The fail-closed policy/authority kernel for the control-plane subset of
   default, exact-target and worker-ceiling narrowing, and narrowing-only dispatch
   requests (widening throws `PolicyException`; expected denials return stable reasons).
 
+- Standalone workflows (CAO-EXE-005): `StandaloneResolver` (exact workflow identity, no campaign fallback,
+  narrowing-only requests), `InventoryPartition` (deterministic cell/batch selection, JS-compatible inventory
+  digest) and `StandaloneAdmission` (fail-closed admission of supplied inventory evidence, archived/disabled
+  exclusion, rollout/max caps, per-target mode and destination, standalone effective record). No GitHub adapter
+  exists; evidence is supplied by callers.
+
 - `operational` package: PostgreSQL adapter for the operational `AuditLog`
   (`specs/server-operational-storage.md`): tamper-evident SHA-256 hash chain compatible with the Go
   canonical record bytes, anchors, namespace isolation, runtime-versus-owner separation

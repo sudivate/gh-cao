@@ -97,7 +97,7 @@ public final class PolicyResolver {
         }
     }
 
-    private static int narrow(int limit, Integer requested, String name, int maximum) {
+    static int narrow(int limit, Integer requested, String name, int maximum) {
         if (requested == null) {
             return limit;
         }
@@ -110,7 +110,7 @@ public final class PolicyResolver {
         return requested;
     }
 
-    private static void requireRepository(String value, String name) {
+    static void requireRepository(String value, String name) {
         if (value == null || !REPOSITORY.matcher(value).matches()) {
             throw new PolicyException(name + " must use owner/repository form");
         }

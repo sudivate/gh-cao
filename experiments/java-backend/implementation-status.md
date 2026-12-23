@@ -1,14 +1,18 @@
 # Implementation status
 
-Source SHA: `7cb5134de200cd5d27125613422c3ecc7abdf846` (previous slices authored at `93614994…` / `2fbe39c5…` / `a19872d3…`)
+Source SHA: `071b9b99ea68cecade26b74ef207ef7188c7f7c9` (previous slices authored at `7cb5134d…` / `93614994…` / `2fbe39c5…` / `a19872d3…`)
 Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for the policy kernel;
 `specs/server-operational-storage.md` (PostgreSQL operational adapter, `AuditLog`) for the storage slice.
 `.github/workflows/shared/*`, `server/internal/operational/**` and `server/postgres/operational-grants.sql` are comparison evidence only.
 
-## Implemented and verified (`mvn verify`: 73 tests, 0 failures, 0 skipped; baseline was 41)
+## Implemented and verified (`mvn verify`: 93 tests, 0 failures, 0 skipped; baseline at this SHA was 73)
 
 | Spec reference | Behavior |
 | --- | --- |
+| CAO-EXE-005, §5.3 `workflows`, Appendix B | `StandaloneResolver`: `control-plane.workflows.<slug>` declarations (`enabled`, `mode`, `max-mode`, `max-repositories`, `rollout-percent`, `targets`) parsed strictly; the static slug must match `GITHUB_WORKFLOW_REF` (`<control>/.github/workflows/<slug>.lock.yml@<ref>`, non-empty ref) or resolution throws; `workflow-undeclared` / `workflow-disabled` denials never fall back to a same-named campaign; precedence defaults < workflow < exact target < `max-mode`, then request narrowing only (widening and `debug` throw) |
+| §5.3 `inventory` | Strict `max-scan-repositories` 1..100000, `cell-count` 1..1000, `cell-index` < `cell-count`, `batch-size` 1..100000, `batch-index` ≥ 0 with schema defaults; `InventoryPartition` is deterministic (id-sorted, de-duplicated by id, `id % cell-count == cell-index`, batch slice, `batch_index` beyond the batch count is fatal, single-target shortcut bypasses cells); inventory version digest equals the `control.mjs` `inventoryDigest` bytes (asserted against a digest produced by the JS algorithm, including JSON escapes and `null`) |
+| §5.3 scope | Campaign and workflow `targets` must lie inside the cumulative `allowed-owners` / `allowed-repositories` lists at parse time |
+| CAO-EXE-005, §6.3 standalone record | `StandaloneAdmission.precompute`: consumes caller-supplied `InventoryEvidence` (no discovery or API use); unavailable, truncated, over-`max-scan-repositories`, wrong-source or non-exact enrollment evidence fails closed; excludes archived/disabled repositories; caps by `min(max-repositories, ceil(active × rollout%))`; each admitted target carries its own `safe_output_mode` and `safe_output_repo` (live → the target itself; review → the admitted review repository, which must be the control repository or a private repository confirmed by the `RepositoryVisibility` contract, and never the target); dispatcher envelope present → fatal; denial records carry no candidates or inventory reads; record has `control_role: standalone`, `workflow`, empty `campaign`/`worker`/`worker_workflows`, inventory/batch provenance, policy digest, workflow SHA |
 | CAO-CFG-002/003/004, T-CFG-001/002 | Strict parse: UTF-8, object root, `version` 1, duplicate keys, unknown properties, expressions rejected; Appendix A.1 accepted |
 | T-CFG-004, A.2 | Execution fields (`engine`, `permissions`, `safe-outputs`, ...) rejected |
 | CAO-CFG-007, T-CFG-005 | `debug` rejected in defaults, campaign, target and worker `max-mode` |
@@ -38,12 +42,14 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 - Health/readiness: no per-client rate limiting (429), no authorized `revision`/`counts` details. curl smoke of the packaged jar was denied by the sandbox; only startup (`listening on 127.0.0.1:18080`) was observed. HTTP behavior is verified by in-process tests over real loopback sockets.
 
 - Debug mode: admission logic takes caller-supplied `ManualDebugEvidence`; nothing yet reads the authoritative GitHub event or checks permission live (T-RES-008 recheck at precompute is the caller's duty), and gh-aw staging (T-GHA-004) is out of scope. Ordinary `PolicyResolver` still rejects `debug`; persistent debug policy stays invalid.
-- Policy schema: only `scope`, `defaults`, `campaigns` (mode, caps, targets, workers). Not a full JSON Schema validation.
+- Policy schema: only `scope`, `inventory`, `defaults`, `campaigns` (mode, caps, targets, workers) and `workflows`. Not a full JSON Schema validation.
+- Standalone: `StandaloneAdmission` takes inventory and review-destination visibility as in-memory evidence; no GitHub adapter produces it (tests use synthetic evidence, so nothing proves real API behavior or pagination), the exact-SHA policy fetch and `GITHUB_WORKFLOW_REF`/SHA verification are caller-supplied, `inventory.max-scan-repositories` applies to supplied evidence only, API-capacity checks (§4.5) and the T-GHA/T-SEC compile-time tests are out of scope, and Java and JS records were compared only on digest bytes and the field set, not by a shared fixture corpus.
+- Campaign `targets` are now also checked against `scope` at parse time (mirrors `validateCampaignRepositoryScopes`); previously only request targets were scope-checked.
 
 ## Not implemented
 
-Orchestrator/standalone effective records, standalone workflows and operations,
-`inventory`, `web.host`, host extensions, `target-authority`, authority envelopes,
+Orchestrator effective records, direct `operations` (CAO-EXE-006), `activity`, `publishing`,
+`web.host`, host extensions, `target-authority`, authority envelopes,
 exact-SHA policy fetch, canonical ingestion/storage (PostgreSQL), Dashboard Language
 execution, all other HTTP routes, authentication, operational state beyond `AuditLog` (sessions, revocations, leases, queues, quota, rate limiting, CLI commands), canonical PostgreSQL adapter, container image build verification.
 
@@ -55,5 +61,5 @@ None. Environment note: the sandbox JDK truststore was empty and `~/.m2` unwrita
 
 Canonical PostgreSQL storage: read `server/spec/storage.tsp` and `specs/dashboard-data.md` §§ on ingestion,
 bring up a separate canonical namespace/adapter, ingest a synthetic canonical JSONL fixture through a Java ingestion
-contract, and drive `data.available`/`evaluatedAt` from the published revision. Alternatively, orchestrator/standalone
-effective records (control-architecture §6.3).
+contract, and drive `data.available`/`evaluatedAt` from the published revision. Alternatively, orchestrator effective
+records (control-architecture §6.3, reusing `InventoryPartition`) or direct `operations` authority envelopes (CAO-EXE-006).
