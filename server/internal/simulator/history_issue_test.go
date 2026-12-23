@@ -49,7 +49,9 @@ func TestHistoryIssueReadbacksMatchUsageArtifact(t *testing.T) {
 					Data      struct{ Type, Repo, URL string }
 				}
 				for line := range bytes.Lines(historyIssueTestSession(t, archiveRes)) {
-					if bytes.Contains(line, []byte(`"type":"safe_output.result"`)) {
+					// Only the primary issue or pull request is a served object.
+					if bytes.Contains(line, []byte(`"type":"safe_output.result"`)) &&
+						(bytes.Contains(line, []byte(`"type":"create_issue"`)) || bytes.Contains(line, []byte(`"type":"create_pull_request"`))) {
 						if err := json.Unmarshal(line, &delivery); err != nil {
 							t.Fatal(err)
 						}

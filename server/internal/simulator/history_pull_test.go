@@ -38,7 +38,7 @@ func TestHistoryPullReadbackMatchesUsageArtifact(t *testing.T) {
 				Data      struct{ Type, Repo, URL string }
 			}
 			for line := range bytes.Lines(historyIssueTestSession(t, res)) {
-				if bytes.Contains(line, []byte(`"type":"safe_output.result"`)) {
+				if bytes.Contains(line, []byte(`"type":"safe_output.result"`)) && bytes.Contains(line, []byte(`"type":"create_pull_request"`)) {
 					if err := json.Unmarshal(line, &publication); err != nil {
 						t.Fatal(err)
 					}

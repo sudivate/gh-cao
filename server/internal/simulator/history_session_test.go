@@ -357,7 +357,7 @@ func TestHistorySessionSafeOutputs(t *testing.T) {
 			if err := json.Unmarshal(line, &event); err != nil {
 				t.Fatal(err)
 			}
-			if event.Type != "safe_output.result" {
+			if event.Type != "safe_output.result" || (event.Data.Type != "create_issue" && event.Data.Type != "create_pull_request") {
 				continue
 			}
 			path := "issues"

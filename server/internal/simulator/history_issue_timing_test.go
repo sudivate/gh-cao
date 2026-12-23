@@ -42,6 +42,9 @@ func TestHistoryIssuePublicationTiming(t *testing.T) {
 				}
 				switch event.Type {
 				case "safe_output.result":
+					if event.Data.Type != "create_issue" {
+						continue // a queued companion output, not the published issue
+					}
 					if !published.IsZero() || event.Data.Type != "create_issue" || event.Provenance.Phase != "safe_outputs" {
 						invalid++
 					}

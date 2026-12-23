@@ -432,6 +432,10 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 			`{"sources":[{"component":"firewall","phase":"agent","path":"sandbox/firewall/logs/api-proxy-logs/token-usage.jsonl","events":%d}]}`, requests)
 	}
 	kind := historySafeOutputKind(run, seed)
+	items := historySafeOutputItems(run, seed)
+	for _, item := range items {
+		event("safe_output.request", "safe-output", "%s", item.request())
+	}
 	if kind == "create_pull_request" {
 		event("safe_output.result", "safe-output", "%s", historySafeOutput(repository, run, kind))
 	}
@@ -456,6 +460,12 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	event("workflow.job_result", "workflow", `{"jobId":"agent","result":%s,"durationMs":%d}`, conclusion, elapsed)
 	if verdict, ok := historyDetection(run, seed); ok {
 		eventIn("detection", "detection.result", "detection", "%s", verdict)
+	}
+	if kind != "create_pull_request" {
+		for _, delivered := range historySafeOutputDeliveries(items, repository, timing, run, seed) {
+			elapsed = int(delivered.at.Sub(base).Milliseconds())
+			eventIn("safe_outputs", "safe_output.result", "safe-output", "%s", delivered.data)
+		}
 	}
 	if kind == "create_issue" {
 		elapsed = int(timing.issue.Sub(base).Milliseconds())

@@ -154,7 +154,7 @@ func TestHistoryReceiptArtifactContract(t *testing.T) {
 			if err := json.Unmarshal(line, &event); err != nil {
 				t.Fatal(err)
 			}
-			if event.Type == "safe_output.result" {
+			if event.Type == "safe_output.result" && bytes.Contains(event.Data, []byte(`"type":"`+kind+`"`)) {
 				delivery = event.Data
 				break
 			}
