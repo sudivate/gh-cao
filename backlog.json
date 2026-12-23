@@ -95,10 +95,10 @@
       "id": "job-steps",
       "kind": "api-surface",
       "title": "Include steps[] in job listings (8-61 steps per job)",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 2,
-      "evidence": "12 copilot agent jobs, 57 gh-aw template steps, 2026-12-22 07:15-09:36Z",
-      "pr": null
+      "evidence": "33 copilot agent jobs, 57 common steps, 2026-12-23 12:15-19:47Z (run 51425376694)",
+      "pr": "Model agent job steps and window around the root session"
     },
     {
       "id": "job-queue-other-jobs",
@@ -158,10 +158,10 @@
       "id": "agent-job-window",
       "kind": "realism",
       "title": "Agent job window: queue, setup and teardown wrap the root session (was zero-duration job)",
-      "status": "done",
+      "status": "in-progress",
       "priority": 1,
       "evidence": "38 attempts, 2026-12-23; queue pooled 133",
-      "pr": "Model the agent job window around the root session"
+      "pr": "Model agent job steps and window around the root session"
     },
     {
       "id": "pi-job-window",
@@ -171,7 +171,34 @@
       "priority": 6,
       "evidence": "14 pi agent jobs 2026-12-23",
       "pr": null
+    },
+    {
+      "id": "copilot-step-extras",
+      "kind": "realism",
+      "title": "Workflow-specific agent-job extra steps (pr-prefetch group: SDK install, integrity lists, Pre-fetch, Cache/Post Cache; 16 of 33 copilot jobs add 2-6 steps)",
+      "status": "todo",
+      "priority": 5,
+      "evidence": "33 copilot jobs 2026-12-23",
+      "pr": null
+    },
+    {
+      "id": "job-steps-nonagent",
+      "kind": "api-surface",
+      "title": "steps[] for non-agent jobs once the job chain lands (pre_activation 8 steps, activation, detection, safe_outputs, conclusion)",
+      "status": "todo",
+      "priority": 4,
+      "evidence": "54 runs jobs.json",
+      "pr": null
+    },
+    {
+      "id": "job-metadata-fields",
+      "kind": "api-surface",
+      "title": "Job listing fields workflow_name, head_branch, labels, runner_id/name/group, check_run_url, url, html_url, node_id absent from simulator jobs",
+      "status": "todo",
+      "priority": 4,
+      "evidence": "jobs.json real shape",
+      "pr": null
     }
   ],
-  "notes": "Prior PRs (job chain, steps, queue time) never landed in main (no PRs exist); features marked done earlier but absent in main were reset to todo where noted. Run 51264222430 chose safe-output-kinds (api-surface, alternating after realism)."
+  "notes": "Prior job-chain/steps/queue-time/safe-output PRs are absent from main (re-checked run 51425376694). Run 51425376694 re-implemented job-steps together with the agent job window on main (api-surface after the previous realism run); agent job conclusions were 54/54 success even for failed runs (failure is in the conclusion job)."
 }

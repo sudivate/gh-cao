@@ -1,12 +1,17 @@
 {
   "id": "agent-job-window",
   "outcome": "proposed",
-  "run_id": "51350993065",
+  "run_id": "51425376694",
   "history": [
     {
       "run_id": "51350993065",
       "outcome": "proposed",
-      "notes": "agent job duration 0s -> p50 ~256s; shared-latent queue/setup/teardown"
+      "notes": "agent job duration 0s -> p50 ~256s; not in main"
+    },
+    {
+      "run_id": "51425376694",
+      "outcome": "proposed",
+      "notes": "re-implemented on main inside job-steps; sim job duration p50 312s vs real copilot 365s, p95 664 vs 741"
     }
   ]
 }

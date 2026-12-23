@@ -1,12 +1,12 @@
 {
   "id": "job-steps",
   "outcome": "proposed",
-  "run_id": "51054065877",
+  "run_id": "51425376694",
   "history": [
     {
-      "run_id": "51054065877",
+      "run_id": "51425376694",
       "outcome": "proposed",
-      "notes": "setup sum p50/p95 78/97 vs fitted 78/98 sim; teardown 11/13 vs 11/14"
+      "notes": "57 core steps, sim setup window p5/50/95 64.6/80.4/100.8 vs real core ~63/81/95; teardown 9.0/12.6/18.2 vs 9/12/18; queue 1.9/6.1/18.4 vs 2/6/18"
     }
   ]
 }

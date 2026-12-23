@@ -1,5 +1,5 @@
 {
-  "family": "per-step log-normal (mean, sigma) table",
+  "family": "per-step log-normal (mean, moment-matched sigma) table; bounded empirical lead/tail/queue tables; shared runner-load latent",
   "metrics": {
     "setup_steps_sum_s_p5_25_50_75_95": [
       70,
@@ -30,27 +30,72 @@
       679,
       1240
     ],
-    "post_step_number_rule": "first post number = 2*N-3, N=main steps"
+    "post_step_number_rule": "first post number = 2*N-3, N=main steps",
+    "agent_job_copilot_s_p5_25_50_75_95": {
+      "queue": [
+        5,
+        6,
+        7,
+        7,
+        19
+      ],
+      "setup_to_execute": [
+        68,
+        78,
+        87,
+        95,
+        102
+      ],
+      "execute": [
+        48,
+        144,
+        258,
+        374,
+        645
+      ],
+      "teardown_after_execute": [
+        10,
+        11,
+        12,
+        16,
+        18
+      ],
+      "duration": [
+        165,
+        255,
+        365,
+        467,
+        741
+      ]
+    },
+    "execute_lead_before_first_session_event_s": [
+      24.7,
+      28.7,
+      31.5,
+      32.4,
+      34.2
+    ],
+    "queue_teardown_correlation": 0.51
   },
   "step_table": [
     [
       "Set up job",
-      1.83,
-      0.2
+      1.7,
+      0.34
     ],
     [
       "Checkout actions folder",
-      7,
-      0.48
+      8.94,
+      0.42
     ],
     [
       "Setup Scripts",
-      7.58,
-      0.15
+      7.82,
+      0.14
     ],
     [
       "Set runtime paths",
-      0,
+      0.03,
       0.8
     ],
     [
@@ -60,112 +105,112 @@
     ],
     [
       "Checkout repository (gh-aw default)",
-      17,
-      0.21
+      18.24,
+      0.28
     ],
     [
       "Initialize agent execution evidence",
-      0,
+      0.06,
       0.8
     ],
     [
       "Create gh-aw temp directory",
-      0,
+      0.12,
       0.8
     ],
     [
       "Configure gh CLI for GitHub Enterprise",
-      0,
+      0.03,
       0.8
     ],
     [
       "Download activation artifact",
-      2.67,
-      0.54
+      1.67,
+      0.35
     ],
     [
       "Configure Git credentials",
-      0.17,
+      0.09,
       0.8
     ],
     [
       "Checkout PR branch",
-      1.25,
-      0.15
+      1.12,
+      0.8
     ],
     [
       "Install GitHub Copilot CLI",
-      7.67,
-      0.83
+      7.58,
+      0.72
     ],
     [
       "Install AWF binary",
-      2.17,
-      0.52
+      1.64,
+      0.54
     ],
     [
       "Determine automatic lockdown mode for GitHub MCP Server",
-      0.75,
+      0.55,
       0.8
     ],
     [
       "Restore agent config folders from base branch",
-      0.17,
+      0.24,
       0.8
     ],
     [
       "Restore inline sub-agents from activation artifact",
-      0,
+      0.06,
       0.8
     ],
     [
       "Restore inline skills from activation artifact",
-      0,
+      0.09,
       0.8
     ],
     [
       "Download container images",
-      16.08,
-      0.21
+      17.15,
+      0.16
     ],
     [
       "Prepare Safe Outputs Directories",
-      0.08,
+      0.03,
       0.8
     ],
     [
       "Generate Safe Outputs Config",
-      0.17,
+      0.15,
       0.8
     ],
     [
       "Generate Safe Outputs Tools",
-      0.08,
+      0.06,
       0.8
     ],
     [
       "Start MCP Gateway",
-      11.17,
+      11.64,
       0.22
     ],
     [
       "Mount MCP servers as CLIs",
-      0.08,
+      0.12,
       0.8
     ],
     [
       "Record checkouts for threat detection",
-      0.17,
+      0.19,
       0.8
     ],
     [
       "Clean credentials",
-      0,
+      0.15,
       0.8
     ],
     [
       "Audit pre-agent workspace",
-      0.25,
+      0.09,
       0.8
     ],
     [
@@ -175,102 +220,102 @@
     ],
     [
       "Start CLI Proxy",
-      1.42,
-      0.19
+      1.47,
+      0.8
     ],
     [
       "Install trusted system prompt skills",
-      0.08,
+      0.09,
       0.8
     ],
     [
       "Execute GitHub Copilot CLI",
-      557.58,
-      0.64
+      283.45,
+      0.55
     ],
     [
       "Verify and clean trusted system prompt skills",
-      0,
+      0.03,
       0.8
     ],
     [
       "Stop CLI Proxy",
-      0,
+      0.22,
       0.8
     ],
     [
       "Detect agent errors",
-      0.08,
+      0.27,
       0.8
     ],
     [
       "Configure Git credentials after agent execution",
-      0,
+      0.18,
       0.8
     ],
     [
       "Copy Copilot session state files to logs",
-      0,
+      0.03,
       0.8
     ],
     [
       "Stop MCP Gateway",
-      1.08,
-      0.15
+      1.03,
+      0.8
     ],
     [
       "Redact secrets in logs",
-      1.42,
-      0.19
+      1.06,
+      0.8
     ],
     [
       "Validate recovery envelopes for staging uploads",
-      0.25,
+      0.24,
       0.8
     ],
     [
       "Append agent step summary",
-      0,
+      0.03,
       0.8
     ],
     [
       "Copy Safe Outputs",
-      0.08,
+      0.21,
       0.8
     ],
     [
       "Ingest agent output",
-      0.17,
+      0.21,
       0.8
     ],
     [
       "Parse agent logs for step summary",
-      1.08,
-      0.43
+      0.85,
+      0.8
     ],
     [
       "Parse MCP Gateway logs for step summary",
-      0.5,
+      0.24,
       0.8
     ],
     [
       "Print firewall logs",
-      0.58,
+      0.7,
       0.8
     ],
     [
       "Parse token usage for step summary",
-      0.25,
+      0.3,
       0.8
     ],
     [
       "Print AWF reflect summary",
-      0,
+      0.09,
       0.8
     ],
     [
       "Generate observability summary",
-      0.08,
+      0.03,
       0.8
     ],
     [
@@ -280,50 +325,50 @@
     ],
     [
       "Emit OTLP job conclusion before artifacts",
-      1,
-      0.15
+      1.09,
+      0.8
     ],
     [
       "Validate recovery envelopes for final agent uploads",
-      0.42,
+      0.12,
       0.8
     ],
     [
       "Upload agent output fallback artifact",
-      1.08,
-      0.43
+      1.12,
+      0.8
     ],
     [
       "Upload agent artifacts",
-      2,
-      0.28
+      1.55,
+      0.18
     ],
     [
       "Post Checkout repository (gh-aw default)",
-      0.08,
+      0.39,
       0.8
     ],
     [
       "Post Setup Scripts",
-      0,
+      0.18,
       0.8
     ],
     [
       "Post Checkout actions folder",
-      0.17,
+      0.09,
       0.8
     ],
     [
       "Complete job",
-      0.08,
+      0,
       0.8
     ]
   ],
-  "sample_size": 12,
-  "evidence_window": "2026-12-22T07:15Z/09:36Z",
+  "sample_size": 33,
+  "evidence_window": "2026-12-23T12:15Z/19:47Z",
   "source_repositories": [
     "github/gh-aw"
   ],
-  "fitted_at": "2026-12-22",
-  "run_id": "51054065877"
+  "fitted_at": "2026-12-23",
+  "run_id": "51425376694"
 }
