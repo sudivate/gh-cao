@@ -23,7 +23,8 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 	}
 	// The existing scenario represents only the agent job. Do not infer other
 	// runner jobs or a step inventory from partial agent-session evidence.
-	// The per-job log route uses the same attempt-specific job ID.
+	// The per-job log route uses the same attempt-specific job ID. The job
+	// window wraps the root session with fitted runner queue, setup and teardown.
 	sha := s.historyRunSHA(index, offset)
 	if sha == "" {
 		writeNotFound(writer)
@@ -31,16 +32,18 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 	}
 	jobs := []any{}
 	if !run.cancelledBeforeAgent() {
-		at := run.startedAt().UTC().Format(time.RFC3339)
-		completed := at
-		if run.Attempt == 2 {
-			completed = historyRunUpdatedAt(run, s.Seed).UTC().Format(time.RFC3339Nano)
-		}
-		jobs = append(jobs, map[string]any{
+		_, times, _ := buildHistorySession("", run, s.Seed, false)
+		window := historyPlanAgentJobWindow(run, s.Seed, times)
+		job := map[string]any{
 			"id": run.attemptResourceID(), "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": "agent",
 			"status": run.Status, "conclusion": run.Conclusion,
-			"created_at": at, "started_at": at, "completed_at": completed,
-		})
+			"created_at": window.created.UTC().Format(time.RFC3339), "started_at": window.started.UTC().Format(time.RFC3339),
+			"completed_at": nil,
+		}
+		if run.Conclusion != nil {
+			job["completed_at"] = window.completed.UTC().Format(time.RFC3339Nano)
+		}
+		jobs = append(jobs, job)
 	}
 	start, end, page, valid := historyPage(request, len(jobs))
 	if !valid {
