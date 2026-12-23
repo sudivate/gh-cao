@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "model-routing-ai-platform-engineer",
+  "area": "model-routing",
+  "task": "See which agents and models ran, how models were chosen, and whether routing counts agree with canonical runs",
+  "persona": "AI platform engineer",
+  "expected": "Models, routing mix and scope filters agree with canonical runs; unavailable views state why; no errors",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "all repositories, one repository, nonexistent repository, models and routing",
+    "path": "models & agents > model routing > scope filter > friction/marketplace/mcps/skills",
+    "data_condition": "default synthetic data, single synthetic model, friction and marketplace sources unavailable"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "triage-failed-runs-for-repo-last-week",
+  "status": "active",
+  "created_run_id": "51350849685",
+  "runs": [
+    {
+      "run_id": "51350849685",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-23-14-20-00",
+      "outcome": "expected-empty",
+      "note": "routing 84=51+19+14 matches runs; friction and marketplace unavailable expected; single synthetic-model simulator limitation"
+    }
+  ]
+}

@@ -38,6 +38,13 @@
       "evaluated_at": "2026-12-22-19-42-58",
       "outcome": "expected-empty",
       "note": "chart 10 failed matches runs source and filtered table after load-more; issue status Unknown, coverage 0/3, 14 unobserved runs expected"
+    },
+    {
+      "run_id": "51350849685",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-23-14-20-00",
+      "outcome": "expected-empty",
+      "note": "replay: chart 10 failed matches source and filtered table after load-more; issue status Unknown, coverage 0/3 expected"
     }
   ]
 }
