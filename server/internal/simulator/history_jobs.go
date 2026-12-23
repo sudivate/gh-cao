@@ -3,7 +3,6 @@ package simulator
 import (
 	"encoding/json"
 	"net/http"
-	"time"
 )
 
 func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *http.Request, repository, rawID, rawAttempt string) {
@@ -21,9 +20,9 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
 		return
 	}
-	// The existing scenario represents only the agent job. Do not infer other
-	// runner jobs or a step inventory from partial agent-session evidence.
-	// The per-job log route uses the same attempt-specific job ID.
+	// The scenario represents only the agent job. Its window and step
+	// inventory wrap the root session; do not infer other runner jobs. The
+	// per-job log route uses the same attempt-specific job ID.
 	sha := s.historyRunSHA(index, offset)
 	if sha == "" {
 		writeNotFound(writer)
@@ -31,16 +30,21 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 	}
 	jobs := []any{}
 	if !run.cancelledBeforeAgent() {
-		at := run.startedAt().UTC().Format(time.RFC3339)
-		completed := at
-		if run.Attempt == 2 {
-			completed = historyRunUpdatedAt(run, s.Seed).UTC().Format(time.RFC3339Nano)
-		}
-		jobs = append(jobs, map[string]any{
+		entry := map[string]any{
 			"id": run.attemptResourceID(), "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": "agent",
 			"status": run.Status, "conclusion": run.Conclusion,
-			"created_at": at, "started_at": at, "completed_at": completed,
-		})
+		}
+		if planned, ok := historyAgentJobFor(run, s.Seed); ok {
+			entry["created_at"] = historyJobTimestamp(planned.created)
+			entry["started_at"] = historyJobTimestamp(planned.started)
+			entry["completed_at"] = historyJobTimestamp(planned.completed)
+			entry["steps"] = planned.stepsPayload()
+		} else {
+			// Without a session there is no window or step inventory to report.
+			at := historyJobTimestamp(run.startedAt())
+			entry["created_at"], entry["started_at"], entry["completed_at"], entry["steps"] = at, at, at, []any{}
+		}
+		jobs = append(jobs, entry)
 	}
 	start, end, page, valid := historyPage(request, len(jobs))
 	if !valid {
