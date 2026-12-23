@@ -1,0 +1,12 @@
+{
+  "id": "safe-output-kinds",
+  "outcome": "proposed",
+  "run_id": "51264222430",
+  "history": [
+    {
+      "run_id": "51264222430",
+      "outcome": "proposed",
+      "notes": "sim requests/run p50 2 vs real 3 (primary create_issue rate lower in sim); kind mix within ~0.5/run per kind"
+    }
+  ]
+}

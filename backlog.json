@@ -32,7 +32,7 @@
       "id": "job-queue-time",
       "kind": "realism",
       "title": "Agent job created_at->started_at queue time (real p5/p50/p95 2/6/15.5s, sim 0s); other jobs follow with job-chain",
-      "status": "in-progress",
+      "status": "todo",
       "priority": 4,
       "evidence": "95 agent jobs pooled over 2 windows (2026-12-22); p5/p50/p95 2/6/18s",
       "pr": "Model runner queue time of the agent job"
@@ -49,11 +49,11 @@
     {
       "id": "safe-output-kinds",
       "kind": "api-surface",
-      "title": "add_comment/submit_pull_request_review/create_pull_request_review_comment safe-output kinds and 1-7 items per run",
-      "status": "todo",
+      "title": "Safe-output queue: request/result events for add_comment, assign_to_agent, submit_pull_request_review, inline review comments, noop, update_release (1-8 per run)",
+      "status": "done",
       "priority": 6,
       "evidence": "124 items in 50 runs; simulator emits only create_issue/create_pull_request, 1 per run",
-      "pr": null
+      "pr": "Model the safe-output queue of successful runs"
     },
     {
       "id": "job-steps-pi",
@@ -86,19 +86,19 @@
       "id": "actions-job-chain",
       "kind": "realism",
       "title": "List the full Actions job chain for successful attempts",
-      "status": "done",
+      "status": "todo",
       "priority": 1,
       "evidence": "53 successful attempts, 6-9 jobs each vs simulator 1",
-      "pr": "Model the full Actions job chain of successful attempts"
+      "pr": null
     },
     {
       "id": "job-steps",
       "kind": "api-surface",
       "title": "Include steps[] in job listings (8-61 steps per job)",
-      "status": "done",
+      "status": "todo",
       "priority": 2,
       "evidence": "12 copilot agent jobs, 57 gh-aw template steps, 2026-12-22 07:15-09:36Z",
-      "pr": "Serve fitted steps[] in agent job listings"
+      "pr": null
     },
     {
       "id": "job-queue-other-jobs",
@@ -126,7 +126,34 @@
       "priority": 6,
       "evidence": "40 runs, jobs.json",
       "pr": null
+    },
+    {
+      "id": "safe-output-primary-rate",
+      "kind": "realism",
+      "title": "Share of successful runs publishing create_issue is 10/21 real vs ~25% sim; requests/run p50 3 real vs 2 sim",
+      "status": "todo",
+      "priority": 3,
+      "evidence": "21 successful runs, 2026-12-22/23",
+      "pr": null
+    },
+    {
+      "id": "safe-output-resources",
+      "kind": "api-surface",
+      "title": "Serve issue comments / PR reviews targeted by add_comment & submit_pull_request_review results (GET issues/{n}/comments, pulls/{n}/reviews); results currently reference unserved targets",
+      "status": "todo",
+      "priority": 5,
+      "evidence": "api-coverage.json",
+      "pr": null
+    },
+    {
+      "id": "failed-run-report-incomplete",
+      "kind": "realism",
+      "title": "All 23 failed runs record exactly one safe_output.execution report_incomplete and no request/result; sim emits none",
+      "status": "todo",
+      "priority": 4,
+      "evidence": "23 failed runs",
+      "pr": null
     }
   ],
-  "notes": "Prior PRs (job chain, steps, queue time) are not in main of sudivate/gh-cao as of run 51203155568; queue-time re-implemented on current main."
+  "notes": "Prior PRs (job chain, steps, queue time) never landed in main (no PRs exist); features marked done earlier but absent in main were reset to todo where noted. Run 51264222430 chose safe-output-kinds (api-surface, alternating after realism)."
 }

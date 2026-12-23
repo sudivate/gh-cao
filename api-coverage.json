@@ -19,7 +19,8 @@
     },
     {
       "endpoint": "issues/{n}/comments, pulls/{n}/reviews (safe-output add_comment kinds)",
-      "status": "missing"
+      "status": "missing",
+      "note": "run 51264222430: session safe_output.request/result events for add_comment/review/assign kinds simulated in the UAS; the REST objects they target are still not served"
     },
     {
       "endpoint": "dependabot alerts, search/issues (value collectors)",

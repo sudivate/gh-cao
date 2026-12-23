@@ -1,0 +1,52 @@
+{
+  "family": "bounded empirical tables + categorical cohort mix",
+  "parameters": {
+    "triage_companions_n": [
+      1,
+      2,
+      2,
+      3,
+      4,
+      5,
+      6,
+      6,
+      7,
+      7
+    ],
+    "companion_split": "ceil(n/2) add_comment, floor(n/2) assign_to_agent",
+    "no_issue_cohorts": {
+      "noop": 4,
+      "add_comment+submit_pull_request_review": 3,
+      "submit_pull_request_review": 1,
+      "review+2 inline comments": 2,
+      "update_release": 1
+    },
+    "result_delay_s_ranks_0_5_25_50_75_95_100": [
+      50,
+      50,
+      143,
+      148,
+      158,
+      167,
+      174
+    ],
+    "result_gap": "50% U(0,25ms), 50% Exp(mean 3.5s)"
+  },
+  "quantiles": {
+    "requests_per_success_run": {
+      "p5": 1,
+      "p25": 1,
+      "p50": 3,
+      "p75": 5,
+      "p95": 8
+    }
+  },
+  "sample_size": 21,
+  "evidence_window": "2026-12-22/2026-12-23",
+  "source_repositories": [
+    "canonical-1"
+  ],
+  "fitted_at": "2026-12-23",
+  "run_id": "51264222430",
+  "notes": "timing sample is only 6 runs; failed runs (23) queue no request"
+}
