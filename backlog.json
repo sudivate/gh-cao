@@ -32,10 +32,10 @@
       "id": "job-queue-time",
       "kind": "realism",
       "title": "Agent job created_at->started_at queue time (real p5/p50/p95 2/6/15.5s, sim 0s); other jobs follow with job-chain",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "evidence": "95 agent jobs pooled over 2 windows (2026-12-22); p5/p50/p95 2/6/18s",
-      "pr": "Model runner queue time of the agent job"
+      "pr": "Model the agent job window around the root session"
     },
     {
       "id": "pi-engine",
@@ -152,6 +152,24 @@
       "status": "todo",
       "priority": 4,
       "evidence": "23 failed runs",
+      "pr": null
+    },
+    {
+      "id": "agent-job-window",
+      "kind": "realism",
+      "title": "Agent job window: queue, setup and teardown wrap the root session (was zero-duration job)",
+      "status": "done",
+      "priority": 1,
+      "evidence": "38 attempts, 2026-12-23; queue pooled 133",
+      "pr": "Model the agent job window around the root session"
+    },
+    {
+      "id": "pi-job-window",
+      "kind": "realism",
+      "title": "Pi cohort job window: queue p50 3s, setup p50 64s, teardown 13s (copilot 7/80/16); 14 pi jobs",
+      "status": "todo",
+      "priority": 6,
+      "evidence": "14 pi agent jobs 2026-12-23",
       "pr": null
     }
   ],

@@ -1,0 +1,12 @@
+{
+  "id": "agent-job-window",
+  "outcome": "proposed",
+  "run_id": "51350993065",
+  "history": [
+    {
+      "run_id": "51350993065",
+      "outcome": "proposed",
+      "notes": "agent job duration 0s -> p50 ~256s; shared-latent queue/setup/teardown"
+    }
+  ]
+}

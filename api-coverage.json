@@ -5,7 +5,7 @@
     {
       "endpoint": "GET /repos/{r}/actions/runs/{id}/attempts/{n}/jobs",
       "status": "partial",
-      "note": "agent job only; created_at->started_at queue fitted (run 51203155568); steps[] and non-agent jobs absent in this tree",
+      "note": "agent job only; created/started/completed now wrap the root session (run 51350993065); steps[] and non-agent jobs absent",
       "src": "server/internal/collectnative/jobs.go"
     },
     {

@@ -1,0 +1,60 @@
+{
+  "family": "bounded empirical quantile tables (ms at ranks 0,.05,.25,.5,.75,.95,1)",
+  "parameters": {
+    "queue": [
+      1700,
+      2000,
+      2800,
+      6300,
+      7300,
+      18700,
+      22300
+    ],
+    "setup": [
+      50000,
+      57500,
+      66200,
+      73000,
+      85000,
+      100000,
+      114000
+    ],
+    "teardown": [
+      8000,
+      10000,
+      12000,
+      15000,
+      16000,
+      18000,
+      19000
+    ],
+    "runner_latent_loading": 0.76
+  },
+  "quantiles": {
+    "queue_p50_p95_s": [
+      6.3,
+      18.7
+    ],
+    "setup_p50_p95_s": [
+      73,
+      100
+    ],
+    "teardown_p50_p95_s": [
+      15,
+      18
+    ]
+  },
+  "sample_size": 38,
+  "evidence_window": "2026-12-23 (queue pooled with 2026-12-22, n=133)",
+  "source_repositories": [
+    "canonical-1"
+  ],
+  "goodness_of_fit": "sim p50/p95 within 15% (+1s resolution)",
+  "pi_cohort_p50_s": {
+    "queue": 3,
+    "setup": 64,
+    "teardown": 13
+  },
+  "fitted_at": "2026-12-23",
+  "run_id": "51350993065"
+}
