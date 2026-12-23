@@ -34,7 +34,7 @@
       "title": "Agent job created_at->started_at queue time (real p5/p50/p95 2/6/15.5s, sim 0s); other jobs follow with job-chain",
       "status": "in-progress",
       "priority": 4,
-      "evidence": "55 agent jobs, 2026-12-22 15:29-19:18Z; real p5/p50/p95 2/6/15.5s",
+      "evidence": "95 agent jobs pooled over 2 windows (2026-12-22); p5/p50/p95 2/6/18s",
       "pr": "Model runner queue time of the agent job"
     },
     {
@@ -117,7 +117,16 @@
       "priority": 3,
       "evidence": "55 runs, 2026-12-22",
       "pr": null
+    },
+    {
+      "id": "job-queue-eval-jobs",
+      "kind": "realism",
+      "title": "Real runs also include evals/push_evals_state/prefilter jobs in some workflows (29/29/18 of 40 runs)",
+      "status": "todo",
+      "priority": 6,
+      "evidence": "40 runs, jobs.json",
+      "pr": null
     }
   ],
-  "notes": "actions-job-chain/job-steps PRs are not in main of sudivate/gh-cao as of run 51149173497; check before building on them."
+  "notes": "Prior PRs (job chain, steps, queue time) are not in main of sudivate/gh-cao as of run 51203155568; queue-time re-implemented on current main."
 }
