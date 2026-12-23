@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"slices"
 	"testing"
+	"time"
 )
 
 type historyJobResponse struct {
@@ -172,5 +173,72 @@ func TestHistoryAttemptJobsPreservesRevisionFit(t *testing.T) {
 	t.Logf("revision groups n=%d counts=%v p5/p25/p50/p75/p95=%v max fitted category error=%.4f", len(sizes), frequencies[1:], quantiles, maxError)
 	if quantiles != [5]int{1, 2, 2, 2, 4} || maxError > 0.015 {
 		t.Fatal("jobs did not preserve the existing empirical revision fit")
+	}
+}
+
+func historyJobTimes(t *testing.T, api *API, repository string, id int64) (created, started, completed time.Time) {
+	t.Helper()
+	path := fmt.Sprintf("/repos/%s/actions/runs/%d/attempts/1/jobs", repository, id)
+	response := requestHistoryJobs(t, api, http.MethodGet, path, "", http.StatusOK)
+	var page struct {
+		Jobs []struct {
+			Created   time.Time `json:"created_at"`
+			Started   time.Time `json:"started_at"`
+			Completed time.Time `json:"completed_at"`
+			Status    string    `json:"status"`
+		} `json:"jobs"`
+	}
+	if err := json.Unmarshal(response.Body.Bytes(), &page); err != nil || len(page.Jobs) != 1 {
+		t.Fatalf("invalid job page: %v %s", err, response.Body)
+	}
+	job := page.Jobs[0]
+	return job.Created, job.Started, job.Completed
+}
+
+func TestHistoryAttemptJobQueueTimeFitsRunnerEvidence(t *testing.T) {
+	const repositories, runsPerRepository = 16, 512
+	scenario := Scenario{Name: "attempt-job-queue", Seed: 42, Repositories: repositories,
+		History: &History{Days: 1, RunsPerDay: runsPerRepository, AsOf: "2026-10-01T12:00:00Z"}}
+	api := newHistoryJobsAPI(t, scenario)
+	var queue []float64
+	for repo := range repositories {
+		for offset := range runsPerRepository {
+			id := int64(repo*runsPerRepository + offset + 1)
+			created, started, completed := historyJobTimes(t, api, repositoryName(repo), id)
+			if started.Before(created) || completed.Before(started) || started.Sub(created)%time.Second != 0 {
+				t.Fatalf("run %d: inconsistent job times %v %v %v", id, created, started, completed)
+			}
+			queue = append(queue, started.Sub(created).Seconds())
+		}
+	}
+	slices.Sort(queue)
+	at := func(rank float64) float64 { return queue[int(rank*float64(len(queue)-1))] }
+	p5, p50, p95 := at(.05), at(.5), at(.95)
+	t.Logf("agent job queue n=%d p5/p25/p50/p75/p95=%v/%v/%v/%v/%v s (real 2/2.6/6/7/18)", len(queue), p5, at(.25), p50, at(.75), p95)
+	// Real p50 is 6 s and p95 about 18 s; whole-second values are checked within 15%.
+	if p5 != 2 || math.Abs(p50-6)/6 > .15 || math.Abs(p95-18)/18 > .15 {
+		t.Fatalf("queue quantiles p5=%v p50=%v p95=%v do not match the fitted evidence", p5, p50, p95)
+	}
+}
+
+func TestHistoryJobQueueDelayIsDeterministicAndIndependent(t *testing.T) {
+	run := HistoricalRun{ID: 17, Attempt: 1}
+	if historyJobQueueDelay(run, 42) != historyJobQueueDelay(run, 42) {
+		t.Fatal("queue delay must be reproducible for a fixed seed")
+	}
+	different := 0
+	for id := int64(1); id <= 64; id++ {
+		if historyJobQueueDelay(HistoricalRun{ID: id, Attempt: 1}, 42) != historyJobQueueDelay(HistoricalRun{ID: id, Attempt: 1}, 43) {
+			different++
+		}
+	}
+	if different == 0 {
+		t.Fatal("queue delay ignored the scenario seed")
+	}
+	if got := historyJobQueueQuantile(0); got != 2*time.Second {
+		t.Fatalf("minimum queue delay = %v", got)
+	}
+	if got := historyJobQueueQuantile(1); got != 22*time.Second {
+		t.Fatalf("maximum queue delay = %v", got)
 	}
 }
