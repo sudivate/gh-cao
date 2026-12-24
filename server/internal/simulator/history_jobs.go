@@ -22,7 +22,8 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 		return
 	}
 	// The existing scenario represents only the agent job. Do not infer other
-	// runner jobs or a step inventory from partial agent-session evidence.
+	// runner jobs or a step inventory from partial agent-session evidence. Its
+	// window wraps the root session (see historyAgentJobWindow).
 	// The per-job log route uses the same attempt-specific job ID.
 	sha := s.historyRunSHA(index, offset)
 	if sha == "" {
@@ -31,15 +32,12 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 	}
 	jobs := []any{}
 	if !run.cancelledBeforeAgent() {
-		at := run.startedAt().UTC().Format(time.RFC3339)
-		completed := at
-		if run.Attempt == 2 {
-			completed = historyRunUpdatedAt(run, s.Seed).UTC().Format(time.RFC3339Nano)
-		}
+		window := historyAgentJobWindow(run, s.Seed)
 		jobs = append(jobs, map[string]any{
 			"id": run.attemptResourceID(), "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": "agent",
 			"status": run.Status, "conclusion": run.Conclusion,
-			"created_at": at, "started_at": at, "completed_at": completed,
+			"created_at": window.created.Format(time.RFC3339), "started_at": window.started.Format(time.RFC3339),
+			"completed_at": window.completed.Format(time.RFC3339),
 		})
 	}
 	start, end, page, valid := historyPage(request, len(jobs))
