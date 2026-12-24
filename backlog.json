@@ -16,7 +16,7 @@
       "title": "Copilot session wall: sim Execute step p50 165s/p95 528s vs real p50 486s/p95 1151s (12 jobs; pi cohort ~98s)",
       "status": "todo",
       "priority": 3,
-      "evidence": "12 copilot Execute steps, 2026-12-22",
+      "evidence": "33 copilot Execute steps 12-23/24: p50 294s p95 750s vs sim job wall p50 259 (incl. setup/teardown)",
       "pr": null
     },
     {
@@ -95,7 +95,7 @@
       "id": "job-steps",
       "kind": "api-surface",
       "title": "Include steps[] in job listings (8-61 steps per job)",
-      "status": "in-progress",
+      "status": "todo",
       "priority": 2,
       "evidence": "33 copilot agent jobs, 57 common steps, 2026-12-23 12:15-19:47Z (run 51425376694)",
       "pr": "Model agent job steps and window around the root session"
@@ -160,8 +160,8 @@
       "title": "Agent job window: queue, setup and teardown wrap the root session (was zero-duration job)",
       "status": "in-progress",
       "priority": 1,
-      "evidence": "38 attempts, 2026-12-23; queue pooled 133",
-      "pr": "Model agent job steps and window around the root session"
+      "evidence": "33 copilot agent jobs 2026-12-23T19:34Z/12-24T00:09Z (run 51473673488); queue pooled 133",
+      "pr": "Model the agent job window around the root session"
     },
     {
       "id": "pi-job-window",
@@ -169,7 +169,7 @@
       "title": "Pi cohort job window: queue p50 3s, setup p50 64s, teardown 13s (copilot 7/80/16); 14 pi jobs",
       "status": "todo",
       "priority": 6,
-      "evidence": "14 pi agent jobs 2026-12-23",
+      "evidence": "27 pi agent jobs 2026-12-23/24: queue p50 2s, setup 60s, teardown 11s",
       "pr": null
     },
     {
@@ -198,7 +198,16 @@
       "priority": 4,
       "evidence": "jobs.json real shape",
       "pr": null
+    },
+    {
+      "id": "copilot-pre-session-lead",
+      "kind": "realism",
+      "title": "Job created after run start: real copilot p5/p50/p95 84/118/166s vs sim 57/138/228s",
+      "status": "todo",
+      "priority": 4,
+      "evidence": "33 copilot jobs 2026-12-23/24",
+      "pr": null
     }
   ],
-  "notes": "Prior job-chain/steps/queue-time/safe-output PRs are absent from main (re-checked run 51425376694). Run 51425376694 re-implemented job-steps together with the agent job window on main (api-surface after the previous realism run); agent job conclusions were 54/54 success even for failed runs (failure is in the conclusion job)."
+  "notes": "Run 51473673488 (realism) re-implemented only the agent job window on current main (no steps yet; job-steps api-surface still todo); no simulator-realism PRs visible in repo. Next run should be api-surface."
 }

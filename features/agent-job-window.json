@@ -1,7 +1,7 @@
 {
   "id": "agent-job-window",
   "outcome": "proposed",
-  "run_id": "51425376694",
+  "run_id": "51473673488",
   "history": [
     {
       "run_id": "51350993065",
@@ -12,6 +12,11 @@
       "run_id": "51425376694",
       "outcome": "proposed",
       "notes": "re-implemented on main inside job-steps; sim job duration p50 312s vs real copilot 365s, p95 664 vs 741"
+    },
+    {
+      "run_id": "51473673488",
+      "outcome": "proposed",
+      "notes": "window only, no steps; sim job wall p50 259s vs real copilot 400s (session wall gap tracked in copilot-exec-wall)"
     }
   ]
 }

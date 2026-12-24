@@ -5,7 +5,7 @@
     {
       "endpoint": "GET /repos/{r}/actions/runs/{id}/attempts/{n}/jobs",
       "status": "partial",
-      "note": "agent job only for runs with a session; created/started/completed wrap the root session and steps[] (57-step Copilot template, run 51425376694); non-agent jobs and job metadata fields (labels, runner_*, html_url) absent",
+      "note": "agent job only; created/started/completed wrap the root session (run 51473673488); steps[] and non-agent jobs and metadata fields (labels, runner_*, html_url) absent",
       "src": "server/internal/collectnative/jobs.go"
     },
     {

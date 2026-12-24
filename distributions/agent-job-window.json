@@ -2,59 +2,69 @@
   "family": "bounded empirical quantile tables (ms at ranks 0,.05,.25,.5,.75,.95,1)",
   "parameters": {
     "queue": [
-      1700,
+      1900,
       2000,
       2800,
-      6300,
-      7300,
-      18700,
-      22300
+      6200,
+      7200,
+      18800,
+      23000
     ],
     "setup": [
-      50000,
-      57500,
-      66200,
-      73000,
-      85000,
-      100000,
-      114000
+      60000,
+      67000,
+      76000,
+      81500,
+      88000,
+      99000,
+      112000
     ],
     "teardown": [
-      8000,
+      9000,
       10000,
       12000,
-      15000,
-      16000,
-      18000,
-      19000
+      14500,
+      16500,
+      18200,
+      20000
     ],
-    "runner_latent_loading": 0.76
+    "runner_latent_loading": 0.43
   },
   "quantiles": {
     "queue_p50_p95_s": [
-      6.3,
-      18.7
+      6.2,
+      18.8
     ],
     "setup_p50_p95_s": [
-      73,
-      100
+      81.5,
+      99
     ],
     "teardown_p50_p95_s": [
-      15,
-      18
+      14.5,
+      18.2
     ]
   },
-  "sample_size": 38,
-  "evidence_window": "2026-12-23 (queue pooled with 2026-12-22, n=133)",
+  "sample_size": 71,
+  "evidence_window": "2026-12-22..2026-12-24 (new window n=33 copilot 12-23T19:34Z/12-24T00:09Z)",
   "source_repositories": [
     "canonical-1"
   ],
-  "goodness_of_fit": "sim p50/p95 within 15% (+1s resolution)",
+  "goodness_of_fit": "sim queue/setup/teardown p50,p95 within 15% (test, n=6000)",
   "pi_cohort_p50_s": {
-    "queue": 3,
-    "setup": 64,
-    "teardown": 13
+    "queue": 2,
+    "setup": 60,
+    "teardown": 11
   },
-  "fitted_at": "2026-12-23",
-  "run_id": "51350993065"
+  "fitted_at": "2026-12-24",
+  "run_id": "51473673488",
+  "copilot_real_job_wall_s_p5_p50_p95": [
+    155,
+    400,
+    701
+  ],
+  "sim_job_wall_s_p5_p50_p95_success": [
+    133,
+    259,
+    658
+  ]
 }
