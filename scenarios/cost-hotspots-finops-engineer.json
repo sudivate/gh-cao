@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-23-06-40-00",
       "outcome": "pass",
       "note": "replay: repo costs match runs aic-total; cost per run matches"
+    },
+    {
+      "run_id": "51660469275",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-24-20-35-00",
+      "outcome": "pass",
+      "note": "replay: repo totals match runs aic-total; per-run bars use 2-cent AICc rounding by design"
     }
   ]
 }

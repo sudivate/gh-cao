@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflow-inventory-author",
+  "area": "workflows",
+  "task": "List workflows, tell standalone from orchestrator workflows, check latest run status, filter by role and open a workflow runtime page",
+  "persona": "workflow author",
+  "expected": "Workflow table agrees with the workflows and runs sources; role filter works; workflow runtime counts agree with canonical runs; no errors",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "all workflows, standalone and orchestrator",
+    "path": "workflows table > role column filter > workflow runtime > workflow runs/detail",
+    "data_condition": "standalone workflows with runs, orchestrator workflows without runs"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-hotspots-finops-engineer",
+  "status": "active",
+  "created_run_id": "51660469275",
+  "runs": [
+    {
+      "run_id": "51660469275",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-24-20-35-00",
+      "outcome": "expected-empty",
+      "note": "6 workflows match source; role filter works; runtime 28 runs match; orchestrators have no runs by design"
+    }
+  ]
+}
