@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-23-00-09-57",
       "outcome": "expected-empty",
       "note": "replay: 3 disabled campaigns, zero delivered/dispatches/coverage, no errors"
+    },
+    {
+      "run_id": "51604767732",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-24-14-45-00",
+      "outcome": "expected-empty",
+      "note": "replay: 3 disabled campaigns, zero delivered/dispatches/coverage; no errors"
     }
   ]
 }

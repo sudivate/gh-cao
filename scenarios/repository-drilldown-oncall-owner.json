@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repository-drilldown-oncall-owner",
+  "area": "repositories",
+  "task": "Pick one repository from the Repositories page and verify its runs, failures, workflows and cost against canonical sources",
+  "persona": "DevOps repository owner",
+  "expected": "Repository table (search, status filter, sort), chart counts and repository detail tabs agree with direct runs/workflows sources; no errors",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "single repository (repo-00001) among all repositories",
+    "path": "repositories chart > view-mode toggle table/cards > search/status filter/sort > repository detail overview/insights/workflows/runs/settings",
+    "data_condition": "default synthetic data, every repository has failures, completed runs without conclusion"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "triage-failed-runs-for-repo-last-week",
+  "status": "active",
+  "created_run_id": "51604767732",
+  "runs": [
+    {
+      "run_id": "51604767732",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-24-14-45-00",
+      "outcome": "pass",
+      "note": "runs 28 each, failures 4/5/1, AIC and AWs match sources; issues 13 + 1 PR = 14; filters work"
+    }
+  ]
+}
