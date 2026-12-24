@@ -5,7 +5,7 @@
     {
       "endpoint": "GET /repos/{r}/actions/runs/{id}/attempts/{n}/jobs",
       "status": "partial",
-      "note": "agent job only; created/started/completed wrap the root session (run 51473673488); steps[] and non-agent jobs and metadata fields (labels, runner_*, html_url) absent",
+      "note": "agent job only; window wraps root session (run 51473673488); run 51530165630 adds workflow_name, urls, node_id, labels, runner_* (pending PR); steps[] and non-agent jobs absent",
       "src": "server/internal/collectnative/jobs.go"
     },
     {

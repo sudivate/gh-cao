@@ -194,10 +194,10 @@
       "id": "job-metadata-fields",
       "kind": "api-surface",
       "title": "Job listing fields workflow_name, head_branch, labels, runner_id/name/group, check_run_url, url, html_url, node_id absent from simulator jobs",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 4,
       "evidence": "jobs.json real shape",
-      "pr": null
+      "pr": "Serve job identity metadata and runner fields in attempt job listings"
     },
     {
       "id": "copilot-pre-session-lead",
