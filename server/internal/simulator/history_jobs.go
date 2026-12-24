@@ -36,11 +36,11 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 		if run.Attempt == 2 {
 			completed = historyRunUpdatedAt(run, s.Seed).UTC().Format(time.RFC3339Nano)
 		}
-		jobs = append(jobs, map[string]any{
-			"id": run.attemptResourceID(), "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": "agent",
-			"status": run.Status, "conclusion": run.Conclusion,
-			"created_at": at, "started_at": at, "completed_at": completed,
-		})
+		job := s.historyJobMetadata(index, run, run.startedAt())
+		job["id"], job["run_id"], job["run_attempt"], job["head_sha"], job["name"] = run.attemptResourceID(), run.ID, run.Attempt, sha, "agent"
+		job["status"], job["conclusion"] = run.Status, run.Conclusion
+		job["created_at"], job["started_at"], job["completed_at"] = at, at, completed
+		jobs = append(jobs, job)
 	}
 	start, end, page, valid := historyPage(request, len(jobs))
 	if !valid {

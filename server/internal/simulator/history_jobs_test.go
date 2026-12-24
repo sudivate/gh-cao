@@ -2,13 +2,17 @@ package simulator
 
 import (
 	"bytes"
+	"encoding/base64"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"math"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"slices"
 	"testing"
+	"time"
 )
 
 type historyJobResponse struct {
@@ -172,5 +176,101 @@ func TestHistoryAttemptJobsPreservesRevisionFit(t *testing.T) {
 	t.Logf("revision groups n=%d counts=%v p5/p25/p50/p75/p95=%v max fitted category error=%.4f", len(sizes), frequencies[1:], quantiles, maxError)
 	if quantiles != [5]int{1, 2, 2, 2, 4} || maxError > 0.015 {
 		t.Fatal("jobs did not preserve the existing empirical revision fit")
+	}
+}
+
+func historyJobMetadataFor(t *testing.T, scenario Scenario, path string) map[string]any {
+	t.Helper()
+	response := requestHistoryJobs(t, newHistoryJobsAPI(t, scenario), http.MethodGet, path, "", http.StatusOK)
+	var body struct {
+		Jobs []map[string]any `json:"jobs"`
+	}
+	if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil || len(body.Jobs) != 1 {
+		t.Fatalf("invalid jobs: %v %s", err, response.Body)
+	}
+	return body.Jobs[0]
+}
+
+func TestHistoryAttemptJobMetadata(t *testing.T) {
+	scenario := Scenario{Name: "job-metadata", Seed: 7, Repositories: 2,
+		History: &History{Days: 1, RunsPerDay: 32, AsOf: "2026-10-01T12:00:00Z"}}
+	const path = "/repos/simulator/repo-00002/actions/runs/49/attempts/1/jobs"
+	job := historyJobMetadataFor(t, scenario, path)
+	repository := scenario.historyRepositoryName(2)
+	id := int64(job["id"].(float64))
+	runID := int64(job["run_id"].(float64))
+	runnerID := int64(job["runner_id"].(float64))
+	want := map[string]any{
+		"workflow_name": historyWorkflowName, "head_branch": historyDefaultBranch,
+		"run_url":       fmt.Sprintf("https://api.github.com/repos/%s/actions/runs/%d", repository, runID),
+		"url":           fmt.Sprintf("https://api.github.com/repos/%s/actions/jobs/%d", repository, id),
+		"html_url":      fmt.Sprintf("https://github.com/%s/actions/runs/%d/job/%d", repository, runID, id),
+		"check_run_url": fmt.Sprintf("https://api.github.com/repos/%s/check-runs/%d", repository, id),
+		"runner_name":   fmt.Sprintf("GitHub Actions %d", runnerID), "runner_group_name": "GitHub Actions", "runner_group_id": float64(0),
+		"node_id": historyJobNodeID(2, id),
+	}
+	for key, value := range want {
+		if job[key] != value {
+			t.Fatalf("%s = %v, want %v", key, job[key], value)
+		}
+	}
+	if labels, ok := job["labels"].([]any); !ok || len(labels) != 1 || (labels[0] != "ubuntu-latest" && labels[0] != "ubuntu-24.04") || runnerID < 1 {
+		t.Fatalf("invalid runner identity: %v", job)
+	}
+	if !reflect.DeepEqual(job, historyJobMetadataFor(t, scenario, path)) {
+		t.Fatal("job metadata is not deterministic for a fixed seed")
+	}
+	other := scenario
+	other.Seed = 8
+	if reflect.DeepEqual(job["runner_id"], historyJobMetadataFor(t, other, path)["runner_id"]) {
+		t.Fatal("runner identity must depend on the scenario seed")
+	}
+	// Real job node IDs decode to the msgpack array [0, repository, job].
+	raw, err := base64.RawURLEncoding.DecodeString(historyJobNodeID(2, 159133007483)[3:])
+	if err != nil || len(raw) != 16 || raw[0] != 0x93 || binary.BigEndian.Uint64(raw[8:]) != 159133007483 {
+		t.Fatalf("invalid node ID encoding: %v %x", err, raw)
+	}
+	if got := historyJobNodeID(2, 159133007483); got != "CR_kwDOAAAAAs8AAAAlDRD-ew" {
+		t.Fatalf("node ID = %s", got)
+	}
+}
+
+// Fitted evidence: 464 job listings, 60 runs, 2026-12-24 (4.1 hours).
+func TestHistoryJobRunnerIdentityDistribution(t *testing.T) {
+	const samples = 6000
+	pinned := 0
+	var offsets []float64
+	var scenario Scenario
+	scenario.Seed = 3
+	start := time.Unix(historyRunnerAnchorTime, 0).UTC()
+	for i := range samples {
+		// One hour bucket per sample so hourly and per-job offsets are both drawn.
+		started := start.Add(time.Duration(i) * time.Hour)
+		run := HistoricalRun{ID: int64(1000 + i), Attempt: 1}
+		meta := scenario.historyJobMetadata(1, run, started)
+		if meta["labels"].([]string)[0] == "ubuntu-24.04" {
+			pinned++
+		}
+		expected := float64(historyRunnerAnchorID) + historyRunnerRate*started.Sub(start).Seconds()
+		offsets = append(offsets, float64(meta["runner_id"].(int64))-expected)
+	}
+	if share := float64(pinned) / samples; math.Abs(share-historyAgentPinnedShare) > 0.03 {
+		t.Fatalf("pinned label share %.3f, want %.2f", share, historyAgentPinnedShare)
+	}
+	slices.Sort(offsets)
+	// Normal with sd sqrt(3300^2 + 1600^2) ~= 3667: p5/p95 = +-1.645 sd.
+	sd := math.Hypot(historyRunnerHourSD, historyRunnerJobSD)
+	for _, quantile := range []struct{ p, z float64 }{{0.05, -1.645}, {0.5, 0}, {0.95, 1.645}} {
+		got := offsets[int(quantile.p*float64(samples-1))]
+		if want := quantile.z * sd; math.Abs(got-want) > 0.15*sd {
+			t.Fatalf("runner offset p%.0f = %.0f, want %.0f", quantile.p*100, got, want)
+		}
+	}
+	// Runner IDs within one hour share an offset: neighbours differ by far less
+	// than independent draws would.
+	a := scenario.historyJobMetadata(1, HistoricalRun{ID: 5000, Attempt: 1}, start)["runner_id"].(int64)
+	b := scenario.historyJobMetadata(1, HistoricalRun{ID: 5001, Attempt: 1}, start)["runner_id"].(int64)
+	if math.Abs(float64(a-b)) > 6*math.Sqrt2*historyRunnerJobSD {
+		t.Fatalf("same-hour runner IDs %d and %d are not correlated", a, b)
 	}
 }
