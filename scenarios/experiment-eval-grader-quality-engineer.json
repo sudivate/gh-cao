@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "experiment-eval-grader-quality-engineer",
+  "area": "evolution",
+  "task": "Check which experiments, evals and graders have evidence and whether assignment, eval-answer and grader counts agree with canonical sources",
+  "persona": "quality engineer evaluating a prompt experiment",
+  "expected": "Experiment assignment, eval answer distribution and grader trend panels are populated and agree with canonical sources and the Overview grader count; table and cards view modes both render; no errors",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "experiments, evals, graders, all repositories",
+    "path": "experiments chart > table/cards view toggle > evals > graders > overview grader count, compared with direct sources",
+    "data_condition": "default synthetic data, control and candidate variants, mixed YES/NO/UNKNOWN eval answers"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "status": "active",
+  "created_run_id": "51530102960",
+  "runs": [
+    {
+      "run_id": "51530102960",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-24-07-02-46",
+      "outcome": "pass",
+      "note": "70 assignments, 70 eval observations, 49 grader observations all match sources and overview"
+    }
+  ]
+}

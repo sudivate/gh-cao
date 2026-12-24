@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-23-06-40-00",
       "outcome": "expected-empty",
       "note": "table counts match sources; runs-per-ingestion empty (no transactions) and coverage 0/3 expected; extension update 404 env noise"
+    },
+    {
+      "run_id": "51530102960",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-24-07-02-46",
+      "outcome": "expected-empty",
+      "note": "replay: table counts, daily runs match sources; runs-per-ingestion empty (no transactions) expected; extension update 404 env noise"
     }
   ]
 }
