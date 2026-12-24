@@ -16,7 +16,7 @@
       "title": "Copilot session wall: sim Execute step p50 165s/p95 528s vs real p50 486s/p95 1151s (12 jobs; pi cohort ~98s)",
       "status": "todo",
       "priority": 3,
-      "evidence": "33 copilot Execute steps 12-23/24: p50 294s p95 750s vs sim job wall p50 259 (incl. setup/teardown)",
+      "evidence": "33 copilot Execute steps 12-23/24: p50 294s p95 750s vs sim job wall p50 259 (incl. setup/teardown) | 12-24 window n=20: real copilot job wall p5/p50/p95 131/257/1124 vs sim 128/259/610 -> p95 gap remains",
       "pr": null
     },
     {
@@ -160,7 +160,7 @@
       "title": "Agent job window: queue, setup and teardown wrap the root session (was zero-duration job)",
       "status": "in-progress",
       "priority": 1,
-      "evidence": "33 copilot agent jobs 2026-12-23T19:34Z/12-24T00:09Z (run 51473673488); queue pooled 133",
+      "evidence": "33 copilot agent jobs 2026-12-23T19:34Z/12-24T00:09Z (run 51473673488); queue pooled 133 | run 51604745061: re-implemented on current main (squashed history has none of the earlier proposals); sim queue/setup/teardown p50 6.3/81/14.6 vs real 7/82/15",
       "pr": "Model the agent job window around the root session"
     },
     {
