@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "value-entries-engineering-manager",
+  "area": "value",
+  "task": "See which workflows deliver operational value, split by campaign and standalone, and drill into one workflow",
+  "persona": "engineering manager",
+  "expected": "Value entry counts agree with canonical workflows inventory; missing Value evidence is stated as unavailable, not zero; no errors",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "campaign and standalone value entries",
+    "path": "value > type/status drill > campaign value > workflow value",
+    "data_condition": "no Value reports published; operational-values empty, operational-value-evidence unavailable"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "firewall-blocked-domains-security-engineer",
+  "status": "active",
+  "created_run_id": "51473602450",
+  "runs": [
+    {
+      "run_id": "51473602450",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-24-00-45-00",
+      "outcome": "expected-empty",
+      "note": "3 campaigns + 3 standalone = 6 workflows; value movement unavailable by design without value publications"
+    }
+  ]
+}
