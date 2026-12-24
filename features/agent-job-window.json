@@ -1,7 +1,7 @@
 {
   "id": "agent-job-window",
   "outcome": "proposed",
-  "run_id": "51604745061",
+  "run_id": "51660462815",
   "history": [
     {
       "run_id": "51350993065",
@@ -22,6 +22,11 @@
       "run_id": "51604745061",
       "outcome": "proposed",
       "notes": "re-implemented on current main; non-success runs compress lead/teardown to 0 (job-steps-lead-nonsuccess); sim job wall p95 610 vs real 1124 (copilot-exec-wall)"
+    },
+    {
+      "run_id": "51660462815",
+      "outcome": "proposed",
+      "notes": "re-implemented on main (history_job_window.go, shared runner-load latent 0.43); real copilot window n=17 2026-12-24T12-20Z confirms queue p50 7/setup 83/teardown 13; sim success wall p5/p50/p95 129/261/611 vs real copilot 131/257/1124 (copilot-exec-wall)"
     }
   ]
 }

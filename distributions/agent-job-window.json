@@ -45,19 +45,19 @@
     ]
   },
   "sample_size": 91,
-  "evidence_window": "2026-12-22..2026-12-24 (stored n=71) + 2026-12-24T06Z..14Z (n=20 copilot)",
+  "evidence_window": "2026-12-22..2026-12-24 (stored n=71) + 2026-12-24T06Z..14Z (n=20 copilot) + 2026-12-24T12Z..20Z (n=17 copilot confirmation, p50 queue 7/setup 83/teardown 13)",
   "source_repositories": [
     "canonical-1"
   ],
   "goodness_of_fit": "sim queue/setup/teardown p50,p95 within 15% (test, n=6000)",
   "pi_cohort_p50_s": {
     "queue": 2,
-    "setup": 60,
-    "teardown": 12,
-    "n": 40
+    "setup": 59,
+    "teardown": 11,
+    "n": 44
   },
   "fitted_at": "2026-12-24",
-  "run_id": "51604745061",
+  "run_id": "51660462815",
   "copilot_real_job_wall_s_p5_p50_p95": [
     155,
     400,
@@ -85,9 +85,9 @@
       18.2
     ],
     "job_wall_success": [
-      128,
-      259,
-      610
+      129,
+      261,
+      611
     ]
   },
   "real_new_window_copilot_job_wall_s_p5_p50_p95": [
