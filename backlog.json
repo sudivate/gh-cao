@@ -160,7 +160,7 @@
       "title": "Agent job window: queue, setup and teardown wrap the root session (was zero-duration job)",
       "status": "in-progress",
       "priority": 1,
-      "evidence": "33 copilot agent jobs 2026-12-23T19:34Z/12-24T00:09Z (run 51473673488); queue pooled 133 | run 51604745061: re-implemented on current main (squashed history has none of the earlier proposals); sim queue/setup/teardown p50 6.3/81/14.6 vs real 7/82/15",
+      "evidence": "33 copilot agent jobs 2026-12-23T19:34Z/12-24T00:09Z (run 51473673488); queue pooled 133 | run 51604745061: re-implemented on current main (squashed history has none of the earlier proposals); sim queue/setup/teardown p50 6.3/81/14.6 vs real 7/82/15 | run 51744670551: re-implemented on current main (history_job_window.go) + issue plan reserves the teardown (teardown<9s 9.7%->2%); sim success wall p5/p50/p95 130/260/609",
       "pr": "Model the agent job window around the root session"
     },
     {
@@ -168,8 +168,8 @@
       "kind": "realism",
       "title": "Pi cohort job window: queue p50 3s, setup p50 64s, teardown 13s (copilot 7/80/16); 14 pi jobs",
       "status": "todo",
-      "priority": 6,
-      "evidence": "27 pi agent jobs 2026-12-23/24: queue p50 2s, setup 60s, teardown 11s",
+      "priority": 3,
+      "evidence": "87 pi agent jobs; 60 more 2026-12-24 (PR Sous Chef cohort): queue p50 2s(1/3), setup 60s(49/71), teardown 11s(9/17), job wall p50 125s",
       "pr": null
     },
     {
@@ -197,7 +197,8 @@
       "status": "in-progress",
       "priority": 4,
       "evidence": "jobs.json real shape; run 51693553332 refit on 534 jobs",
-      "pr": "Serve job identity metadata and runner fields in attempt job listings"
+      "pr": "Serve job identity metadata and runner fields in attempt job listings",
+      "notes": "not in main as of 51744670551"
     },
     {
       "id": "copilot-pre-session-lead",
@@ -207,7 +208,16 @@
       "priority": 4,
       "evidence": "33 copilot jobs 2026-12-23/24",
       "pr": null
+    },
+    {
+      "id": "single-workflow-window",
+      "kind": "realism",
+      "title": "Mined window 2026-12-24 is 59/60 pi runs of one workflow (jobs ~125s wall, Execute ~45s); no copilot cohort refit possible from it; consider multi-day/other repos",
+      "status": "todo",
+      "priority": 5,
+      "evidence": "run 51744670551 mining: 60 runs, all success, engine pi",
+      "pr": null
     }
   ],
-  "notes": "Run 51693553332 (api-surface) re-implemented job-metadata-fields on current main; earlier PRs (agent-job-window, job-steps) are not in main and no [simulator-realism] PR is open. Next run should be realism (agent-job-window)."
+  "notes": "Run 51744670551 (realism) re-implemented agent-job-window on main. Previous proposals never reached main, so job-metadata-fields etc. must be re-done. Next run should be api-surface (job-metadata-fields or job-steps)."
 }
