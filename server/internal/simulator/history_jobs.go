@@ -2,6 +2,7 @@ package simulator
 
 import (
 	"encoding/json"
+	"maps"
 	"net/http"
 	"time"
 )
@@ -36,11 +37,13 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 		if run.Attempt == 2 {
 			completed = historyRunUpdatedAt(run, s.Seed).UTC().Format(time.RFC3339Nano)
 		}
-		jobs = append(jobs, map[string]any{
+		job := s.historyJobIdentity(index, repository, run, run.attemptResourceID(), run.startedAt())
+		maps.Copy(job, map[string]any{
 			"id": run.attemptResourceID(), "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": "agent",
 			"status": run.Status, "conclusion": run.Conclusion,
 			"created_at": at, "started_at": at, "completed_at": completed,
 		})
+		jobs = append(jobs, job)
 	}
 	start, end, page, valid := historyPage(request, len(jobs))
 	if !valid {
