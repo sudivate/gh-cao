@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "mcp-tool-usage-security-reviewer",
+  "area": "mcps",
+  "task": "See which MCP tools agents called, how often and from how many workflows, and whether totals agree with canonical sources; look for failing tools",
+  "persona": "platform security reviewer",
+  "expected": "MCP pie and tool table totals, workflow counts and bytes agree with the canonical tools source; failures visible if present; no errors",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "all repositories, MCP servers and tools",
+    "path": "MCPs page > pie chart and tool table compared with direct tools source",
+    "data_condition": "default synthetic data, two github MCP tools, all calls successful"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "model-routing-ai-platform-engineer",
+  "status": "active",
+  "created_run_id": "51744562932",
+  "runs": [
+    {
+      "run_id": "51744562932",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-25-07-30-00",
+      "outcome": "expected-empty",
+      "note": "194 calls = 87+107 match source; workflows/bytes match; no failed MCP calls simulated and no failure column (fragments outside allowed-files)"
+    }
+  ]
+}

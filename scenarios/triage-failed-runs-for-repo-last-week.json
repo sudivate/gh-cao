@@ -45,6 +45,13 @@
       "evaluated_at": "2026-12-23-14-20-00",
       "outcome": "expected-empty",
       "note": "replay: chart 10 failed matches source and filtered table after load-more; issue status Unknown, coverage 0/3 expected"
+    },
+    {
+      "run_id": "51744562932",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-25-07-30-00",
+      "outcome": "expected-empty",
+      "note": "replay: chart 10 failed = source; failure filter 3 loaded -> 10 of 10 after load-more; no errors"
     }
   ]
 }
