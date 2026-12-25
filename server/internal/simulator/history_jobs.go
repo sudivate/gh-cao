@@ -31,15 +31,12 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 	}
 	jobs := []any{}
 	if !run.cancelledBeforeAgent() {
-		at := run.startedAt().UTC().Format(time.RFC3339)
-		completed := at
-		if run.Attempt == 2 {
-			completed = historyRunUpdatedAt(run, s.Seed).UTC().Format(time.RFC3339Nano)
-		}
+		window := historyAgentJobTimes(run, s.Seed, historyAgentSessionTiming(run, s.Seed))
 		jobs = append(jobs, map[string]any{
 			"id": run.attemptResourceID(), "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": "agent",
 			"status": run.Status, "conclusion": run.Conclusion,
-			"created_at": at, "started_at": at, "completed_at": completed,
+			"created_at": window.created.UTC().Format(time.RFC3339), "started_at": window.started.UTC().Format(time.RFC3339),
+			"completed_at": window.completed.UTC().Format(time.RFC3339),
 		})
 	}
 	start, end, page, valid := historyPage(request, len(jobs))

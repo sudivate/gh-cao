@@ -43,7 +43,9 @@ func historyPlanSessionTiming(run HistoricalRun, seed int64, wall time.Duration)
 		// Keep the independently fitted issue delivery clock. On runs with
 		// little slack, leave enough room after the agent for delivery.
 		times.issue = historyIssuePublishedAt(run, seed, times.end, times.completion)
-		before = min(before, times.issue.Sub(times.end)-time.Millisecond)
+		// The agent job's teardown also finishes before the issue job runs.
+		_, _, teardown := historyAgentJobWaits(run, seed)
+		before = max(0, min(before, times.issue.Sub(times.end)-teardown-time.Millisecond))
 	}
 	times.start = times.start.Add(before)
 	times.end = times.end.Add(before)
