@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "issues-safe-output-triage-eng-manager",
+  "area": "issues",
+  "task": "Review the issues opened by agentic workflows by repository and status and find ones needing follow-up",
+  "persona": "engineering manager",
+  "expected": "Per-repository counts agree with the issue list and source; status split is honest about unknown state; filters work; no errors",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "all repositories, issue safe outputs (excluding pull requests)",
+    "path": "overview issues tile > issues page > cards view > labels and status filters, compared with direct issues and output-lifecycles sources",
+    "data_condition": "default synthetic data, no issue outcome observed yet (status Unknown), one pull request safe output"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "model-routing-ai-platform-engineer",
+  "status": "active",
+  "created_run_id": "51693776930",
+  "runs": [
+    {
+      "run_id": "51693776930",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-25-00-50-00",
+      "outcome": "expected-empty",
+      "note": "13 issues = 5+3+5 = 13 cards; PR excluded; all status Unknown until lifecycle refresh (about 1h) expected"
+    }
+  ]
+}

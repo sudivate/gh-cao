@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-23-14-20-00",
       "outcome": "expected-empty",
       "note": "routing 84=51+19+14 matches runs; friction and marketplace unavailable expected; single synthetic-model simulator limitation"
+    },
+    {
+      "run_id": "51693776930",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-25-00-50-00",
+      "outcome": "expected-empty",
+      "note": "replay: routing 51+19+14=84 matches runs; repo scope filter 28/repo; friction (legacy, native unavailable) and marketplace (no PAT) unavailable expected"
     }
   ]
 }
