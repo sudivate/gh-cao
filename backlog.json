@@ -196,7 +196,7 @@
       "title": "Job listing fields workflow_name, head_branch, labels, runner_id/name/group, check_run_url, url, html_url, node_id absent from simulator jobs",
       "status": "in-progress",
       "priority": 4,
-      "evidence": "jobs.json real shape",
+      "evidence": "jobs.json real shape; run 51693553332 refit on 534 jobs",
       "pr": "Serve job identity metadata and runner fields in attempt job listings"
     },
     {
@@ -209,5 +209,5 @@
       "pr": null
     }
   ],
-  "notes": "Run 51473673488 (realism) re-implemented only the agent job window on current main (no steps yet; job-steps api-surface still todo); no simulator-realism PRs visible in repo. Next run should be api-surface."
+  "notes": "Run 51693553332 (api-surface) re-implemented job-metadata-fields on current main; earlier PRs (agent-job-window, job-steps) are not in main and no [simulator-realism] PR is open. Next run should be realism (agent-job-window)."
 }

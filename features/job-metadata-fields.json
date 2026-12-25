@@ -1,12 +1,17 @@
 {
   "id": "job-metadata-fields",
   "outcome": "proposed",
-  "run_id": "51530165630",
+  "run_id": "51693553332",
   "history": [
     {
       "run_id": "51530165630",
       "outcome": "proposed",
       "notes": "12 job identity fields; runner_id trend fitted on 464 jobs"
+    },
+    {
+      "run_id": "51693553332",
+      "outcome": "proposed",
+      "notes": "re-implemented on main; refit on 534 jobs, pooled 998"
     }
   ]
 }
