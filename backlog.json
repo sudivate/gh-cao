@@ -196,9 +196,9 @@
       "title": "Job listing fields workflow_name, head_branch, labels, runner_id/name/group, check_run_url, url, html_url, node_id absent from simulator jobs",
       "status": "in-progress",
       "priority": 4,
-      "evidence": "jobs.json real shape; run 51693553332 refit on 534 jobs",
+      "evidence": "jobs.json real shape; refit on 551 jobs (2026-12-25 window), pooled 1549",
       "pr": "Serve job identity metadata and runner fields in attempt job listings",
-      "notes": "not in main as of 51744670551"
+      "notes": "proposed 51802929150; earlier proposals not in main"
     },
     {
       "id": "copilot-pre-session-lead",

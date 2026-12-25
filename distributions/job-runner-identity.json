@@ -1,11 +1,13 @@
 {
   "family": "linear trend + normal hourly/per-job offsets (runner_id); Bernoulli (agent label)",
   "parameters": {
-    "runner_rate_per_s": 12.4,
-    "runner_hour_sd": 4400,
-    "runner_job_sd": 1700,
-    "ubuntu_24_04_share": 0.6,
-    "runner_group": "GitHub Actions/0"
+    "runner_rate_per_s": 12.37,
+    "runner_hour_sd": 9500,
+    "runner_job_sd": 2850,
+    "ubuntu_24_04_share": 0.72,
+    "runner_group": "GitHub Actions/0",
+    "anchor_unix": 1798166796,
+    "anchor_runner_id": 1486460904
   },
   "quantiles": {
     "runner_residual_p5_p25_p50_p75_p95": [
@@ -16,12 +18,12 @@
       4332
     ]
   },
-  "sample_size": 998,
-  "evidence_window": "2026-12-24..2026-12-25 (two windows, 4.1h + 8.6h)",
+  "sample_size": 1549,
+  "evidence_window": "2026-12-24..2026-12-25 (three windows)",
   "source_repositories": [
     "canonical-1"
   ],
-  "goodness_of_fit": "sim residual p5/p50/p95 -7819/60/7747 vs normal fit -7759/0/7759 (n=6000)",
+  "goodness_of_fit": "sim residual p5/p50/p95 -16269/574/15610 (n=60000) vs pooled normal sd 9918; new window alone sd 15541 (hour sd 14737, within-hour 4169, 13 hours) — window-to-window variance high",
   "fitted_at": "2026-12-25",
-  "run_id": "51693553332"
+  "run_id": "51802929150"
 }
