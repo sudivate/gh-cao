@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "campaign-memory-browse-platform-lead",
+  "area": "memory",
+  "task": "Browse campaign repository memory files for the synthetic campaigns",
+  "persona": "platform lead",
+  "expected": "Memory page lists campaigns and either files or a clear empty state; no errors",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "all campaigns, repository memory",
+    "path": "Data nav group > Memory > campaign list, compared with /api/v1/memory/<campaign>",
+    "data_condition": "default synthetic data, no memory branches served by the simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "campaign-rollout-status-platform-lead",
+  "status": "active",
+  "created_run_id": "51844885354",
+  "runs": [
+    {
+      "run_id": "51844885354",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-25-20-55-00",
+      "outcome": "expected-empty",
+      "note": "empty state shown, memory API returns null; simulator serves no memory refs"
+    }
+  ]
+}
