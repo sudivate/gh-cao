@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "skills-usage-by-workflow-platform-engineer",
+  "area": "skills",
+  "task": "Find which skills are invoked by which workflows and repositories, including in cards view",
+  "persona": "platform engineer",
+  "expected": "Skill charts match skills source; cards view identifies skill, workflow, repository and invocation count",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "all repositories, skills",
+    "path": "skills page > charts > workflow link > view-mode toggle cards/table, compared with direct skills source",
+    "data_condition": "default synthetic data, single synthetic-review skill"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "mcp-tool-usage-security-reviewer",
+  "status": "active",
+  "created_run_id": "51802851726",
+  "runs": [
+    {
+      "run_id": "51802851726",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-25-15-10-00",
+      "outcome": "fixed",
+      "note": "skills cards lacked skill/repo/count; added skill-workflow card template"
+    }
+  ]
+}

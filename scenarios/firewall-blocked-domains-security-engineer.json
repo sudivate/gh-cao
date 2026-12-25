@@ -31,6 +31,13 @@
       "evaluated_at": "2026-12-24-00-45-00",
       "outcome": "pass",
       "note": "replay: 8 domains, 27 denied matches canonical domains source"
+    },
+    {
+      "run_id": "51802851726",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-25-15-10-00",
+      "outcome": "pass",
+      "note": "replay: chart 27 blocked matches source"
     }
   ]
 }
