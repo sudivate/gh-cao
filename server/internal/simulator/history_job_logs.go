@@ -34,7 +34,11 @@ func (s Scenario) serveHistoryJobLog(w http.ResponseWriter, r *http.Request, rep
 		return
 	}
 	runID := id
-	if id > historySecondAttemptIDBase {
+	chainIndex := 0
+	if attempt, index, ok := historyChainJobRun(id); ok {
+		runID, chainIndex = attempt, index
+	}
+	if runID > historySecondAttemptIDBase {
 		runID -= historySecondAttemptIDBase
 	}
 	_, _, run, ok := s.historyRunByID(repository, strconv.FormatInt(runID, 10))
@@ -45,7 +49,19 @@ func (s Scenario) serveHistoryJobLog(w http.ResponseWriter, r *http.Request, rep
 	if id == runID {
 		run = run.firstAttempt()
 	}
-	if id != run.attemptResourceID() || run.cancelledBeforeAgent() {
+	var chainJob historyJobSpan
+	if chainIndex > 0 {
+		// Only the fitted chain of a successful first attempt has these jobs.
+		for _, span := range historyAttemptJobs(run, s.Seed) {
+			if span.ID == id {
+				chainJob = span
+			}
+		}
+		if chainJob.ID == 0 || run.attemptResourceID() != runID {
+			writeNotFound(w)
+			return
+		}
+	} else if id != run.attemptResourceID() || run.cancelledBeforeAgent() {
 		writeNotFound(w)
 		return
 	}
@@ -56,6 +72,10 @@ func (s Scenario) serveHistoryJobLog(w http.ResponseWriter, r *http.Request, rep
 		w.Header().Set("Location", storageOrigin+historyJobLogStoragePrefix+repository+"/"+rawID+".txt")
 		w.Header().Set("Cache-Control", "no-store")
 		w.WriteHeader(http.StatusFound)
+		return
+	}
+	if chainJob.ID != 0 {
+		writeConditionalBody(w, r, "text/plain; charset=utf-8", historyChainJobLog(chainJob))
 		return
 	}
 	log, err := historyAgentStepLog(run, s.Seed)

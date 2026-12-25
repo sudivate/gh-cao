@@ -143,7 +143,7 @@ func TestHistoryAttemptJobsPreservesRevisionFit(t *testing.T) {
 			path := fmt.Sprintf("/repos/%s/actions/runs/%d/attempts/1/jobs", repositoryName(repo), id)
 			response := requestHistoryJobs(t, api, http.MethodGet, path, "", http.StatusOK)
 			var page historyJobResponse
-			if err := json.Unmarshal(response.Body.Bytes(), &page); err != nil || page.Total != 1 || len(page.Jobs) != 1 ||
+			if err := json.Unmarshal(response.Body.Bytes(), &page); err != nil || page.Total < 1 || len(page.Jobs) != page.Total ||
 				page.Jobs[0].RunID != id || len(page.Jobs[0].SHA) != 40 {
 				t.Fatalf("invalid exact-attempt job page: %+v (%v)", page, err)
 			}

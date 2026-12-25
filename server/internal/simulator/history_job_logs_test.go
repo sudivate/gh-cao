@@ -29,10 +29,16 @@ func TestHistoryJobLogsUseExactListedJob(t *testing.T) {
 		run := historyAttemptLogRun(t, s, conclusion, 0, 30)
 		attempt := fmt.Sprintf("/repos/%s/actions/runs/%d/attempts/%d", repository, run.ID, run.Attempt)
 		var listed historyJobResponse
-		if res := get(attempt+"/jobs", "", http.StatusOK); json.Unmarshal(res.Body.Bytes(), &listed) != nil || len(listed.Jobs) != 1 {
-			t.Fatal("expected one listed attempt job")
+		if res := get(attempt+"/jobs", "", http.StatusOK); json.Unmarshal(res.Body.Bytes(), &listed) != nil || (len(listed.Jobs) >= 6) != (conclusion == "success") {
+			t.Fatalf("unexpected %s attempt job count %d", conclusion, len(listed.Jobs))
 		}
-		path := historyJobLogPath(repository, listed.Jobs[0].ID)
+		var agent int64
+		for _, job := range listed.Jobs {
+			if job.Name == "agent" {
+				agent = job.ID
+			}
+		}
+		path := historyJobLogPath(repository, agent)
 		first := get("/api/v3"+path, "", http.StatusOK)
 		etag := first.Header().Get("ETag")
 		if first.Header().Get("Content-Type") != "text/plain; charset=utf-8" || first.Header().Get("X-Content-Type-Options") != "nosniff" || etag == "" || first.Header().Get("Link") != "" {

@@ -21,25 +21,26 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
 		return
 	}
-	// The existing scenario represents only the agent job. Do not infer other
-	// runner jobs or a step inventory from partial agent-session evidence.
-	// The per-job log route uses the same attempt-specific job ID.
+	// Successful first attempts list the fitted job chain around the agent job.
+	// Other attempts represent only the agent job: do not infer other runner jobs
+	// or a step inventory from partial agent-session evidence. The per-job log
+	// route uses the same attempt-specific job IDs.
 	sha := s.historyRunSHA(index, offset)
 	if sha == "" {
 		writeNotFound(writer)
 		return
 	}
 	jobs := []any{}
-	if !run.cancelledBeforeAgent() {
-		at := run.startedAt().UTC().Format(time.RFC3339)
-		completed := at
+	for _, span := range historyAttemptJobs(run, s.Seed) {
+		completed := span.Ended.UTC().Format(time.RFC3339)
 		if run.Attempt == 2 {
-			completed = historyRunUpdatedAt(run, s.Seed).UTC().Format(time.RFC3339Nano)
+			completed = span.Ended.UTC().Format(time.RFC3339Nano)
 		}
 		jobs = append(jobs, map[string]any{
-			"id": run.attemptResourceID(), "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": "agent",
-			"status": run.Status, "conclusion": run.Conclusion,
-			"created_at": at, "started_at": at, "completed_at": completed,
+			"id": span.ID, "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": span.Name,
+			"status": span.Status, "conclusion": span.Conclusion,
+			"created_at": span.Created.UTC().Format(time.RFC3339), "started_at": span.Started.UTC().Format(time.RFC3339),
+			"completed_at": completed,
 		})
 	}
 	start, end, page, valid := historyPage(request, len(jobs))
