@@ -6,8 +6,8 @@
       "kind": "realism",
       "title": "Job chain for failed/timed-out attempts (skipped downstream jobs)",
       "status": "todo",
-      "priority": 3,
-      "evidence": "needs failed-run job evidence",
+      "priority": 2,
+      "evidence": "run 51844960850 window 2026-12-25: 57/59 failed runs (driver_exit, pi) have ALL jobs success (agent, detection, safe_outputs...) except conclusion=failure ('Handle agent failure'); 1 prefilter failure -> agent/detection/evals/safe_outputs skipped. Sim agent job conclusion mirrors run conclusion.",
       "pr": null
     },
     {
@@ -79,17 +79,17 @@
       "title": "Non-success runs have no pre-session lead, so setup steps compress to 0s; model lead before session for failure/cancelled",
       "status": "todo",
       "priority": 7,
-      "evidence": "sim limitation",
+      "evidence": "chain only for successful first attempts; non-success keep single agent job spanning session (run 51844960850)",
       "pr": null
     },
     {
       "id": "actions-job-chain",
       "kind": "realism",
       "title": "List the full Actions job chain for successful attempts",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 1,
-      "evidence": "53 successful attempts, 6-9 jobs each vs simulator 1",
-      "pr": null
+      "evidence": "53 attempts 2026-12-22 + 57-60 attempts 2026-12-25 (one workflow, pooled capped at 53); run 51844960850 implemented history_job_chain.go: 6/8/9 jobs, queue/duration tables pooled, window-fitted, durations p50 within 15% p95 within 25%",
+      "pr": "Model the Actions job chain of successful run attempts"
     },
     {
       "id": "job-steps",
@@ -160,7 +160,7 @@
       "title": "Agent job window: queue, setup and teardown wrap the root session (was zero-duration job)",
       "status": "in-progress",
       "priority": 1,
-      "evidence": "33 copilot agent jobs 2026-12-23T19:34Z/12-24T00:09Z (run 51473673488); queue pooled 133 | run 51604745061: re-implemented on current main (squashed history has none of the earlier proposals); sim queue/setup/teardown p50 6.3/81/14.6 vs real 7/82/15 | run 51744670551: re-implemented on current main (history_job_window.go) + issue plan reserves the teardown (teardown<9s 9.7%->2%); sim success wall p5/p50/p95 130/260/609",
+      "evidence": "33 copilot agent jobs 2026-12-23T19:34Z/12-24T00:09Z (run 51473673488); queue pooled 133 | run 51604745061: re-implemented on current main (squashed history has none of the earlier proposals); sim queue/setup/teardown p50 6.3/81/14.6 vs real 7/82/15 | run 51744670551: re-implemented on current main (history_job_window.go) + issue plan reserves the teardown (teardown<9s 9.7%->2%); sim success wall p5/p50/p95 130/260/609 | run 51844960850: agent job window (queue/setup/teardown tables) now delivered inside actions-job-chain for successful first attempts; non-success keep session-span job",
       "pr": "Model the agent job window around the root session"
     },
     {
@@ -217,7 +217,34 @@
       "priority": 5,
       "evidence": "run 51744670551 mining: 60 runs, all success, engine pi",
       "pr": null
+    },
+    {
+      "id": "run-overhead-tail",
+      "kind": "realism",
+      "title": "Existing run overhead fit (pre/post-session remainder p50~460s, p95 749s) is wider than real job chains (real pre-window p50 187, post p50 216, run total p50 538 pi); chain absorbs the excess as run-level lead/tail delay (p95 ~80s)",
+      "status": "todo",
+      "priority": 2,
+      "evidence": "run 51844960850: sim chain run total p50 617/p95 945 vs real p50 538/p95 602 (57 runs 2026-12-25)",
+      "pr": null
+    },
+    {
+      "id": "chain-short-pre-window",
+      "kind": "realism",
+      "title": "2.4% of successful attempts have a safe-output clock leaving <90s before the session; they list only the agent job",
+      "status": "todo",
+      "priority": 5,
+      "evidence": "run 51844960850 simulation n=6027",
+      "pr": null
+    },
+    {
+      "id": "job-chain-logs",
+      "kind": "api-surface",
+      "title": "Non-agent job logs are a two-line fixture; real logs carry step groups",
+      "status": "todo",
+      "priority": 6,
+      "evidence": "run 51844960850",
+      "pr": null
     }
   ],
-  "notes": "Run 51744670551 (realism) re-implemented agent-job-window on main. Previous proposals never reached main, so job-metadata-fields etc. must be re-done. Next run should be api-surface (job-metadata-fields or job-steps)."
+  "notes": "Run 51844960850 (realism) implemented actions-job-chain on main (no prior simulator-realism PR is merged in this repo; main has no job window/steps/identity code). Next run should be api-surface: job-metadata-fields or job-steps, building on the chain."
 }

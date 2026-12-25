@@ -5,13 +5,13 @@
     {
       "endpoint": "GET /repos/{r}/actions/runs/{id}/attempts/{n}/jobs",
       "status": "partial",
-      "note": "agent job only; identity/runner fields proposed run 51802929150 (and earlier); job window and steps[] proposed separately, not in main",
+      "note": "run 51844960850: successful first attempts list the 6-9 job chain (pre_activation..conclusion, agent window) with created/started/completed_at; steps[], identity/runner fields, labels still missing; other attempts list the agent job only",
       "src": "server/internal/collectnative/jobs.go"
     },
     {
       "endpoint": "GET /repos/{r}/actions/jobs/{id}/logs",
       "status": "partial",
-      "note": "non-agent jobs serve a two-line synthetic log"
+      "note": "non-agent chain jobs serve a two-line synthetic log (run 51844960850); no step groups"
     },
     {
       "endpoint": "actions runs/workflows/artifacts/releases/contents/commits/git",

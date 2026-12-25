@@ -1,12 +1,55 @@
 {
   "id": "actions-job-chain",
   "outcome": "proposed",
-  "run_id": "50971795329",
+  "run_id": "51844960850",
   "history": [
     {
       "run_id": "50971795329",
       "outcome": "proposed",
       "notes": "share p50/p95 within 15% of real for 8 jobs; job count 6/8/9"
+    },
+    {
+      "run_id": "51844960850",
+      "outcome": "proposed",
+      "notes": "implemented on main: history_job_chain.go; before: 1 zero-duration agent job; after job count 6/8/9 (16/20/63%), agent wall p50 266s, detection run p50 92 p95 119 (table 97/112), activation 63/105 (66/116), prefilter 54/88 (61/111); run lead/tail slack p95 ~80s (run-overhead-tail)"
     }
-  ]
+  ],
+  "sim_after_p50_p95_s": {
+    "pre_activation.dur": [
+      18.5,
+      37.5
+    ],
+    "activation.dur": [
+      63,
+      105
+    ],
+    "prefilter.dur": [
+      53.6,
+      88
+    ],
+    "detection.dur": [
+      91.7,
+      119.4
+    ],
+    "safe_outputs.dur": [
+      23.8,
+      50.4
+    ],
+    "evals.dur": [
+      21.5,
+      33.1
+    ],
+    "push_evals_state.dur": [
+      39.2,
+      73.8
+    ],
+    "conclusion.dur": [
+      37.4,
+      60.8
+    ],
+    "agent.wall": [
+      265.8,
+      603.8
+    ]
+  }
 }

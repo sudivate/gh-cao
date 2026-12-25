@@ -3,219 +3,237 @@
   "parameters": {
     "segments": {
       "activation.duration": {
-        "n": 53,
+        "n_old": 53,
+        "n_new": 60,
         "knots_ms": [
+          47000,
           49000,
-          54600,
-          62000,
-          79000,
-          97000,
-          122400,
-          165000
+          57000,
+          66000,
+          85800,
+          115600,
+          157000
         ]
       },
       "activation.queue": {
-        "n": 53,
+        "n_old": 53,
+        "n_new": 60,
         "knots_ms": [
           2000,
           2000,
+          2900,
           3000,
-          4000,
-          6000,
-          8000,
-          19000
+          4900,
+          7800,
+          16900
         ]
       },
       "agent_queue": {
-        "n": 53,
+        "n_old": 53,
+        "n_new": 0,
         "knots_ms": [
-          1000,
-          2000,
-          3000,
+          1200,
+          1900,
+          3100,
           6000,
           7000,
-          14800,
-          21000
+          15200,
+          19800
         ]
       },
       "conclusion.duration": {
-        "n": 53,
+        "n_old": 53,
+        "n_new": 3,
         "knots_ms": [
-          26000,
-          27000,
-          33000,
-          40000,
-          47000,
-          63800,
-          72000
+          26200,
+          26900,
+          32600,
+          38900,
+          46300,
+          64300,
+          70500
         ]
       },
       "conclusion.queue": {
-        "n": 53,
+        "n_old": 53,
+        "n_new": 3,
         "knots_ms": [
           2000,
           2000,
           3000,
           3000,
           4000,
-          29400,
-          75000
+          32000,
+          66400
         ]
       },
       "detection.duration": {
-        "n": 53,
+        "n_old": 53,
+        "n_new": 59,
         "knots_ms": [
-          83000,
-          86600,
-          93000,
-          99000,
-          107000,
-          113000,
-          116000
+          75000,
+          81000,
+          87000,
+          97000,
+          103800,
+          112000,
+          115400
         ]
       },
       "detection.queue": {
-        "n": 53,
+        "n_old": 53,
+        "n_new": 59,
         "knots_ms": [
           5000,
           5000,
           6000,
-          6000,
-          7000,
-          18000,
+          6200,
+          9900,
+          19700,
           22000
         ]
       },
       "evals.duration": {
-        "n": 36,
+        "n_old": 36,
+        "n_new": 59,
         "knots_ms": [
-          16000,
-          17000,
-          19750,
-          24500,
-          28500,
-          31250,
-          32000
+          15000,
+          16800,
+          19000,
+          23200,
+          29000,
+          31400,
+          34000
         ]
       },
       "evals.queue": {
-        "n": 36,
+        "n_old": 36,
+        "n_new": 59,
         "knots_ms": [
           5000,
           5000,
           6000,
-          6000,
+          6100,
           7000,
-          18250,
-          22000
-        ]
-      },
-      "pre_activation.duration": {
-        "n": 53,
-        "knots_ms": [
-          13000,
-          17200,
-          22000,
-          25000,
-          31000,
-          40600,
-          49000
-        ]
-      },
-      "pre_activation.queue": {
-        "n": 53,
-        "knots_ms": [
-          2000,
-          2000,
-          2000,
-          3000,
-          5000,
-          9000,
-          11000
-        ]
-      },
-      "prefilter.duration": {
-        "n": 15,
-        "knots_ms": [
-          41000,
-          42400,
-          46500,
-          53000,
-          57000,
-          59900,
-          62000
-        ]
-      },
-      "prefilter.queue": {
-        "n": 15,
-        "knots_ms": [
-          5000,
-          5000,
-          6000,
-          6000,
-          7000,
-          16800,
+          18000,
           21000
         ]
       },
-      "push_evals_state.duration": {
-        "n": 36,
+      "pre_activation.duration": {
+        "n_old": 53,
+        "n_new": 60,
         "knots_ms": [
-          30000,
-          32000,
+          12000,
+          13000,
+          16000,
+          21200,
+          26400,
           38000,
-          44500,
-          54500,
-          76000,
-          103000
+          47400
+        ]
+      },
+      "pre_activation.queue": {
+        "n_old": 53,
+        "n_new": 60,
+        "knots_ms": [
+          2000,
+          2000,
+          2000,
+          3000,
+          4000,
+          8300,
+          10600
+        ]
+      },
+      "prefilter.duration": {
+        "n_old": 15,
+        "n_new": 58,
+        "knots_ms": [
+          41900,
+          43400,
+          53000,
+          60600,
+          93000,
+          111000,
+          130000
+        ]
+      },
+      "prefilter.queue": {
+        "n_old": 15,
+        "n_new": 58,
+        "knots_ms": [
+          5000,
+          5000,
+          6000,
+          6500,
+          7800,
+          18000,
+          22000
+        ]
+      },
+      "push_evals_state.duration": {
+        "n_old": 36,
+        "n_new": 59,
+        "knots_ms": [
+          29000,
+          30000,
+          35100,
+          41000,
+          50000,
+          73900,
+          204000
         ]
       },
       "push_evals_state.queue": {
-        "n": 36,
+        "n_old": 36,
+        "n_new": 59,
         "knots_ms": [
           2000,
           2000,
+          2200,
           3000,
-          3000,
-          5000,
-          8500,
-          20000
+          4400,
+          7700,
+          16800
         ]
       },
       "run_queue": {
-        "n": 53,
+        "n_old": 53,
+        "n_new": 0,
         "knots_ms": [
           3000,
           3000,
           4000,
           5000,
           6000,
-          10000,
-          26000
+          10900,
+          23000
         ]
       },
       "safe_outputs.duration": {
-        "n": 53,
+        "n_old": 53,
+        "n_new": 59,
         "knots_ms": [
-          17000,
-          20200,
-          24000,
-          30000,
-          37000,
-          54400,
-          61000
+          14000,
+          16000,
+          19000,
+          25000,
+          32100,
+          49700,
+          59800
         ]
       },
       "safe_outputs.queue": {
-        "n": 53,
+        "n_old": 53,
+        "n_new": 59,
         "knots_ms": [
           2000,
           2000,
           2000,
           3000,
-          4000,
-          7000,
-          9000
+          3800,
+          6500,
+          8600
         ]
       }
     },
@@ -233,7 +251,18 @@
     "tail_s_weights": {
       "0": 15,
       "1": 37
-    }
+    },
+    "structures_pooled": {
+      "core": 17,
+      "evals": 22,
+      "evals_prefilter": 67
+    },
+    "stretch_limits": [
+      0.6,
+      1.15
+    ],
+    "cross_job_correlation": "mean pairwise Spearman 0.01 (n=58): independent draws",
+    "new_window_structure": "pre_activation>activation>prefilter>agent>detection>{safe_outputs | evals>push_evals_state}>conclusion; gaps 0-1s"
   },
   "quantiles": {
     "window_share_p5_p50_p95": {
@@ -279,12 +308,31 @@
       ]
     }
   },
-  "sample_size": 53,
-  "evidence_window": "2026-12-22T00:48Z/2026-12-22T04:12Z (stale: only 3h, three PR-review workflows)",
+  "sample_size": 113,
+  "evidence_window": "2026-12-22T00:48Z/04:12Z (n=53) + 2026-12-25 (n=60 one workflow, capped at 53)",
   "source_repositories": [
     "github/gh-aw"
   ],
-  "goodness_of_fit": "simulated vs real window-share p50/p95 within 15% for 8 jobs",
-  "fitted_at": "2026-12-22",
-  "run_id": "50971795329"
+  "goodness_of_fit": "sim job run-time p50 within 15%, p95 within 25% of pooled table (n=5880 chains); queue p50 within 30%",
+  "fitted_at": "2026-12-25",
+  "run_id": "51844960850",
+  "real_new_window": {
+    "pre_window_s_p5_p50_p95": [
+      161,
+      187,
+      222
+    ],
+    "post_window_s_p5_p50_p95": [
+      184,
+      216,
+      251
+    ],
+    "run_total_s_p5_p50_p95": [
+      482,
+      538,
+      602
+    ],
+    "n": 57
+  },
+  "sim_after": "see features/actions-job-chain.json"
 }
