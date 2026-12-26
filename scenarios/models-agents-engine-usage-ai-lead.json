@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "models-agents-engine-usage-ai-lead",
+  "area": "engines-models",
+  "task": "On Models & Agents, see which agent and model combinations ran, their average AIC per run and token statistics, and verify against the runs source",
+  "persona": "AI platform lead",
+  "expected": "Sample composition, average AIC and token min/avg/max match the runs source; no error banners",
+  "dimensions": {
+    "time_window": "default horizon, seven-day statistical sample",
+    "entity": "all repositories, agent/model combinations",
+    "path": "Models & Agents page > sample pie > average AIC bar > token statistics table, compared with direct runs source",
+    "data_condition": "default synthetic data, single copilot/synthetic-model, 14 completed runs without conclusion or telemetry"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "model-routing-ai-platform-engineer",
+  "status": "active",
+  "created_run_id": "51956762537",
+  "runs": [
+    {
+      "run_id": "51956762537",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-26-14-10-00",
+      "outcome": "expected-empty",
+      "note": "70 sampled = 70 telemetry runs; token stats match; observed-runs column counts all 84 retained runs incl. 14 without telemetry (expected)"
+    }
+  ]
+}
