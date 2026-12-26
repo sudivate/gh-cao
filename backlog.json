@@ -276,11 +276,29 @@
       "id": "failed-run-workload",
       "kind": "realism",
       "title": "Failed runs share the success AIC/token workload; real failures (pi driver_exit cohort) tokens p50 11.8k, AIC p50 0.68, duration p50 558s vs success p50 100k/8.3/744s",
+      "status": "in-progress",
+      "priority": 3,
+      "evidence": "54 failed / 6 success, 2026-12-25/26; single workflow | run 51989981074: 60 failed pi sessions 2026-12-26; implemented history_failed_usage.go (requests, turns, cache-chain tokens, AIC linear in tokens); sim fresh p50 83.9k->7.6k vs real 7.1k, AIC p95 11.6->2.1 vs 2.33; wall time NOT refit",
+      "pr": "Model the token and AI Credit profile of failed agent sessions"
+    },
+    {
+      "id": "failed-run-session-wall",
+      "kind": "realism",
+      "title": "Failed pi sessions: run duration p50 576s vs sim session wall p50 118s; proxy latency sum real p50 23.5s; refit time after failed token profile",
       "status": "todo",
       "priority": 3,
-      "evidence": "54 failed / 6 success, 2026-12-25/26; single workflow",
+      "evidence": "run 51989981074: 60 failed pi sessions; proxy span first->last request p50 143s",
+      "pr": null
+    },
+    {
+      "id": "failed-profile-other-engines",
+      "kind": "realism",
+      "title": "Failed-session profile is one pi workflow (prompt 3152/prefix 12992 constant in data, prior sigma 0.25); refit with copilot failures when available",
+      "status": "todo",
+      "priority": 4,
+      "evidence": "run 51989981074",
       "pr": null
     }
   ],
-  "notes": "Run 51956734609 (api-surface) re-proposed job-metadata-fields on main (none of the earlier simulator-realism proposals are in main; main has only the bare agent job). Next run should be realism (failure-heavy-window / job-chain-failed / failed-run-workload) or api-surface job-steps."
+  "notes": "Run 51989981074 (realism) proposed failed-run-workload. Next: api-surface (job-steps / safe-output-resources) then job-chain-failed."
 }

@@ -1,0 +1,12 @@
+{
+  "id": "failed-run-workload",
+  "outcome": "proposed",
+  "run_id": "51989981074",
+  "history": [
+    {
+      "run_id": "51989981074",
+      "outcome": "proposed",
+      "notes": "before fresh p50 83.9k/AIC p95 11.6/req p95 31; after 7.6k/2.1/18"
+    }
+  ]
+}
