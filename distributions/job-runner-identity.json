@@ -1,29 +1,30 @@
 {
   "family": "linear trend + normal hourly/per-job offsets (runner_id); Bernoulli (agent label)",
   "parameters": {
-    "runner_rate_per_s": 12.37,
-    "runner_hour_sd": 9500,
-    "runner_job_sd": 2850,
-    "ubuntu_24_04_share": 0.72,
+    "runner_rate_per_s": 11.7,
+    "runner_hour_sd": 8270,
+    "runner_job_sd": 2520,
+    "ubuntu_24_04_share": 0.76,
     "runner_group": "GitHub Actions/0",
-    "anchor_unix": 1798166796,
-    "anchor_runner_id": 1486460904
+    "anchor_unix": 1798227950,
+    "anchor_runner_id": 1487164130
   },
   "quantiles": {
     "runner_residual_p5_p25_p50_p75_p95": [
-      -6647,
-      -3281,
-      1663,
-      2736,
-      4332
-    ]
+      -5410,
+      -1500,
+      251,
+      1200,
+      3897
+    ],
+    "note": "newest window only (n=541 runner jobs), residual from within-window trend 9.88/s sd 3001"
   },
-  "sample_size": 1549,
-  "evidence_window": "2026-12-24..2026-12-25 (three windows)",
+  "sample_size": 2095,
+  "evidence_window": "2026-12-24..2026-12-26 (four windows); latest 2026-12-25T14:50Z..12-26T00:39Z",
   "source_repositories": [
     "canonical-1"
   ],
-  "goodness_of_fit": "sim residual p5/p50/p95 -16269/574/15610 (n=60000) vs pooled normal sd 9918; new window alone sd 15541 (hour sd 14737, within-hour 4169, 13 hours) — window-to-window variance high",
-  "fitted_at": "2026-12-25",
-  "run_id": "51802929150"
+  "goodness_of_fit": "sim residual p5/p50/p95 -13958/-136/13186 (n=1151) vs normal sd 8645 (+-14220); agent ubuntu-24.04 share sim .752 vs pooled .76 (this window 56/62=.903, prior .72). Window-to-window variance high: newest hour sd 2438, within-hour 1133",
+  "fitted_at": "2026-12-26",
+  "run_id": "51872325462"
 }

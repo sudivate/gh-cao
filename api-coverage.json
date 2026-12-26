@@ -5,7 +5,7 @@
     {
       "endpoint": "GET /repos/{r}/actions/runs/{id}/attempts/{n}/jobs",
       "status": "partial",
-      "note": "run 51844960850: successful first attempts list the 6-9 job chain (pre_activation..conclusion, agent window) with created/started/completed_at; steps[], identity/runner fields, labels still missing; other attempts list the agent job only",
+      "note": "run 51872325462: agent job now carries workflow_name, head_branch, run_url, node_id, url, html_url, check_run_url, labels, runner_id/name, runner_group_id/name (null when skipped); steps[] and non-agent jobs still missing (job chain, job-steps not on main)",
       "src": "server/internal/collectnative/jobs.go"
     },
     {

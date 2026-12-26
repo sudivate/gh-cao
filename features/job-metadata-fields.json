@@ -1,7 +1,7 @@
 {
   "id": "job-metadata-fields",
   "outcome": "proposed",
-  "run_id": "51802929150",
+  "run_id": "51872325462",
   "history": [
     {
       "run_id": "51530165630",
@@ -17,6 +17,11 @@
       "run_id": "51802929150",
       "outcome": "proposed",
       "notes": "re-implemented on main (history_job_identity.go); refit 551 jobs, pooled variance; skipped run -> null runner fields"
+    },
+    {
+      "run_id": "51872325462",
+      "outcome": "proposed",
+      "notes": "re-implemented again on current main (history_job_identity.go); refit 546 jobs, anchor moved to newest window; skipped -> null runner fields; node_id msgpack shape"
     }
   ]
 }

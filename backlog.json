@@ -196,9 +196,9 @@
       "title": "Job listing fields workflow_name, head_branch, labels, runner_id/name/group, check_run_url, url, html_url, node_id absent from simulator jobs",
       "status": "in-progress",
       "priority": 4,
-      "evidence": "jobs.json real shape; refit on 551 jobs (2026-12-25 window), pooled 1549",
+      "evidence": "jobs.json real shape; refit on 546 jobs (62 agent, 2026-12-25/26 window), pooled 2095",
       "pr": "Serve job identity metadata and runner fields in attempt job listings",
-      "notes": "proposed 51802929150; earlier proposals not in main"
+      "notes": "proposed 51872325462; re-implemented on main (history_job_identity.go); earlier proposals 51802929150/51693553332/51530165630 not in main"
     },
     {
       "id": "copilot-pre-session-lead",
@@ -243,6 +243,15 @@
       "status": "todo",
       "priority": 6,
       "evidence": "run 51844960850",
+      "pr": null
+    },
+    {
+      "id": "job-label-by-workflow",
+      "kind": "realism",
+      "title": "Runner labels are fixed by workflow runs-on (PR Sous Chef agent ubuntu-24.04 55/55; others ubuntu-latest); sim draws per run from a pooled 0.76 mixture",
+      "status": "todo",
+      "priority": 6,
+      "evidence": "62 agent jobs, 3 workflows, 2026-12-25/26",
       "pr": null
     }
   ],
