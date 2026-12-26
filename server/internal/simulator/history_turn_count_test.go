@@ -51,8 +51,9 @@ func TestHistoryHighVolumeTurnFitScope(t *testing.T) {
 			t.Fatalf("run %d: below-threshold successful trace changed from %d to %d turns", id, want, got)
 		}
 		legacy := historyTurnCount(unknown, 42, 24)
-		if got := historyTurnCount(failure, 42, 24); got != legacy {
-			t.Fatalf("run %d: high-volume failed trace changed from %d to %d turns", id, legacy, got)
+		// Failed sessions follow their own fit at every request volume.
+		if got, want := historyTurnCount(failure, 42, 24), historyFailedTurnCount(failure, 42, 24); got != want {
+			t.Fatalf("run %d: failed trace reported %d turns, want %d", id, got, want)
 		}
 		changedAtThreshold = changedAtThreshold || historyTurnCount(success, 42, 24) != legacy
 	}

@@ -293,6 +293,20 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 			route.complexity, route.effort, route.latencyMs)
 	}
 	totalAIC := historySessionAIC(run, seed, workload.proxyMillis)
+	var failedUsage []historyFailedRequestUsage
+	totalCostUSD := float64(workload.priceWeight) / 1_000_000
+	if historyFailedSession(run) {
+		// Failed sessions replace the legacy token workload with the fitted
+		// failed-session profile; request timing is unchanged.
+		failedUsage = historyFailedUsage(run, seed, requests)
+		workload.priceWeight = 0
+		for i, u := range failedUsage {
+			workload.requests[i].priceWeight = u.priceWeight()
+			workload.priceWeight += workload.requests[i].priceWeight
+		}
+		totalAIC = (workload.priceWeight + historyFailedWeightPerAIC/historyAICUnits/2) / (historyFailedWeightPerAIC / historyAICUnits)
+		totalCostUSD = float64(workload.priceWeight) * historyFailedUSDPerWeight
+	}
 	var localCalls, toolSlots int
 	shortToolLoop := historyUsesShortToolCount(requests, toolMillis)
 	success := *run.Conclusion == "success"
@@ -360,6 +374,11 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 			}
 			cacheRead, cacheWrite, reasoning := historyCacheUsage(run, requestNumber, request.input, request.output)
 			input := request.input
+			if failedUsage != nil {
+				u := failedUsage[requestNumber-1]
+				input, cacheRead, cacheWrite, reasoning = u.input, u.cacheRead, u.cacheWrite, 0
+				request.output = u.output
+			}
 			if success {
 				input = freshInput[requestNumber-1]
 				if requestNumber == 1 {
@@ -447,7 +466,7 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	}
 	event("assistant.message", "agent", `{"channel":"final","content":%q}`, historyText(prose))
 	event("session.result", "agent", `{"status":%s,"numTurns":%d,"durationMs":%d,"totalCostUsd":%.6f}`,
-		conclusion, historyTurnCount(run, seed, requests), elapsed, float64(workload.priceWeight)/1_000_000)
+		conclusion, historyTurnCount(run, seed, requests), elapsed, totalCostUSD)
 	event("execution.result", "execution", `{"outcome":%s,"exitCode":%d,"durationMs":%d}`, conclusion, exitCode, elapsed)
 	// gh-aw records each job's result in the unified session. The agent job
 	// result is the only evidence of the run's agent outcome that routing

@@ -24,6 +24,9 @@ var historySuccessfulLongExtraRequests = [...]historyExtraRequests{
 }
 
 func historyTurnCount(run HistoricalRun, seed int64, requests int) int {
+	if historyFailedSession(run) {
+		return historyFailedTurnCount(run, seed, requests)
+	}
 	weights := historyShortExtraRequests[:]
 	salt := uint64(0x7475726e)
 	if requests >= 24 {
