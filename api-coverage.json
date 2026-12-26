@@ -26,6 +26,11 @@
       "endpoint": "dependabot alerts, search/issues (value collectors)",
       "status": "missing",
       "note": "not verified this run"
+    },
+    {
+      "endpoint": "session safe_output.request (report_incomplete)",
+      "status": "simulated",
+      "note": "run 51911255687; safe_output.execution events missing"
     }
   ]
 }

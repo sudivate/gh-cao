@@ -1,0 +1,12 @@
+{
+  "id": "failed-run-report-incomplete",
+  "outcome": "proposed",
+  "run_id": "51911255687",
+  "history": [
+    {
+      "run_id": "51911255687",
+      "outcome": "proposed",
+      "notes": "history_session.go: safe_output.request (output_id so_+12 base62, type) for failed runs Bernoulli 0.9875 and before every published output; before 0% failed runs, after 98.6% (620/629)"
+    }
+  ]
+}

@@ -149,10 +149,10 @@
       "id": "failed-run-report-incomplete",
       "kind": "realism",
       "title": "All 23 failed runs record exactly one safe_output.execution report_incomplete and no request/result; sim emits none",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 4,
-      "evidence": "23 failed runs",
-      "pr": null
+      "evidence": "23 failed runs | run 51911255687: 55/55 failed runs (2026-12-25/26) queue report_incomplete request; 21/55 also add_comment+create_issue (companions not modeled); implemented request-only with Bernoulli 0.9875",
+      "pr": "Queue report_incomplete safe-output requests in failed sessions"
     },
     {
       "id": "agent-job-window",
@@ -253,7 +253,34 @@
       "priority": 6,
       "evidence": "62 agent jobs, 3 workflows, 2026-12-25/26",
       "pr": null
+    },
+    {
+      "id": "failed-run-companion-outputs",
+      "kind": "realism",
+      "title": "21 of 55 failed runs (27% pooled over 78) also queue add_comment + create_issue (3 requests) with results; needs served issue/comment objects",
+      "status": "todo",
+      "priority": 4,
+      "evidence": "run 51911255687, 63 sessions 2026-12-25/26",
+      "pr": null
+    },
+    {
+      "id": "safe-output-execution-events",
+      "kind": "api-surface",
+      "title": "safe_output.execution events (output_id, messageIndex, staged, status, type, url) in the safe_outputs phase; not in collector metadata whitelist/spec list",
+      "status": "todo",
+      "priority": 5,
+      "evidence": "111 execution events in 63 sessions",
+      "pr": null
+    },
+    {
+      "id": "failed-run-workload",
+      "kind": "realism",
+      "title": "Failed runs share the success AIC/token workload; real failures (pi driver_exit cohort) tokens p50 11.8k, AIC p50 0.68, duration p50 558s vs success p50 100k/8.3/744s",
+      "status": "todo",
+      "priority": 3,
+      "evidence": "54 failed / 6 success, 2026-12-25/26; single workflow",
+      "pr": null
     }
   ],
-  "notes": "Run 51844960850 (realism) implemented actions-job-chain on main (no prior simulator-realism PR is merged in this repo; main has no job window/steps/identity code). Next run should be api-surface: job-metadata-fields or job-steps, building on the chain."
+  "notes": "Run 51911255687 (realism) implemented failed-run-report-incomplete on main. Next run should be api-surface (job-steps / job-metadata-fields / safe-output-execution-events)."
 }
