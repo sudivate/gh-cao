@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-25-20-55-00",
       "outcome": "fixed",
       "note": "replay: fix had not landed; cards still lacked skill/repo/count (firewall-workflow template auto-picked); added skill-workflow card template, verified"
+    },
+    {
+      "run_id": "51872311100",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-26-00-56-00",
+      "outcome": "fixed",
+      "note": "replay: cards still lacked skill/repo/count (earlier fix not merged); declared skill-workflow card template picked by the table-to-cards heuristic, verified"
     }
   ]
 }

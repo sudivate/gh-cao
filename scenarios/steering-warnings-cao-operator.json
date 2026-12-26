@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "steering-warnings-cao-operator",
+  "area": "steering",
+  "task": "Find which workflows have gateway steering warnings, how many and of which type, and open the workflow, including in cards view",
+  "persona": "CAO operator",
+  "expected": "Steering chart and table match firewall.steering audit events; cards view identifies workflow, repository, steering events, token/time split and runs",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "all repositories, steering warnings",
+    "path": "steering page > chart > workflows table > view-mode toggle cards > workflow runtime link, compared with direct audits source",
+    "data_condition": "default synthetic data, 5 steering events across two workflows (tokens and time types)"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "skills-usage-by-workflow-platform-engineer",
+  "status": "active",
+  "created_run_id": "51872311100",
+  "runs": [
+    {
+      "run_id": "51872311100",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-26-00-56-00",
+      "outcome": "fixed",
+      "note": "cards dropped workflow and steering counts (repository template auto-picked); added steering-workflow card template, verified"
+    }
+  ]
+}
