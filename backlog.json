@@ -196,9 +196,9 @@
       "title": "Job listing fields workflow_name, head_branch, labels, runner_id/name/group, check_run_url, url, html_url, node_id absent from simulator jobs",
       "status": "in-progress",
       "priority": 4,
-      "evidence": "jobs.json real shape; refit on 546 jobs (62 agent, 2026-12-25/26 window), pooled 2095",
+      "evidence": "jobs.json real shape; refit on 550 jobs (62 agent attempts, 2026-12-26 12:46-22:29Z window), pooled label share",
       "pr": "Serve job identity metadata and runner fields in attempt job listings",
-      "notes": "proposed 51956734609 (5th time: earlier proposals not on main); re-implemented in history_job_identity.go; refit 537 jobs 60 attempts 2026-12-26 window"
+      "notes": "proposed 52018304664 (6th time: earlier proposals not on main); re-implemented in history_job_identity.go; hour/attempt/job variance split; label share 0.87"
     },
     {
       "id": "copilot-pre-session-lead",

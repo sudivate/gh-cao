@@ -1,13 +1,8 @@
 {
   "id": "job-metadata-fields",
   "outcome": "proposed",
-  "run_id": "51956734609",
+  "run_id": "52018304664",
   "history": [
-    {
-      "run_id": "51693553332",
-      "outcome": "proposed",
-      "notes": "re-implemented on main; refit on 534 jobs, pooled 998"
-    },
     {
       "run_id": "51802929150",
       "outcome": "proposed",
@@ -22,6 +17,11 @@
       "run_id": "51956734609",
       "outcome": "proposed",
       "notes": "re-implemented on current main; refit 537 jobs; skipped -> null runner fields; label share 0.80; tests: determinism, node_id msgpack, residual sd/span within 15%"
+    },
+    {
+      "run_id": "52018304664",
+      "outcome": "proposed",
+      "notes": "re-implemented on current main; refit 550 jobs; three-level runner variance; skipped -> null runner fields; tests: determinism, node_id msgpack, residual/within-hour sd within 15%, label share"
     }
   ]
 }

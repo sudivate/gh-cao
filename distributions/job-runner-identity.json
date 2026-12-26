@@ -1,30 +1,31 @@
 {
   "family": "linear trend + normal hourly/per-job offsets (runner_id); Bernoulli (agent label)",
   "parameters": {
-    "runner_rate_per_s": 12.72,
-    "runner_hour_sd": 22200,
-    "runner_job_sd": 960,
-    "ubuntu_24_04_share": 0.8,
+    "runner_rate_per_s": 15.86,
+    "runner_hour_sd": 21500,
+    "runner_job_sd": 1000,
+    "ubuntu_24_04_share": 0.87,
     "runner_group": "GitHub Actions/0",
-    "anchor_unix": 1798269800,
-    "anchor_runner_id": 1487616893
+    "anchor_unix": 1798307186,
+    "anchor_runner_id": 1488194024,
+    "runner_attempt_sd": 4100
   },
   "quantiles": {
     "runner_residual_p5_p25_p50_p75_p95": [
-      -32831,
-      -12569,
-      4417,
-      11057,
-      27274
+      -35550,
+      -20301,
+      2039,
+      19216,
+      30579
     ],
-    "note": "newest window (n=537 jobs, 60 attempts) residual from linear trend 12.72/s; between-attempt sd 18137, within-attempt sd 962"
+    "note": "n=550 jobs, 62 attempts, residual from linear trend 15.86/s; hourly sd ~21.5k, attempt sd ~4.1k, job sd ~1.0k"
   },
-  "sample_size": 537,
-  "evidence_window": "2026-12-26 00:01Z..12:04Z (this run); earlier windows 2026-12-24..26 pooled for label share",
+  "sample_size": 550,
+  "evidence_window": "2026-12-26 12:46Z..22:29Z (this run); label share pooled with 2026-12-24..26 window",
   "source_repositories": [
     "canonical-1"
   ],
-  "goodness_of_fit": "sim residual p5/p25/p50/p75/p95 -30365/-12081/257/12519/31267 (n=20000) vs real -32831/-12569/4417/11057/27274; hourly nonlinearity in real not modeled (symmetric)",
+  "goodness_of_fit": "sim n=24000 residual sd 22761 vs real 21338 (+6.7%); within-hour sd 4181 vs ~4100; label share 0.869 vs 0.87; real hourly curve nonlinear (not modeled)",
   "fitted_at": "2026-12-26",
-  "run_id": "51956734609"
+  "run_id": "52018304664"
 }
