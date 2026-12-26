@@ -43,6 +43,44 @@ func historySafeOutputKind(run HistoricalRun, seed int64) string {
 	return "create_issue"
 }
 
+// historyReportIncompleteRate is the share of failed attempts whose agent queued
+// a report_incomplete safe output. Evidence: 78 of 78 failed gh-aw attempts of
+// one repository (2026-12-22..2026-12-26; 55 + 23 failures) carried exactly
+// one such request; the Laplace-smoothed rate (78+1)/(78+2) keeps the draw
+// Bernoulli rather than a constant.
+const historyReportIncompleteRate = 0.9875
+
+const historyOutputIDAlphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+
+// historySafeOutputRequestType names the safe output the run's agent queued.
+// A successful run queues the kind it later publishes; a failed run reports
+// itself incomplete. The separate PRNG keeps every other draw unchanged.
+func historySafeOutputRequestType(run HistoricalRun, seed int64) (string, bool) {
+	if kind := historySafeOutputKind(run, seed); kind != "" {
+		return kind, true
+	}
+	if run.Conclusion == nil || *run.Conclusion != "failure" {
+		return "", false
+	}
+	rng := rand.New(rand.NewPCG(uint64(seed)^0x1ec0b1e, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
+	if rng.Float64() >= historyReportIncompleteRate {
+		return "", false
+	}
+	return "report_incomplete", true
+}
+
+// historySafeOutputRequestID returns the "so_" plus twelve base-62 characters
+// identifier real safe-output queues assign to each request.
+func historySafeOutputRequestID(run HistoricalRun, seed int64) string {
+	rng := rand.New(rand.NewPCG(uint64(seed)^0x5e0b1d, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
+	id := make([]byte, 3, 15)
+	copy(id, "so_")
+	for range 12 {
+		id = append(id, historyOutputIDAlphabet[rng.IntN(len(historyOutputIDAlphabet))])
+	}
+	return string(id)
+}
+
 func historySafeOutput(repository string, run HistoricalRun, kind string) string {
 	return fmt.Sprintf(`{"type":"%s","repo":"%s","provider":"github","status":"success","number":%d,"url":"%s"}`,
 		kind, repository, run.ID, historySafeOutputURL(repository, kind, run.ID))
@@ -432,6 +470,9 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 			`{"sources":[{"component":"firewall","phase":"agent","path":"sandbox/firewall/logs/api-proxy-logs/token-usage.jsonl","events":%d}]}`, requests)
 	}
 	kind := historySafeOutputKind(run, seed)
+	if requestType, ok := historySafeOutputRequestType(run, seed); ok {
+		event("safe_output.request", "safe-output", `{"output_id":%q,"type":%q}`, historySafeOutputRequestID(run, seed), requestType)
+	}
 	if kind == "create_pull_request" {
 		event("safe_output.result", "safe-output", "%s", historySafeOutput(repository, run, kind))
 	}
