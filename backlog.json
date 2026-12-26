@@ -198,7 +198,7 @@
       "priority": 4,
       "evidence": "jobs.json real shape; refit on 546 jobs (62 agent, 2026-12-25/26 window), pooled 2095",
       "pr": "Serve job identity metadata and runner fields in attempt job listings",
-      "notes": "proposed 51872325462; re-implemented on main (history_job_identity.go); earlier proposals 51802929150/51693553332/51530165630 not in main"
+      "notes": "proposed 51956734609 (5th time: earlier proposals not on main); re-implemented in history_job_identity.go; refit 537 jobs 60 attempts 2026-12-26 window"
     },
     {
       "id": "copilot-pre-session-lead",
@@ -282,5 +282,5 @@
       "pr": null
     }
   ],
-  "notes": "Run 51911255687 (realism) implemented failed-run-report-incomplete on main. Next run should be api-surface (job-steps / job-metadata-fields / safe-output-execution-events)."
+  "notes": "Run 51956734609 (api-surface) re-proposed job-metadata-fields on main (none of the earlier simulator-realism proposals are in main; main has only the bare agent job). Next run should be realism (failure-heavy-window / job-chain-failed / failed-run-workload) or api-surface job-steps."
 }
