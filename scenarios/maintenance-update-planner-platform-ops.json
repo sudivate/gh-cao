@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "maintenance-update-planner-platform-ops",
+  "area": "maintenance",
+  "task": "Decide which repositories, workflows and campaigns need gh-aw or campaign updates using the Updates pages and the compiler-update filter",
+  "persona": "platform operations engineer",
+  "expected": "Repository versions match workflow evidence; Upgrade offered only for known outdated compilers; compiler update filter narrows the list; campaign update states match the campaigns source",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "all repositories, workflows and campaigns on the Updates pages",
+    "path": "maintenance > compiler update filter > maintenance-workflows > maintenance-campaigns, compared with direct workflows source",
+    "data_condition": "default synthetic data, one outdated compiler repo, orchestrator workflows without version evidence"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "steering-warnings-cao-operator",
+  "status": "active",
+  "created_run_id": "52018279775",
+  "runs": [
+    {
+      "run_id": "52018279775",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-26-22-47-17",
+      "outcome": "expected-empty",
+      "note": "no blockers; repo-00001 upgrade status unavailable because simulator orchestrator workflows lack gh-aw-version (documented missing-evidence behavior)"
+    }
+  ]
+}
