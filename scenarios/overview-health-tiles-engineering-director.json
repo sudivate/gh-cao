@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-health-tiles-engineering-director",
+  "area": "overview",
+  "task": "Morning check: verify the Overview tiles (factory health, repository coverage, issues & PRs, grader observations, weekly rhythm) agree with the pages and canonical sources behind them",
+  "persona": "engineering director",
+  "expected": "Tiles equal source counts and drill-through pages; weekly rhythm sums to total runs; no errors",
+  "dimensions": {
+    "time_window": "default horizon, this week vs last week",
+    "entity": "all overview tiles, all repositories",
+    "path": "overview > tile drill links > workflows/repositories/issues/graders, compared with direct sources after backfill",
+    "data_condition": "default synthetic data, backfill in progress at first read, no worker dispatch runs"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "triage-failed-runs-for-repo-last-week",
+  "status": "active",
+  "created_run_id": "51911308461",
+  "runs": [
+    {
+      "run_id": "51911308461",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-26-07-15-00",
+      "outcome": "expected-empty",
+      "note": "tiles match sources once backfill settles (issues 14, graders 49, runs 84); repo coverage 0/3 expected"
+    }
+  ]
+}
