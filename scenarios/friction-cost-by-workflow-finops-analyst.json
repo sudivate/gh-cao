@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "friction-cost-by-workflow-finops-analyst",
+  "area": "friction",
+  "task": "See which workflows carry the most avoidable AI Credit friction cost on the Friction page",
+  "persona": "FinOps analyst",
+  "expected": "Ranked friction cost by workflow, or an honest unavailable state when the canonical friction source has no evidence",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "all repositories, friction by workflow",
+    "path": "Data nav group > Friction > panel compared with direct friction source query",
+    "data_condition": "default synthetic data, native collector reports legacy friction unavailable, friction source empty"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "model-routing-ai-platform-engineer",
+  "status": "active",
+  "created_run_id": "51990009399",
+  "runs": [
+    {
+      "run_id": "51990009399",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-26-18-50-00",
+      "outcome": "expected-empty",
+      "note": "friction source unavailable and empty; native collector does not produce friction, panel states unavailable honestly"
+    }
+  ]
+}
