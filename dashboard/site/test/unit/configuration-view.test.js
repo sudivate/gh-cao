@@ -965,6 +965,72 @@ describe('Configuration dashboard view', () => {
     rendered.remove();
   });
 
+  it('keeps numbers outside the policy schema range out of the draft and flags the control', () => {
+    const rendered = renderConfigurationView(context({
+      document: {
+        version: 1,
+        'control-plane': { defaults: { 'max-repositories': 7 }, marketplace: { 'cache-ttl-seconds': 300 } }
+      },
+      raw: '',
+      diagnostics: []
+    }));
+    if (!rendered) throw new Error('configuration view did not render');
+    document.body.append(rendered);
+
+    const maxRepositories = /** @type {HTMLInputElement} */ (
+      rendered.querySelector('#configuration-control-plane-defaults-max-repositories')
+    );
+    const cacheTtl = /** @type {HTMLInputElement} */ (
+      rendered.querySelector('#configuration-control-plane-marketplace-cache-ttl-seconds')
+    );
+    expect([maxRepositories.min, maxRepositories.max]).toEqual(['1', '1000']);
+    expect([cacheTtl.min, cacheTtl.max]).toEqual(['30', '86400']);
+    const status = () => rendered.querySelector('.configuration-edit-status')?.textContent;
+
+    for (const [input, rejected, accepted] of /** @type {const} */ ([
+      [maxRepositories, ['0', '1001'], '1000'],
+      [cacheTtl, ['5', '86401'], '30']
+    ])) {
+      for (const value of rejected) {
+        input.value = value;
+        input.dispatchEvent(new Event('input'));
+        expect(input.getAttribute('aria-invalid')).toBe('true');
+      }
+      input.value = accepted;
+      input.dispatchEvent(new Event('input'));
+      expect(input.hasAttribute('aria-invalid')).toBe(false);
+    }
+    expect(status()).toBe('Modified locally');
+    rendered.remove();
+  });
+
+  it('keeps number setting constraints aligned with the published policy schema', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const { NUMBER_SETTING_CONSTRAINTS } = await import('../../src/components/configuration-view.js');
+    const schema = JSON.parse(readFileSync(resolve(process.cwd(), '../../.github/workflows/shared/cao.schema.json'), 'utf8'));
+    const { minimum, maximum } = schema.$defs.maxRepositories;
+    expect(NUMBER_SETTING_CONSTRAINTS['max-repositories']).toEqual({ min: minimum, max: maximum });
+    const ttl = schema.$defs.marketplace.properties['cache-ttl-seconds'];
+    expect(NUMBER_SETTING_CONSTRAINTS['cache-ttl-seconds']).toEqual({ min: ttl.minimum, max: ttl.maximum });
+    /** @type {unknown[]} */
+    const references = [];
+    /** @param {unknown} node */
+    const collect = (node) => {
+      if (!node || typeof node !== 'object') return;
+      for (const [key, child] of Object.entries(node)) {
+        if (key === 'max-repositories') references.push(child);
+        else collect(child);
+      }
+    };
+    collect(schema);
+    expect(references.length).toBeGreaterThan(0);
+    expect(references.every((reference) => /** @type {{ $ref?: string }} */ (reference).$ref === '#/$defs/maxRepositories')).toBe(true);
+    const cacheTtlOwners = [];
+    for (const key of Object.keys(schema.$defs)) if (schema.$defs[key].properties?.['cache-ttl-seconds']) cacheTtlOwners.push(key);
+    expect(cacheTtlOwners).toEqual(['marketplace']);
+  });
+
   it('keeps a text value the policy schema rejects out of the draft and flags the control', () => {
     const rendered = renderConfigurationView(context({
       document: { version: 1, 'gh-aw-version': 'v1.4.8', 'control-plane': { web: { favicon: './favicon.svg' } } },

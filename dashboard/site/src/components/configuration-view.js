@@ -224,6 +224,17 @@ export const TEXT_SETTING_CONSTRAINTS = {
 };
 
 /**
+ * Integer settings, keyed by property name, whose range `.github/workflows/shared/cao.schema.json`
+ * constrains with `minimum` and `maximum`. Other numbers keep the non-negative default. A unit test
+ * keeps these aligned with the schema.
+ * @type {Record<string, { min: number, max?: number }>}
+ */
+export const NUMBER_SETTING_CONSTRAINTS = {
+  'max-repositories': { min: 1, max: 1000 },
+  'cache-ttl-seconds': { min: 30, max: 86400 }
+};
+
+/**
  * String-list settings whose items `.github/workflows/shared/cao.schema.json` constrains with a
  * pattern, uniqueness and, for the activity list, a minimum item count. A unit test keeps these
  * aligned with the schema.
@@ -351,6 +362,13 @@ function jsonListSettingProblem(path, text) {
   return { value: parsed, problem: '' };
 }
 
+/** @param {string} name @returns {{ min: number, max?: number, step?: number }} */
+function numberInputBounds(name) {
+  const constraint = Object.hasOwn(NUMBER_SETTING_CONSTRAINTS, name) ? NUMBER_SETTING_CONSTRAINTS[name] : undefined;
+  if (!constraint) return { min: 0 };
+  return { min: constraint.min, ...(constraint.max === undefined ? {} : { max: constraint.max }), step: 1 };
+}
+
 /** @param {string} path @param {string} value @returns {string} */
 function textSettingProblem(path, value) {
   const constraint = TEXT_SETTING_CONSTRAINTS[path];
@@ -440,7 +458,7 @@ function renderSettingControl(name, value, path, onChange) {
     id,
     type: typeof value === 'number' ? 'number' : 'text',
     value: String(value ?? ''),
-    ...(typeof value === 'number' ? { min: 0 } : {}),
+    ...(typeof value === 'number' ? numberInputBounds(name) : {}),
     onInput: /** @param {Event} event */ (event) => {
       const input = /** @type {HTMLInputElement} */ (event.currentTarget);
       if (typeof value !== 'number') {
