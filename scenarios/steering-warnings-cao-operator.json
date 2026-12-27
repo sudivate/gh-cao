@@ -39,6 +39,13 @@
       "evaluated_at": "2026-12-26-22-47-17",
       "outcome": "fixed",
       "note": "replay: steering cards again showed repository card only (fix still unmerged); declared steering-workflow card template with unit test, verified"
+    },
+    {
+      "run_id": "52084843690",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-27-09-15-00",
+      "outcome": "fixed",
+      "note": "replay: steering cards dropped workflow and counts again (fix still unmerged); declared steering-workflow card template, verified"
     }
   ]
 }

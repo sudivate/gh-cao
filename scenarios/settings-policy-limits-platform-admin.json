@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "settings-policy-limits-platform-admin",
+  "area": "configuration",
+  "task": "Edit rollout limits in Settings (max repositories, marketplace cache TTL) and copy the updated policy JSON for review",
+  "persona": "platform administrator",
+  "expected": "Values the policy schema rejects are flagged and kept out of the draft so Copy updated JSON never hands out an invalid policy; valid values mark the policy Modified locally",
+  "dimensions": {
+    "time_window": "not applicable (policy document)",
+    "entity": "control-plane.defaults.max-repositories, control-plane.marketplace.cache-ttl-seconds",
+    "path": "Settings > policy editor > edit number > copy updated JSON > discard changes",
+    "data_condition": "default synthetic data, boundary values below minimum and above maximum"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "collector-health-sre-operator",
+  "status": "active",
+  "created_run_id": "52084843690",
+  "runs": [
+    {
+      "run_id": "52084843690",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-27-09-15-00",
+      "outcome": "fixed",
+      "note": "number inputs accepted 0 and 5 despite schema minimums; added schema-aligned bounds, verified in browser"
+    }
+  ]
+}
