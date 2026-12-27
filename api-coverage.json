@@ -32,5 +32,6 @@
       "status": "simulated",
       "note": "run 51911255687; safe_output.execution events missing"
     }
-  ]
+  ],
+  "note": "run 52084914526: no API change; main serves a single agent job without steps/identity fields (earlier proposals not merged)"
 }

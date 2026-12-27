@@ -74,7 +74,9 @@
       "cache_write": 12
     },
     "turns": "requests-1-rebuild_from_end",
-    "prompt_prior_logsigma": 0.25
+    "prompt_prior_logsigma": 0.25,
+    "run_52084914526": "failed pi sessions 2026-12-27 n=57: requests p0..p100 6,6,6,7,8,10,12,12,14,22 (grid 0,5,10,25,50,75,90,95,99,100); first_output 168..401; later_output 69,118,190,321,440,822,1472,1942,4008,9425; later_cache_write 122,382,488,735,1133,2240,5369,5642,6724,9860; opening prompt 3152, prefix 12992; cache_read chain exact; aic price 10/50/1/12 per Mtok ratio 1.00",
+    "request_mixture": "earlier window share 60/117"
   },
   "quantiles": {
     "requests": [
@@ -113,12 +115,42 @@
       587949
     ]
   },
-  "sample_size": 60,
-  "evidence_window": "2026-12-26",
+  "sample_size": 117,
+  "evidence_window": "2026-12-26..2026-12-27",
   "source_repositories": [
     "canonical-1"
   ],
   "fitted_at": "2026-12-27",
-  "run_id": "51989981074",
-  "goodness_of_fit": "sim n=780 p50/p95 within 15% for requests, turns, fresh, all tokens, AIC"
+  "run_id": "52084914526",
+  "goodness_of_fit": "sim n~2000 vs recent window: requests p50 9 vs 8, out 5.9k/14.0k vs 4.9k/13.1k, cw 29k/46k vs 24.6k/38.8k, AIC .86/1.57 vs .72/1.51 (pooled mixture, within 25%)",
+  "quantiles_2026_12_27": {
+    "requests": [
+      6,
+      7,
+      8,
+      10,
+      13
+    ],
+    "output": [
+      2890,
+      4053,
+      4890,
+      6056,
+      13105
+    ],
+    "cache_write": [
+      21715,
+      22622,
+      24551,
+      30542,
+      38795
+    ],
+    "aic": [
+      0.54,
+      0.64,
+      0.72,
+      0.95,
+      1.51
+    ]
+  }
 }

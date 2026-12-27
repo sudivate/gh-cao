@@ -278,7 +278,7 @@
       "title": "Failed runs share the success AIC/token workload; real failures (pi driver_exit cohort) tokens p50 11.8k, AIC p50 0.68, duration p50 558s vs success p50 100k/8.3/744s",
       "status": "in-progress",
       "priority": 3,
-      "evidence": "54 failed / 6 success, 2026-12-25/26; single workflow | run 51989981074: 60 failed pi sessions 2026-12-26; implemented history_failed_usage.go (requests, turns, cache-chain tokens, AIC linear in tokens); sim fresh p50 83.9k->7.6k vs real 7.1k, AIC p95 11.6->2.1 vs 2.33; wall time NOT refit",
+      "evidence": "54 failed / 6 success, 2026-12-25/26; single workflow | run 51989981074: 60 failed pi sessions 2026-12-26; implemented history_failed_usage.go (requests, turns, cache-chain tokens, AIC linear in tokens); sim fresh p50 83.9k->7.6k vs real 7.1k, AIC p95 11.6->2.1 vs 2.33; wall time NOT refit | run 52084914526: re-implemented on current main (history_failed_usage.go; earlier proposals never reached main); 57 failed pi sessions 2026-12-27, request count mixture with 12-26 window; sim AIC p50/p95 1.45/11.0 -> 0.86/1.57 vs real 0.72/1.51; request count/wall time still unrefit for timing",
       "pr": "Model the token and AI Credit profile of failed agent sessions"
     },
     {
@@ -300,5 +300,5 @@
       "pr": null
     }
   ],
-  "notes": "Run 51989981074 (realism) proposed failed-run-workload. Next: api-surface (job-steps / safe-output-resources) then job-chain-failed."
+  "notes": "Run 52084914526 (realism) re-proposed failed-run-workload on current main. Main lacks all earlier proposals (job chain, job steps, job identity, window); next api-surface: job-steps / job-metadata-fields, then job-chain-failed."
 }
