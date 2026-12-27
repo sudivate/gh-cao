@@ -88,4 +88,23 @@ class PolicyParserTest {
                 "{\"version\":1,\"control-plane\":{\"campaigns\":{\"c\":{\"workers\":"
                         + "{\"a\":{\"workflow\":\"w\"},\"b\":{\"workflow\":\"w\"}}}}}}")));
     }
+
+    // §5.3 inventory table
+    @Test
+    void parsesInventoryWithSchemaDefaultsAndRejectsInvalidBounds() {
+        ControlPolicy.Inventory defaults = PolicyParser.parse(bytes("{\"version\":1,\"control-plane\":{}}")).inventory();
+        assertEquals(ControlPolicy.Inventory.DEFAULTS, defaults);
+        ControlPolicy.Inventory set = PolicyParser.parse(bytes("{\"version\":1,\"control-plane\":{\"inventory\":"
+                + "{\"cell-count\":4,\"cell-index\":3,\"batch-size\":10,\"batch-index\":7}}}")).inventory();
+        assertEquals(new ControlPolicy.Inventory(1000, 4, 3, 10, 7), set);
+        String[] invalid = {
+            "{\"cell-count\":1001}", "{\"cell-count\":0}", "{\"cell-count\":2,\"cell-index\":2}",
+            "{\"cell-index\":1}", "{\"max-scan-repositories\":100001}", "{\"batch-size\":0}",
+            "{\"batch-index\":-1}", "{\"batch-size\":\"5\"}", "{\"unknown\":1}", "[]",
+        };
+        for (String inventory : invalid) {
+            assertThrows(PolicyException.class, () -> PolicyParser.parse(bytes(
+                    "{\"version\":1,\"control-plane\":{\"inventory\":" + inventory + "}}")), inventory);
+        }
+    }
 }
