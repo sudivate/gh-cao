@@ -97,8 +97,8 @@
       "title": "Include steps[] in job listings (8-61 steps per job)",
       "status": "in-progress",
       "priority": 2,
-      "evidence": "33 copilot agent jobs, 57 common steps, 2026-12-23 12:15-19:47Z (run 51425376694) | run 52136961147: re-implemented on main (history_job_window.go): steps[] + queue/setup/teardown around root session; p50 queue 6 setup 80 teardown 12",
-      "pr": "Model agent job steps and window around the root session"
+      "evidence": "33 copilot agent jobs, 57 common steps, 2026-12-23 12:15-19:47Z (run 51425376694) | run 52136961147: re-implemented on main (history_job_window.go): steps[] + queue/setup/teardown around root session; p50 queue 6 setup 80 teardown 12 | run 52169483346: re-implemented on main (history_job_steps.go) with the stored 57-step table; pi cohort 65 jobs 2026-12-27 agrees on shared steps; non-success/skipped compress or list steps []",
+      "pr": "Model agent job steps around the root session"
     },
     {
       "id": "job-queue-other-jobs",
@@ -306,6 +306,15 @@
       "status": "todo",
       "priority": 3,
       "evidence": "run 52136961147: 62 pi runs 2026-12-27; sim failure runs end with session and start it at run start",
+      "pr": null
+    },
+    {
+      "id": "pi-step-template-current",
+      "kind": "realism",
+      "title": "Pi cohort 2026-12-27 (65 agent jobs, all success even in failed runs): queue p50 2s, setup-to-Execute p50 61s, Execute p50 69s, job wall p50 143s; Checkout repository 1.5s vs copilot 18s",
+      "status": "todo",
+      "priority": 5,
+      "evidence": "65 jobs, run 52169483346",
       "pr": null
     }
   ],

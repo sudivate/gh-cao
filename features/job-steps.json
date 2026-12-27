@@ -1,7 +1,7 @@
 {
   "id": "job-steps",
   "outcome": "proposed",
-  "run_id": "52136961147",
+  "run_id": "52169483346",
   "history": [
     {
       "run_id": "51425376694",
@@ -12,6 +12,11 @@
       "run_id": "52136961147",
       "outcome": "proposed",
       "notes": "re-implemented on main; sim queue 2/6/19, setup 61/80/108, teardown 7/12/20 vs real 2/6/19, 66/82/100, 10/12/18; failed runs compress to zero setup (job-window-nonsuccess-room)"
+    },
+    {
+      "run_id": "52169483346",
+      "outcome": "proposed",
+      "notes": "re-implemented on main (history_job_steps.go); n=3021 sim success runs: queue 2/6/19, setup 58/79/108, teardown 0/12/20.5 (p5/p50/p95), created after run start p50 112s vs real 118; pi cohort 65 jobs confirms shared step means; tests: determinism, ordering, numbering, listing, quantiles +-15%"
     }
   ]
 }
