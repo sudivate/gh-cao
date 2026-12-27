@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "marketplace-registry-availability-package-browser",
+  "area": "marketplace",
+  "task": "Open Marketplace to browse installable agentic workflow packages and learn why none are listed",
+  "persona": "DevOps engineer evaluating packages",
+  "expected": "Packages from configured registries are listed, or the page honestly reports registries unavailable",
+  "dimensions": {
+    "time_window": "not applicable (registry inventory)",
+    "entity": "marketplace registries official and agentics, marketplace packages",
+    "path": "Marketplace nav > page compared with direct marketplace-packages source and marketplace runtime API",
+    "data_condition": "default synthetic data, registry PAT secrets absent so registries unavailable"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "model-routing-ai-platform-engineer",
+  "status": "active",
+  "created_run_id": "52171629360",
+  "runs": [
+    {
+      "run_id": "52171629360",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-27-21-30-00",
+      "outcome": "expected-empty",
+      "note": "source unavailable with PAT diagnostics; page shows generic unavailable text only"
+    }
+  ]
+}
