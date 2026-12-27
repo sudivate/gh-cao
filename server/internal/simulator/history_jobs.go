@@ -21,8 +21,9 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
 		return
 	}
-	// The existing scenario represents only the agent job. Do not infer other
-	// runner jobs or a step inventory from partial agent-session evidence.
+	// The existing scenario represents only the agent job, with the identity,
+	// link and runner fields GitHub reports. Do not infer other runner jobs or a
+	// step inventory from partial agent-session evidence.
 	// The per-job log route uses the same attempt-specific job ID.
 	sha := s.historyRunSHA(index, offset)
 	if sha == "" {
@@ -36,11 +37,15 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 		if run.Attempt == 2 {
 			completed = historyRunUpdatedAt(run, s.Seed).UTC().Format(time.RFC3339Nano)
 		}
-		jobs = append(jobs, map[string]any{
+		job := s.historyJobIdentity(index, run, run.attemptResourceID(), run.startedAt())
+		for key, value := range map[string]any{
 			"id": run.attemptResourceID(), "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": "agent",
 			"status": run.Status, "conclusion": run.Conclusion,
 			"created_at": at, "started_at": at, "completed_at": completed,
-		})
+		} {
+			job[key] = value
+		}
+		jobs = append(jobs, job)
 	}
 	start, end, page, valid := historyPage(request, len(jobs))
 	if !valid {
