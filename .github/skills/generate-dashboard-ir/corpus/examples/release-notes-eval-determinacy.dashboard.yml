@@ -1,0 +1,157 @@
+language-version: "0.1.0"
+dashboard:
+  id: release-notes-eval-determinacy
+  title: Release notes eval determinacy
+  defaults:
+    scope:
+      repositories:
+        - githubnext/gh-cao
+      workflows:
+        - .github/workflows/release-notes-review.md
+    time:
+      range: 30d
+  queries:
+    - name: release-notes-unknown-answers
+      subject: UNKNOWN release-notes coverage eval observations joined to the run provenance of their workflow run.
+      objective: Let the operator open each run whose eval could not answer, with its run conclusion, failure step, and start time.
+      acceptance: Keeps only UNKNOWN observations; an observation with no matching run keeps every run field null rather than being dropped, and the run link is projected for navigation only.
+      from: eval-observations
+      joins:
+        - source: runs
+          type: left
+          on:
+            - { left: organization, right: organization }
+            - { left: repository, right: repository }
+            - { left: workflow, right: workflow }
+            - { left: run, right: run }
+          fields:
+            - { field: run-link, as: run-link }
+            - { field: started-at, as: run-started-at }
+            - { field: run-conclusion, as: run-conclusion }
+            - { field: failure-step, as: failure-step }
+      filter:
+        predicates:
+          - field: eval-result
+            equals: UNKNOWN
+      select:
+        - { field: workflow }
+        - { field: run }
+        - { field: eval }
+        - { field: eval-result }
+        - { field: requested-model }
+        - { field: observed-at }
+        - { field: run-started-at }
+        - { field: run-conclusion }
+        - { field: failure-step }
+        - { field: run-link }
+  pages:
+    - id: release-notes-eval-determinacy
+      kind: custom
+      title: Release notes eval determinacy
+      description: Shows, for the release notes coverage eval of one standalone workflow, when each candidate produced a YES, NO, or UNKNOWN answer, which UNKNOWN runs need inspection, and the native eval-determinacy attainment over time.
+      views:
+        - id: eval-answer-timeline
+          title: Eval answers over time
+          description: Each release-notes-coverage eval observation at its exact time, in the lane for its eval and colored by its YES, NO, or UNKNOWN answer.
+          subject: Release-notes-coverage eval observations for the release notes review workflow.
+          objective: Show at a glance which release candidates produced determinate answers and when the eval went UNKNOWN.
+          acceptance: Plots each observation at its exact timestamp in its eval lane, colored by answer, without bucketing, aggregation, or joins; absent observations are not drawn.
+          data:
+            source: eval-observations
+            filters:
+              workflow: .github/workflows/release-notes-review.md
+          mark: chart
+          chart: swimlane
+          layout: full
+          disclosure: essential
+          encoding:
+            x:
+              field: observed-at
+              type: temporal
+              title: Observed
+            y:
+              field: eval
+              type: nominal
+              title: Eval
+            color:
+              field: eval-result
+              type: nominal
+              title: Answer
+        - id: eval-determinacy-trend
+          title: Eval determinacy attainment
+          description: Exact eval-determinacy-attainment observations, with interim and matured values kept distinct and unavailable windows left as gaps.
+          subject: Published eval-determinacy-attainment observations for the release notes review workflow.
+          objective: Show whether the share of determinate answers is rising, flat, or unavailable without treating an unavailable window as zero.
+          acceptance: Plots each native ratio observation at its exact timestamp without averaging across maturity states; null observations remain gaps and maturity status remains visible.
+          data:
+            source: operational-values
+            filters:
+              workflow: .github/workflows/release-notes-review.md
+              operational-value-definition: eval-determinacy-attainment
+          mark: chart
+          chart: dot
+          layout: half
+          disclosure: essential
+          encoding:
+            x:
+              field: observed-at
+              type: temporal
+              title: Observed
+            y:
+              field: operational-value
+              type: quantitative
+              title: Attainment
+            color:
+              field: maturity-status
+              type: nominal
+              title: Maturity
+        - id: unknown-answer-queue
+          title: UNKNOWN eval answers
+          description: Release-notes coverage observations that ended UNKNOWN, newest first, with the run conclusion and a link to each run.
+          subject: UNKNOWN release-notes-coverage eval observations for the release notes review workflow, with their run provenance.
+          objective: Give the operator each candidate whose eval could not answer, with its run conclusion and a link to inspect the run.
+          acceptance: Lists only UNKNOWN observations for the selected workflow, newest first, with the run link, run conclusion, and failure step where recorded; absent provenance stays blank.
+          data:
+            source: release-notes-unknown-answers
+            filters:
+              workflow: .github/workflows/release-notes-review.md
+            order-by:
+              - field: observed-at
+                direction: desc
+              - field: run
+                direction: asc
+            limit: 30
+          mark: table
+          controls: interactive
+          layout: full
+          disclosure: essential
+          empty-message: No UNKNOWN release-notes coverage answers were observed in this horizon; this does not confirm that every release candidate was covered.
+          encoding:
+            href:
+              field: run-link
+              type: nominal
+            columns:
+              - field: workflow
+                type: nominal
+                title: Workflow
+                format: workflow-relative-path
+              - field: run
+                type: nominal
+                title: Run
+                display: run-link
+              - field: eval-result
+                type: ordinal
+                title: Answer
+                display: status
+              - field: run-conclusion
+                type: nominal
+                title: Run conclusion
+              - field: failure-step
+                type: nominal
+                title: Failure step
+              - field: requested-model
+                type: nominal
+                title: Model
+              - field: observed-at
+                type: temporal
+                title: Observed

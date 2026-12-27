@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "id": "release-notes-eval-determinacy",
+  "task": {
+    "actor": "Repository operator",
+    "subject": "The release notes review standalone workflow in githubnext/gh-cao, its release-notes coverage eval observations per release candidate, and its native eval-determinacy attainment",
+    "intent": "Let an operator see, for the release notes coverage eval of the release notes review workflow, when each release candidate produced a determinate YES or NO answer, which candidates ended UNKNOWN and need their run inspected, and how the native eval-determinacy attainment moves, so the operator can decide whether the eval's evidence collection or the release notes prompt needs repair before the next release candidate.",
+    "activationConditions": [
+      "The githubnext/gh-cao repository declares a standalone workflow at .github/workflows/release-notes-review.md.",
+      "A release candidate tag creates one stable release-notes opportunity for that workflow, and the workflow completes a run for it within the 30-day horizon.",
+      "The release-notes-coverage eval produces one YES, NO, or UNKNOWN observation for that run."
+    ],
+    "requiredEffects": [
+      "Each release-notes-coverage eval observation for the workflow in the horizon appears once at its exact observation time in the lane for its eval, colored by its YES, NO, or UNKNOWN answer.",
+      "Each UNKNOWN observation appears in a bounded investigation queue, newest first, with its eval, run, observation time, requested model, run conclusion, failure step where recorded, and a link to its run.",
+      "Each published eval-determinacy-attainment observation appears with its native ratio and maturity status so interim and matured values remain distinguishable."
+    ],
+    "noopConditions": [
+      "No release-notes-coverage eval observation is recorded for the workflow in the horizon; an empty timeline is not evidence that the eval ran or that every release was covered.",
+      "No eval-determinacy-attainment observation is published for the workflow in the horizon; the attainment trend has no points and must not be filled with zeros.",
+      "The eval-observations or runs source is unavailable; the dashboard must report an unavailable state rather than an empty or zero answer history."
+    ],
+    "successConditions": [
+      "The operator can see each candidate's answer in time order and open the run of each UNKNOWN answer without inferring its provenance from another source.",
+      "An UNKNOWN observation whose run provenance is missing remains in the queue with blank run fields rather than being dropped.",
+      "Attainment observations remain native ratios with maturity visible; interim values are not presented as final attainment, and a null attainment remains a gap rather than zero."
+    ],
+    "uncertainties": [
+      "YES and NO are both determinate answers; determinacy does not establish that the release notes are complete or correct, and the dashboard does not assign either polarity a success meaning.",
+      "An UNKNOWN answer may reflect a failed evidence collection, a missing release-note source, or an ambiguous question rather than an eval defect.",
+      "An eval observation does not establish that the release was published, and a run without an observation is not evidence that the eval was skipped by design.",
+      "Eval-determinacy attainment is a design-time metric and is maturity-dependent; an interim value is not final attainment."
+    ]
+  },
+  "operationalValue": {
+    "upstream": "gh-aw",
+    "orderedMetrics": [
+      {
+        "id": "eval-determinacy-attainment",
+        "unit": "ratio",
+        "direction": "higher_is_better",
+        "range": { "min": 0, "max": 1 }
+      }
+    ],
+    "opportunity": {
+      "stableIdentity": "repository, workflow, and the frozen tag range from the previous release tag to the candidate release tag",
+      "binding": "Each hypothetical run binds to exactly one opportunity. A rerun of the same candidate binds to the same opportunity and does not add a denominator entry.",
+      "eligibility": "An opportunity is eligible when its candidate tag is created within the horizon and the workflow runs for that tag range."
+    },
+    "acceptedEvidence": [
+      "eval-observations rows whose eval is release-notes-coverage and whose run belongs to the selected workflow; when an opportunity has several observations, the latest observed-at observation in its frozen window is accepted.",
+      "runs rows with the same organization, repository, workflow, and run identity, used only for run provenance and the run link.",
+      "operational-values rows published by gh-aw for the eval-determinacy-attainment definition; the dashboard consumes them and never recomputes them."
+    ],
+    "repositories": [
+      "githubnext/gh-cao"
+    ],
+    "selection": "value = eligible opportunities whose accepted eval observation answers YES or NO, divided by all eligible opportunities in the frozen window. UNKNOWN answers and absent observations are not determinate.",
+    "maturation": "Interim until the candidate tag is published or withdrawn; matured after that decision. An interim value is never presented as final attainment.",
+    "zeroRule": "Zero is a real value only for a matured window with at least one eligible opportunity and no determinate answers. An empty denominator or an interim window is null, never zero.",
+    "missingEvidenceRule": "A missing eval observation or an UNKNOWN answer stays in the denominator as not determinate. When eval observations or run provenance for the window are unavailable, the value is null with a missing reason and maturity unavailable.",
+    "baseline": {
+      "kind": "attainment-only",
+      "value": null,
+      "cutoff": null,
+      "reason": "Synthetic task; no immutable pre-adoption evidence exists for a comparable baseline."
+    },
+    "preservation": "Preserve the metric identity, ordering, native finite value or null, ratio unit, higher-is-better direction, and maturity status published by gh-aw. The YES, NO, and UNKNOWN answer counts are separate eval observations and must never replace or be combined with the attainment ratio. Answer polarity is not a quality judgment."
+  },
+  "logicalSources": {
+    "eval-observations": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-notes-review.md",
+          "run": "9301",
+          "eval": "release-notes-coverage",
+          "eval-result": "YES",
+          "requested-model": "gpt-5",
+          "resolved-model": "gpt-5",
+          "rollout-mode": "review",
+          "observed-at": "2026-08-29T07:45:00Z"
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-notes-review.md",
+          "run": "9302",
+          "eval": "release-notes-coverage",
+          "eval-result": "NO",
+          "requested-model": "gpt-5",
+          "resolved-model": "gpt-5",
+          "rollout-mode": "review",
+          "observed-at": "2026-08-30T07:40:00Z"
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-notes-review.md",
+          "run": "9303",
+          "eval": "release-notes-coverage",
+          "eval-result": "UNKNOWN",
+          "requested-model": "gpt-5",
+          "resolved-model": "gpt-5",
+          "rollout-mode": "review",
+          "observed-at": "2026-08-31T07:30:00Z"
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-notes-review.md",
+          "run": "9304",
+          "eval": "release-notes-coverage",
+          "eval-result": "UNKNOWN",
+          "requested-model": "gpt-5",
+          "resolved-model": "gpt-5",
+          "rollout-mode": "review",
+          "observed-at": "2026-09-01T07:30:00Z"
+        }
+      ]
+    },
+    "runs": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-notes-review.md",
+          "run": "9301",
+          "started-at": "2026-08-29T07:00:00Z",
+          "run-status": "completed",
+          "run-conclusion": "success",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9301",
+            "label": "Run 9301"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-notes-review.md",
+          "run": "9302",
+          "started-at": "2026-08-30T07:00:00Z",
+          "run-status": "completed",
+          "run-conclusion": "success",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9302",
+            "label": "Run 9302"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-notes-review.md",
+          "run": "9303",
+          "started-at": "2026-08-31T07:00:00Z",
+          "run-status": "completed",
+          "run-conclusion": "failure",
+          "failure-step": "Collect merged pull requests",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9303",
+            "label": "Run 9303"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-notes-review.md",
+          "run": "9304",
+          "started-at": "2026-09-01T07:00:00Z",
+          "run-status": "completed",
+          "run-conclusion": "success",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9304",
+            "label": "Run 9304"
+          }
+        }
+      ]
+    },
+    "operational-values": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-notes-review.md",
+          "operational-value-definition": "eval-determinacy-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "Eval determinacy attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": 1.0,
+          "maturity-status": "interim",
+          "coverage-status": "complete",
+          "observed-at": "2026-08-30T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-notes-review.md",
+          "operational-value-definition": "eval-determinacy-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "Eval determinacy attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": null,
+          "maturity-status": "unavailable",
+          "coverage-status": "unavailable",
+          "missing-reason": "run-provenance-incomplete",
+          "observed-at": "2026-08-31T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/release-notes-review.md",
+          "operational-value-definition": "eval-determinacy-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "Eval determinacy attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": 0.5,
+          "maturity-status": "matured",
+          "coverage-status": "complete",
+          "observed-at": "2026-09-02T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        }
+      ]
+    }
+  },
+  "dashboard": "release-notes-eval-determinacy.dashboard.yml"
+}
