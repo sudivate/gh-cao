@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-mobile-failure-triage-oncall-sre",
+  "area": "runs",
+  "task": "On a phone-sized viewport, find failed runs on the Runs page and tell which repository each belongs to",
+  "persona": "on-call SRE",
+  "expected": "Mobile run cards identify workflow, repository, outcome, engine and start time so a failed run can be attributed to a repository",
+  "dimensions": {
+    "time_window": "default horizon, last week",
+    "entity": "all repositories, failed runs",
+    "path": "runs > resize to 390px mobile > responsive run cards, compared with direct runs source",
+    "data_condition": "default synthetic data, three repositories sharing one workflow file name"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "triage-failed-runs-for-repo-last-week",
+  "status": "active",
+  "created_run_id": "52136899171",
+  "runs": [
+    {
+      "run_id": "52136899171",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-27-16-40-00",
+      "outcome": "fixed",
+      "note": "mobile run cards lacked repository; declared run-observed card template with repository subtitle, verified"
+    }
+  ]
+}

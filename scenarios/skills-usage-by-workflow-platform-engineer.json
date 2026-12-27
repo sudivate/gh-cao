@@ -60,6 +60,13 @@
       "evaluated_at": "2026-12-27-02-16-00",
       "outcome": "fixed",
       "note": "replay: mobile cards still showed only workflow; added skill-workflow card template in dashboard.json + test, verified 24/23/23, desktop table intact"
+    },
+    {
+      "run_id": "52136899171",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-27-16-40-00",
+      "outcome": "fixed",
+      "note": "replay: mobile cards still lacked skill/repo/count; declared skill-workflow card template + data-view regression test, verified 24/23/23"
     }
   ]
 }
