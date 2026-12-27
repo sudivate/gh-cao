@@ -5,7 +5,7 @@
     {
       "endpoint": "GET /repos/{r}/actions/runs/{id}/attempts/{n}/jobs",
       "status": "partial",
-      "note": "run 52018304664: agent job carries workflow_name, head_branch, run_url, node_id, url, html_url, check_run_url, labels, runner_id/name, runner_group_id/name (null when skipped); steps[] and non-agent jobs still missing",
+      "note": "run 52041405039: agent job carries workflow_name, head_branch, run_url, node_id (CR_ msgpack), url, html_url, check_run_url, labels, runner_id/name, runner_group_id/name (null when skipped); steps[] and non-agent jobs still missing",
       "src": "server/internal/collectnative/jobs.go"
     },
     {
