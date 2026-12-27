@@ -95,9 +95,9 @@
       "id": "job-steps",
       "kind": "api-surface",
       "title": "Include steps[] in job listings (8-61 steps per job)",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 2,
-      "evidence": "33 copilot agent jobs, 57 common steps, 2026-12-23 12:15-19:47Z (run 51425376694)",
+      "evidence": "33 copilot agent jobs, 57 common steps, 2026-12-23 12:15-19:47Z (run 51425376694) | run 52136961147: re-implemented on main (history_job_window.go): steps[] + queue/setup/teardown around root session; p50 queue 6 setup 80 teardown 12",
       "pr": "Model agent job steps and window around the root session"
     },
     {
@@ -160,7 +160,7 @@
       "title": "Agent job window: queue, setup and teardown wrap the root session (was zero-duration job)",
       "status": "in-progress",
       "priority": 1,
-      "evidence": "33 copilot agent jobs 2026-12-23T19:34Z/12-24T00:09Z (run 51473673488); queue pooled 133 | run 51604745061: re-implemented on current main (squashed history has none of the earlier proposals); sim queue/setup/teardown p50 6.3/81/14.6 vs real 7/82/15 | run 51744670551: re-implemented on current main (history_job_window.go) + issue plan reserves the teardown (teardown<9s 9.7%->2%); sim success wall p5/p50/p95 130/260/609 | run 51844960850: agent job window (queue/setup/teardown tables) now delivered inside actions-job-chain for successful first attempts; non-success keep session-span job",
+      "evidence": "33 copilot agent jobs 2026-12-23T19:34Z/12-24T00:09Z (run 51473673488); queue pooled 133 | run 51604745061: re-implemented on current main (squashed history has none of the earlier proposals); sim queue/setup/teardown p50 6.3/81/14.6 vs real 7/82/15 | run 51744670551: re-implemented on current main (history_job_window.go) + issue plan reserves the teardown (teardown<9s 9.7%->2%); sim success wall p5/p50/p95 130/260/609 | run 51844960850: agent job window (queue/setup/teardown tables) now delivered inside actions-job-chain for successful first attempts; non-success keep session-span job | run 52136961147: folded into job-steps re-implementation on main",
       "pr": "Model the agent job window around the root session"
     },
     {
@@ -297,6 +297,15 @@
       "status": "todo",
       "priority": 4,
       "evidence": "run 51989981074",
+      "pr": null
+    },
+    {
+      "id": "job-window-nonsuccess-room",
+      "kind": "realism",
+      "title": "Failed/cancelled runs leave no room before the session, so agent-job queue/setup compress to 0 (latest window 61/62 failed runs, jobs ~138s wall with ~80s setup)",
+      "status": "todo",
+      "priority": 3,
+      "evidence": "run 52136961147: 62 pi runs 2026-12-27; sim failure runs end with session and start it at run start",
       "pr": null
     }
   ],

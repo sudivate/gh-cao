@@ -370,5 +370,24 @@
     "github/gh-aw"
   ],
   "fitted_at": "2026-12-23",
-  "run_id": "51425376694"
+  "run_id": "52136961147",
+  "latest_window_crosscheck": {
+    "window": "2026-12-27",
+    "runs": 62,
+    "failed": 61,
+    "engine": "pi",
+    "agent_job_steps": 60,
+    "queue_s_p5_50_95": [
+      1,
+      2,
+      3
+    ],
+    "agent_job_wall_s_p5_p25_p50_p75_p95": [
+      115,
+      129,
+      138,
+      153,
+      169
+    ]
+  }
 }

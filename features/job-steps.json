@@ -1,12 +1,17 @@
 {
   "id": "job-steps",
   "outcome": "proposed",
-  "run_id": "51425376694",
+  "run_id": "52136961147",
   "history": [
     {
       "run_id": "51425376694",
       "outcome": "proposed",
       "notes": "57 core steps, sim setup window p5/50/95 64.6/80.4/100.8 vs real core ~63/81/95; teardown 9.0/12.6/18.2 vs 9/12/18; queue 1.9/6.1/18.4 vs 2/6/18"
+    },
+    {
+      "run_id": "52136961147",
+      "outcome": "proposed",
+      "notes": "re-implemented on main; sim queue 2/6/19, setup 61/80/108, teardown 7/12/20 vs real 2/6/19, 66/82/100, 10/12/18; failed runs compress to zero setup (job-window-nonsuccess-room)"
     }
   ]
 }
