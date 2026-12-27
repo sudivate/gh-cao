@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflow-wizard-author-issue-triage",
+  "area": "wizard",
+  "task": "Use the Workflow wizard to design an Issue Triage workflow and obtain the pull-request prompt preview",
+  "persona": "workflow author",
+  "expected": "Three-step wizard completes; trigger, safe outputs and engine are selectable; Generate shows a non-empty prompt honoring the selection",
+  "dimensions": {
+    "time_window": "not applicable (static wizard patterns)",
+    "entity": "Issue Triage pattern, workflow artifact",
+    "path": "wizard > choose pattern > describe goal > scope and behavior > Generate prompt preview",
+    "data_condition": "default synthetic data, wizard is declarative and independent of simulator rows"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "skills-usage-by-workflow-platform-engineer",
+  "status": "active",
+  "created_run_id": "52041351462",
+  "runs": [
+    {
+      "run_id": "52041351462",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-27-02-16-00",
+      "outcome": "pass",
+      "note": "wizard journey passed; one unreproduced blank first preview; mined trigger default is deliberate"
+    }
+  ]
+}
