@@ -4,6 +4,10 @@ import "math/rand/v2"
 
 type historyRequest struct {
 	input, output, latency, priceWeight int
+	// outputSlot is the latency-correlated slot that ranks the output draw.
+	outputSlot int
+	// Failed sessions carry their own cache chain and token-priced AI Credits.
+	cacheRead, cacheWrite, aicUnits int
 }
 
 type historyTurn struct {
@@ -18,6 +22,8 @@ type historyWorkload struct {
 	proxyMillis int
 	priceWeight int
 	toolCalls   int
+	// failedAICUnits is the token-priced session total of a failed run.
+	failedAICUnits int
 }
 
 // Plan the existing draws before serialization so each request can receive a
@@ -62,6 +68,7 @@ func (w *historyWorkload) draw(run HistoricalRun, seed int64, rng *rand.Rand, sl
 				continue
 			}
 			r.input = input
+			r.outputSlot = outputSlot
 			r.output = historyRequestOutputTokens(outputRNG, outputSlot)
 			// Preserve relative prices and the separate engine USD estimate.
 			r.priceWeight = input + 4*outputSlot

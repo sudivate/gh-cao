@@ -168,11 +168,13 @@ func TestHistoryProducingRerunCollectors(t *testing.T) {
 }
 
 func TestHistoryProducingRerunArtifactExpiry(t *testing.T) {
-	history := History{Days: 2, RunsPerDay: 1440, AsOf: producingRerunAsOf, ArtifactRetentionDays: 1}
+	// Runs are six seconds apart, so the one-day retention cutoff falls between
+	// the two uploads of some rerun whatever the fitted failed-session lengths.
+	history := History{Days: 2, RunsPerDay: 14400, AsOf: producingRerunAsOf, ArtifactRetentionDays: 1}
 	scenario := Scenario{Name: "expire-first-only", Repositories: 1, Seed: 42, History: &history}
 	// Use a run old enough that attempt 1's archive expired while attempt 2's
 	// upload, later on the same clock, is still available.
-	for offset := 1401; offset < 1440; offset++ {
+	for offset := 14000; offset < 14400; offset++ {
 		history.RerunWithUsageID = int64(offset + 1)
 		latest := scenario.HistoricalRun(0, offset)
 		_, _, firstExpired := scenario.historyArtifactTimes(latest.firstAttempt())

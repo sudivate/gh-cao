@@ -292,7 +292,14 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 			`{"schema":"model-routing/v0.28.70","stage":"selection","provider":"copilot","objective":{"goal":"cost","mode":"economy"},"labels":{"task_type":"chore","scope":"repository","task_complexity":%q},"mode":"economy","classifierAttempts":1,"degradedClassification":false,"selectedModel":"synthetic-model","selectedEffort":%q,"router":{"name":"gh-aw-router","version":"0.1.3"},"latencyMs":%d,"eligibleChoices":3,"catalogueOverlap":3}`,
 			route.complexity, route.effort, route.latencyMs)
 	}
-	totalAIC := historySessionAIC(run, seed, workload.proxyMillis)
+	failed := historyRunFailed(run)
+	totalAIC := 0
+	if failed {
+		workload.fitFailedUsage(run, seed, requests)
+		totalAIC = workload.failedAICUnits
+	} else {
+		totalAIC = historySessionAIC(run, seed, workload.proxyMillis)
+	}
 	var localCalls, toolSlots int
 	shortToolLoop := historyUsesShortToolCount(requests, toolMillis)
 	success := *run.Conclusion == "success"
@@ -351,6 +358,9 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 			// exactly the sampled total at the event's four-decimal precision.
 			cumulativeWeight += request.priceWeight
 			nextAIC := int((int64(totalAIC)*int64(cumulativeWeight) + int64(workload.priceWeight/2)) / int64(workload.priceWeight))
+			if failed {
+				nextAIC = allocatedAIC + request.aicUnits // token-priced, not shared out of a session total
+			}
 			aic := float64(nextAIC-allocatedAIC) / historyAICUnits
 			allocatedAIC = nextAIC
 			if route.routed {
@@ -360,6 +370,9 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 			}
 			cacheRead, cacheWrite, reasoning := historyCacheUsage(run, requestNumber, request.input, request.output)
 			input := request.input
+			if failed {
+				cacheRead, cacheWrite = request.cacheRead, request.cacheWrite
+			}
 			if success {
 				input = freshInput[requestNumber-1]
 				if requestNumber == 1 {

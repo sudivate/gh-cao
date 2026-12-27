@@ -132,13 +132,13 @@ func TestHistorySessionReplayAndTurnShape(t *testing.T) {
 }
 
 func TestHistoryTurnAndProxyRequestCountDistributions(t *testing.T) {
-	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 100, AsOf: "2026-12-01T00:00:00Z"}}
+	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 150, AsOf: "2026-12-01T00:00:00Z"}}
 	var counts, turnCounts []int
 	var equal, distinct int
 	for repo := range 4 {
-		for offset := range 1000 {
+		for offset := range 1500 {
 			run := scenario.HistoricalRun(repo, offset)
-			if run.Conclusion == nil {
+			if run.Conclusion == nil || historyRunFailed(run) { // failed sessions follow their own fit
 				continue
 			}
 			content, err := historySession(repositoryName(repo), run, scenario.Seed)
@@ -248,7 +248,7 @@ func TestHistoryRequestOutputAndLatencyDistributions(t *testing.T) {
 				t.Fatalf("request output did not replay for the same seed and run: %v", err)
 			}
 		}
-		legacyOutput := run.Conclusion == nil || *run.Conclusion != "success" || !historyRoute(run, scenario.Seed).routed
+		legacyOutput := run.Conclusion == nil || (*run.Conclusion != "success" && !historyRunFailed(run)) || !historyRoute(run, scenario.Seed).routed
 		previous := run.CreatedAt
 		for line := range bytes.Lines(content) {
 			var event struct {

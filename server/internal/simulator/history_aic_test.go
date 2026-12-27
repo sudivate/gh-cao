@@ -9,14 +9,14 @@ import (
 )
 
 func TestHistoryProxyAICDistribution(t *testing.T) {
-	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 100, AsOf: "2026-12-01T00:00:00Z"}}
+	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 150, AsOf: "2026-12-01T00:00:00Z"}}
 	type sessionCost struct{ aic, latency int }
 	var costs []sessionCost
 	var replayed bool
 	for repo := range 4 {
-		for offset := range 1000 {
+		for offset := range 1500 {
 			run := scenario.HistoricalRun(repo, offset)
-			if run.Conclusion == nil {
+			if run.Conclusion == nil || historyRunFailed(run) { // failed sessions are token-priced; see history_failed_usage_test.go
 				continue
 			}
 			name := repositoryName(repo)
