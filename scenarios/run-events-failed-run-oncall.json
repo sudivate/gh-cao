@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "run-events-failed-run-oncall",
+  "area": "runs",
+  "task": "Find a failed run of a workflow and inspect its observed event sequence on the run events page",
+  "persona": "on-call engineer",
+  "expected": "Workflow runtime and runs pages agree on failed counts; run events page lists the run audit, session and grader events matching direct audits source",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "single failed run (repo-00002 run 30)",
+    "path": "repositories > repository > workflows/runs > workflow runtime > runs > run-events drill route, compared with direct audits source",
+    "data_condition": "default synthetic data, failed run with 100+ events, completed runs without conclusion"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "triage-failed-runs-for-repo-last-week",
+  "status": "active",
+  "created_run_id": "52260673488",
+  "runs": [
+    {
+      "run_id": "52260673488",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-28-09-15-00",
+      "outcome": "pass",
+      "note": "run events match audits; runs table links only to GitHub, run-events reachable via card drill"
+    }
+  ]
+}
