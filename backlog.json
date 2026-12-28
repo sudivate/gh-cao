@@ -196,8 +196,8 @@
       "title": "Job listing fields workflow_name, head_branch, labels, runner_id/name/group, check_run_url, url, html_url, node_id absent from simulator jobs",
       "status": "in-progress",
       "priority": 4,
-      "evidence": "577 jobs/65 agent attempts (2026-12-26 15:08Z..12-27 01:56Z) pooled with 550 jobs prior window; slope 12.5/s (cross-window 12.75), hour sd 20.1k, attempt sd 4.3k, job sd 0.9k, ubuntu-24.04 share 0.906",
-      "pr": "Serve job identity metadata and runner fields in attempt job listings",
+      "evidence": "577 jobs/65 agent attempts (2026-12-26 15:08Z..12-27 01:56Z) pooled with 550 jobs prior window; slope 12.5/s (cross-window 12.75), hour sd 20.1k, attempt sd 4.3k, job sd 0.9k, ubuntu-24.04 share 0.906 | run 52244142168: refit 583 jobs 2026-12-27/28; slope 11.6/s, hour sd 9.0k, job sd 0.8k, label share 0.95",
+      "pr": "Serve job identity and runner fields in attempt job listings",
       "notes": "proposed 52041405039 (7th time: earlier proposals never reached main; history_job_identity.go + tests)"
     },
     {

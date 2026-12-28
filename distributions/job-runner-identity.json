@@ -1,13 +1,13 @@
 {
   "family": "linear trend + normal hourly/per-job offsets (runner_id); Bernoulli (agent label)",
   "parameters": {
-    "runner_rate_per_s": 12.5,
-    "runner_hour_sd": 20100,
-    "runner_job_sd": 900,
-    "ubuntu_24_04_share": 0.906,
+    "runner_rate_per_s": 11.6,
+    "runner_hour_sd": 9000,
+    "runner_job_sd": 800,
+    "ubuntu_24_04_share": 0.95,
     "runner_group": "GitHub Actions/0",
-    "anchor_unix": 1798336558,
-    "anchor_runner_id": 1488568517,
+    "anchor_unix": 1798396501,
+    "anchor_runner_id": 1489304441,
     "runner_attempt_sd": 4300
   },
   "quantiles": {
@@ -20,12 +20,12 @@
     ],
     "note": "n=577 jobs, 65 attempts, 11 hours; residual from linear trend 12.5/s; hour sd 18.8k, attempt sd 4.4k, job sd 0.8k"
   },
-  "sample_size": 577,
-  "evidence_window": "2026-12-26 15:08Z..2026-12-27 01:56Z; pooled with 2026-12-26 12:46Z..22:29Z (550 jobs)",
+  "sample_size": 583,
+  "evidence_window": "2026-12-27 18:35Z..2026-12-28 07:02Z; label share pooled with 2026-12-26..27 (577 jobs)",
   "source_repositories": [
     "canonical-1"
   ],
-  "goodness_of_fit": "sim n=16000 residual p5/p50/p95 -33.6k/-0.2k/34.0k, sd 20.6k vs real sd 19.2k (+7%); real window is 11 hours so quantiles are noisy; real hourly curve nonlinear (not modeled)",
-  "fitted_at": "2026-12-27",
-  "run_id": "52041405039"
+  "goodness_of_fit": "sim n=16000 residual sd 9082 vs fit 9035; within-hour sd 788 vs 800; label share 0.952 vs 0.95",
+  "fitted_at": "2026-12-28",
+  "run_id": "52244142168"
 }

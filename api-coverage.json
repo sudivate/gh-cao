@@ -5,7 +5,7 @@
     {
       "endpoint": "GET /repos/{r}/actions/runs/{id}/attempts/{n}/jobs",
       "status": "partial",
-      "note": "run 52169483346: agent job has steps[] (57 copilot-template steps, GitHub numbering 2N+2-k for post steps) with queue/setup/teardown window around the root session; queued/in-progress/skipped list steps []; non-agent jobs, identity/runner fields still missing",
+      "note": "run 52244142168: agent job carries workflow_name, head_branch, run_url, url, html_url, check_run_url, node_id, labels, runner_id/name/group; main still serves a single zero-duration agent job without steps[]/non-agent jobs",
       "src": "server/internal/collectnative/jobs.go"
     },
     {
@@ -33,5 +33,5 @@
       "note": "run 51911255687; safe_output.execution events missing"
     }
   ],
-  "note": "run 52194135366: realism run (failed-run-elapsed); no API surface change; scan not repeated"
+  "note": "run 52244142168: api-surface run (job-metadata-fields)"
 }

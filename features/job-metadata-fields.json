@@ -1,13 +1,8 @@
 {
   "id": "job-metadata-fields",
   "outcome": "proposed",
-  "run_id": "52041405039",
+  "run_id": "52244142168",
   "history": [
-    {
-      "run_id": "51872325462",
-      "outcome": "proposed",
-      "notes": "re-implemented again on current main (history_job_identity.go); refit 546 jobs, anchor moved to newest window; skipped -> null runner fields; node_id msgpack shape"
-    },
     {
       "run_id": "51956734609",
       "outcome": "proposed",
@@ -22,6 +17,11 @@
       "run_id": "52041405039",
       "outcome": "proposed",
       "notes": "re-implemented on current main; refit 577 jobs, pooled variance; slope 12.5/s; label share 0.906; tests: fields, node_id msgpack, determinism, sd within 15%"
+    },
+    {
+      "run_id": "52244142168",
+      "outcome": "proposed",
+      "notes": "re-implemented on main (history_job_identity.go) for the agent job only; refit 583 jobs; skipped -> null runner fields, labels []; tests: fields, node_id msgpack, determinism, sd within 15%, label share"
     }
   ]
 }
