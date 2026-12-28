@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-27-16-40-00",
       "outcome": "fixed",
       "note": "mobile run cards lacked repository; declared run-observed card template with repository subtitle, verified"
+    },
+    {
+      "run_id": "52201697277",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-28-01-47-00",
+      "outcome": "fixed",
+      "note": "replay: cards lacked repository again (prior fix unmerged); declared run-observed card template with repository subtitle plus data-view regression test, verified mobile and desktop"
     }
   ]
 }

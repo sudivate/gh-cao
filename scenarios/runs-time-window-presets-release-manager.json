@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-time-window-presets-release-manager",
+  "area": "runs",
+  "task": "Narrow the Runs page with the time window presets (1h, 6h, 24h, 3d, 1w) and confirm the run list follows the window and each run is attributable to a repository",
+  "persona": "release manager",
+  "expected": "Run rows shrink with the window (about 3 repos x 4 runs/day), no errors, and each run shows its repository",
+  "dimensions": {
+    "time_window": "1h, 6h, 24h, 3d, 1w presets",
+    "entity": "all repositories, runs",
+    "path": "runs > reveal horizon control from data-status button > select preset > table/cards, compared with direct runs source",
+    "data_condition": "default synthetic data, three repositories sharing one workflow file name; governance page is admin-gated and absent from navigation"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "triage-failed-runs-for-repo-last-week",
+  "status": "active",
+  "created_run_id": "52201697277",
+  "runs": [
+    {
+      "run_id": "52201697277",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-28-01-47-00",
+      "outcome": "fixed",
+      "note": "window presets behaved (1h 3, 24h 12 rows); cards missing repository fixed by run-observed template"
+    }
+  ]
+}
