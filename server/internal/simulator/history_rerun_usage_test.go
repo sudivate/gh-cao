@@ -126,8 +126,17 @@ func TestHistoryProducingRerunArtifacts(t *testing.T) {
 		t.Fatalf("expected the attempt 2 job: %+v (%v)", page, err)
 	}
 	log := requestUsageArtifact(t, api, http.MethodGet, repo+"/actions/jobs/20000001/logs", "", http.StatusOK)
-	if !bytes.HasPrefix(log.Body.Bytes(), []byte(latest.startedAt().Format("2006-01-02T15:04:05.000Z"))) {
-		t.Fatal("attempt 2 log did not start at the rerun clock")
+	// A failed attempt waits out its fitted setup lead after the rerun clock
+	// before the agent session, and the job log begins with that session.
+	_, latestTimes, err := buildHistorySession("", latest, scenario.Seed, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if lead := latestTimes.start.Sub(latest.startedAt()); lead <= 0 || lead > 10*time.Minute {
+		t.Fatalf("attempt 2 session starts %s after the rerun clock; want a fitted setup lead", lead)
+	}
+	if !bytes.HasPrefix(log.Body.Bytes(), []byte(latestTimes.start.Format("2006-01-02T15:04:05.000Z"))) {
+		t.Fatal("attempt 2 log did not start at the attempt 2 session")
 	}
 }
 

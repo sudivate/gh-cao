@@ -1,6 +1,7 @@
 package simulator
 
 import (
+	"math"
 	"math/rand/v2"
 	"time"
 )
@@ -31,8 +32,16 @@ func historyPlanSessionTiming(run HistoricalRun, seed int64, wall time.Duration)
 		return times
 	}
 	if *run.Conclusion != "success" {
-		// The fitted queue and overhead cohort is successful runs only. Do not
-		// model it for other conclusions; the run ends with its session.
+		// The fitted queue and overhead cohort is successful runs only. Other
+		// conclusions end with their session, except failures, which have their
+		// own fitted setup lead and teardown tail.
+		if *run.Conclusion == "failure" {
+			lead, tail := historyFailedRunOverhead(run, seed)
+			times.start = times.start.Add(lead)
+			times.end = times.end.Add(lead)
+			times.completion = times.end.Add(tail)
+			return times
+		}
 		times.completion = times.end
 		return times
 	}
@@ -83,3 +92,31 @@ func historyRunRemainder(run HistoricalRun, seed int64) time.Duration {
 	return time.Duration(historyClockQuantile((rank-earlyShare)/(1-earlyShare),
 		[7]int{407_000, 414_000, 463_000, 491_000, 528_000, 749_000, 940_000})) * time.Millisecond
 }
+
+// historyFailedRunOverhead returns the time between run creation and the root
+// session (job queue, activation, setup) and between the session and run
+// completion (detection, safe outputs, teardown) of a failed run. Bounded
+// empirical quantile tables (ms at ranks 0, .05, .25, .5, .75, .95, 1) from
+// failed driver-exit runs of one workflow in two disjoint UTC windows: 60 runs
+// on 2026-12-27 and 53 on 2026-12-28. A window draw mixes them by sample size;
+// a Gaussian copula (rho 0.2, pooled Pearson 0.39 in the second window, 0 in
+// the first) keeps the longer-setup runs mildly tied to longer teardowns.
+func historyFailedRunOverhead(run HistoricalRun, seed int64) (lead, tail time.Duration) {
+	// #nosec G115,G404 -- reproducible simulation, not security.
+	rng := rand.New(rand.NewPCG(uint64(seed)^0xfa11ed0e, uint64(run.ID)))
+	window := rng.Float64() < 60.0/113
+	z1, z2 := rng.NormFloat64(), rng.NormFloat64()
+	const rho = 0.2
+	rankLead := historyNormalCDF(z1)
+	rankTail := historyNormalCDF(rho*z1 + math.Sqrt(1-rho*rho)*z2)
+	leadTable := [7]int{262_000, 277_000, 310_000, 345_000, 409_000, 496_000, 571_000}
+	tailTable := [7]int{195_000, 205_000, 228_000, 241_000, 267_000, 328_000, 413_000}
+	if window {
+		leadTable = [7]int{221_000, 232_000, 253_000, 276_000, 333_000, 429_000, 522_000}
+		tailTable = [7]int{196_000, 205_000, 216_000, 226_000, 246_000, 295_000, 315_000}
+	}
+	return time.Duration(historyClockQuantile(rankLead, leadTable)) * time.Millisecond,
+		time.Duration(historyClockQuantile(rankTail, tailTable)) * time.Millisecond
+}
+
+func historyNormalCDF(z float64) float64 { return 0.5 * math.Erfc(-z/math.Sqrt2) }
