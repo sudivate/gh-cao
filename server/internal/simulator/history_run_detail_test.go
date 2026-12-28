@@ -257,11 +257,19 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 			continue
 		}
 		if category != "success" {
-			// Uncalibrated conclusions model no queue or overhead time, but the
-			// run still lasts as long as its agent session.
+			// Cancelled and other uncalibrated conclusions model no queue or
+			// overhead time, but the run still lasts as long as its agent
+			// session. Failed runs keep their job chain around the session.
 			_, times, err := buildHistorySession(repositoryName(repo), expected, scenario.Seed, false)
 			if err != nil {
 				t.Fatal(err)
+			}
+			if category == "failure" {
+				before, after := historyFailedRunOverhead(expected, scenario.Seed)
+				if !times.start.Equal(run.StartedAt.Add(before)) || !run.UpdatedAt.Equal(times.end.Add(after)) {
+					t.Fatalf("failure run %d must wrap its session %s..%s in the fitted lead and tail, got %s", run.ID, times.start, times.end, run.UpdatedAt)
+				}
+				continue
 			}
 			if !run.UpdatedAt.Equal(times.end) || !run.UpdatedAt.After(run.StartedAt) {
 				t.Fatalf("%s run %d must end with its session at %s, got %s", category, run.ID, times.end, run.UpdatedAt)

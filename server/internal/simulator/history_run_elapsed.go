@@ -14,7 +14,8 @@ func historyRunUpdatedAt(run HistoricalRun, seed int64) time.Time {
 		return run.startedAt()
 	}
 	// Only runs with a recorded conclusion have a session. The queue and
-	// overhead fit covers successful runs; other conclusions end when their
+	// overhead fit covers successful runs and failures have their own lead and
+	// tail; other conclusions end when their
 	// session ends, so GitHub never reports a completed run that finished
 	// before its own agent session.
 	if run.Conclusion == nil {
@@ -28,6 +29,16 @@ func historyPlanSessionTiming(run HistoricalRun, seed int64, wall time.Duration)
 	start := run.startedAt().UTC()
 	times := historySessionTiming{start: start, end: start.Add(wall), completion: run.CreatedAt}
 	if run.Conclusion == nil {
+		return times
+	}
+	if *run.Conclusion == "failure" {
+		// Failed runs keep the whole job chain around the agent session: the
+		// gates and activation before it, detection, outputs, evaluation and
+		// the failure handler after it. Do not reuse the successful cohort.
+		before, after := historyFailedRunOverhead(run, seed)
+		times.start = times.start.Add(before)
+		times.end = times.end.Add(before)
+		times.completion = times.end.Add(after)
 		return times
 	}
 	if *run.Conclusion != "success" {
@@ -48,6 +59,21 @@ func historyPlanSessionTiming(run HistoricalRun, seed int64, wall time.Duration)
 	times.start = times.start.Add(before)
 	times.end = times.end.Add(before)
 	return times
+}
+
+// historyFailedRunOverhead draws the time a failed run spends before and after
+// its agent session. Bounded empirical quantile tables (ms at ranks
+// 0,.05,.25,.5,.75,.95,1) from 60 failed driver-exit attempts of one workflow
+// cohort, 2026-12-27 14:12Z..23:57Z, where every job but the failure handler
+// succeeded: run start to the Execute step, and the Execute step to run
+// completion. The two spans were uncorrelated (r=-0.00) and neither depended
+// on session wall (|r|<0.08), so they use independent draws from a separate
+// PRNG stream that leaves every other draw of the run unchanged.
+func historyFailedRunOverhead(run HistoricalRun, seed int64) (before, after time.Duration) {
+	rng := rand.New(rand.NewPCG(uint64(seed)^0xfa11ed0b, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
+	before = time.Duration(historyClockQuantile(rng.Float64(), [7]int{221_000, 232_000, 253_000, 276_000, 333_000, 429_000, 522_000})) * time.Millisecond
+	after = time.Duration(historyClockQuantile(rng.Float64(), [7]int{196_000, 205_000, 216_000, 226_000, 246_000, 295_000, 315_000})) * time.Millisecond
+	return before, after
 }
 
 func historyPreSessionDelay(run HistoricalRun, seed int64, remainder time.Duration) time.Duration {

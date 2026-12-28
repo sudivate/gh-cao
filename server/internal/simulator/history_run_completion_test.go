@@ -63,3 +63,62 @@ func TestHistoryRunsCompleteBeforeAsOf(t *testing.T) {
 		}
 	}
 }
+
+// Failed runs keep the job chain around the agent session. The fitted lead and
+// tail come from 60 failed driver-exit attempts; the lead is the run start to
+// the session, the tail the session end to the run's update.
+func TestHistoryFailedRunOverheadDistribution(t *testing.T) {
+	const samples = 60_000
+	failure := "failure"
+	before := make([]int, 0, samples)
+	after := make([]int, 0, samples)
+	total := make([]int, 0, samples)
+	for i := range samples {
+		run := HistoricalRun{ID: int64(i + 1), Attempt: 1, CreatedAt: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), Status: "completed", Conclusion: &failure}
+		lead, tail := historyFailedRunOverhead(run, 42)
+		if replayLead, replayTail := historyFailedRunOverhead(run, 42); replayLead != lead || replayTail != tail {
+			t.Fatal("replaying a failed run with the same seed changed its overhead")
+		}
+		if lead < 221*time.Second || lead > 522*time.Second || tail < 196*time.Second || tail > 315*time.Second {
+			t.Fatalf("overhead %s/%s is outside fitted support", lead, tail)
+		}
+		before = append(before, int(lead.Milliseconds()))
+		after = append(after, int(tail.Milliseconds()))
+		if i < 2000 {
+			_, times, err := buildHistorySession("", run, 42, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !times.start.Equal(run.startedAt().Add(lead)) || !times.completion.Equal(times.end.Add(tail)) || !historyRunUpdatedAt(run, 42).Equal(times.completion) {
+				t.Fatalf("run %d does not wrap its session in the drawn lead and tail", run.ID)
+			}
+			total = append(total, int(times.completion.Sub(run.startedAt()).Milliseconds()))
+		}
+	}
+	other := HistoricalRun{ID: 7, Attempt: 1, CreatedAt: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), Status: "completed", Conclusion: &failure}
+	baseLead, _ := historyFailedRunOverhead(other, 42)
+	if otherLead, _ := historyFailedRunOverhead(other, 43); otherLead == baseLead {
+		t.Error("the seed did not change the failed-run overhead")
+	}
+	slices.Sort(before)
+	slices.Sort(after)
+	slices.Sort(total)
+	for _, c := range []struct {
+		name   string
+		draws  []int
+		p50    int
+		p95    int
+		sample int
+	}{{"lead", before, 276_000, 429_000, samples}, {"tail", after, 226_000, 295_000, samples}} {
+		got50, got95 := c.draws[c.sample*50/100-1], c.draws[c.sample*95/100-1]
+		if got50*100 < c.p50*95 || got50*100 > c.p50*105 || got95*100 < c.p95*95 || got95*100 > c.p95*105 {
+			t.Errorf("%s p50/p95 = %d/%d ms; want %d/%d ms within 5%%", c.name, got50, got95, c.p50, c.p95)
+		}
+	}
+	// Real runs finish in 585 s at p50, not with the session alone (about 2 min).
+	if p50 := total[len(total)/2]; p50 < 480_000 {
+		t.Errorf("failed run elapsed p50 = %d ms; the job chain is missing", p50)
+	}
+	t.Logf("lead ms p5/p50/p95=%d/%d/%d tail=%d/%d/%d elapsed p5/p50/p95=%d/%d/%d", before[samples/20], before[samples/2], before[samples*95/100],
+		after[samples/20], after[samples/2], after[samples*95/100], total[len(total)/20], total[len(total)/2], total[len(total)*95/100])
+}
