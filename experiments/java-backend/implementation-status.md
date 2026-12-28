@@ -1,11 +1,11 @@
 # Implementation status
 
-Source SHA: `7cb5134de200cd5d27125613422c3ecc7abdf846` (previous slices authored at `93614994…` / `2fbe39c5…` / `a19872d3…`)
-Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for the policy kernel;
+Source SHA: `071b9b99ea68cecade26b74ef207ef7188c7f7c9` (previous slices authored at `7cb5134d…` / `93614994…` / `2fbe39c5…` / `a19872d3…`)
+Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for the policy kernel and orchestrator effective record;
 `specs/server-operational-storage.md` (PostgreSQL operational adapter, `AuditLog`) for the storage slice.
 `.github/workflows/shared/*`, `server/internal/operational/**` and `server/postgres/operational-grants.sql` are comparison evidence only.
 
-## Implemented and verified (`mvn verify`: 73 tests, 0 failures, 0 skipped; baseline was 41)
+## Implemented and verified (`mvn verify`: 94 tests, 0 failures, 0 skipped; baseline was 73)
 
 | Spec reference | Behavior |
 | --- | --- |
@@ -26,9 +26,13 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 | Same — runtime/owner separation | `open` runs no DDL and fails closed when the namespace is unprovisioned, at another schema version, or its stored capacity config differs; `OperationalBootstrap` (owner only, `BootstrapMain`) creates the audit subset of the Go schema (append-only trigger, owner-only namespace delete guard, `cao_operational_retain_audit` SECURITY DEFINER with pinned search path, PUBLIC revoked). Tests prove a SELECT/INSERT-only runtime role cannot run DDL, UPDATE/DELETE audit rows, delete namespaces or call retention; retention deletes a contiguous oldest prefix (≤ 512, ≥ 400 days kept, newest row always kept) |
 | Same — transport | `PostgresEndpoint`: `postgres://` only, one TCP host, non-loopback requires `sslmode=verify-full` (`require`/`verify-ca`/`prefer` rejected), unknown URL parameters and Unix sockets rejected, password absent from `toString()` and errors |
 | `/api/health`, `/api/readiness` with the real store | `PostgresServiceState` probes the store on each request: connected when the namespace is provisioned and reachable; stopping the database flips `operational.connected`/`recoveryReady` to false. Data stays unavailable (503) because canonical storage is not implemented. `Main` opens `CAO_POSTGRES_URL` (namespace `CAO_OPERATIONAL_NAMESPACE`, else `CAO_DATABASE_NAMESPACE`, else `hosted-dashboard`) and exits non-zero for an insecure, invalid or unprovisioned store |
+| §5.3 `inventory`, §5.3 "partitioning MUST be deterministic" | `control-plane.inventory` parsed (`max-scan-repositories` 1..100000, `cell-count` 1..1000, `cell-index` < `cell-count`, `batch-size` 1..100000, `batch-index` ≥ 0, unknown keys rejected, schema defaults 1000/1/0/100000/0). `InventoryPartition`: de-duplicate by id, order by id, `sha256:` inventory version over canonical JSON lines (asserted equal to the reference `inventoryDigest` for a synthetic vector), cell `id % cell-count`, batch slice, `batch-index` beyond the cell fails closed, input-order independent |
+| §6.2 steps 3-7, §6.3 orchestrator record, §4.4 CAO-EXE-001, §7, T-RES-006/007 (orchestrator, record level) | `OrchestratorPrecompute` over the domain-owned `RepositoryInventory` contract: resolves policy, reads inventory once (control-owner scope or exact `allowed-repositories`), fails closed on provider failure, truncation or more than `max-scan-repositories` (`InventoryUnavailableException`), drops out-of-scope repositories, partitions, applies repository cap = min(policy cap, rollout % of the batch, ⌊dispatch_max / eligible workers per target⌋), records worker workflows with eligibility and skip reasons, per-candidate `safe_output_mode` (exact-target policy, narrowed by the request, never widened) and inventory/batch identity, workflow SHA, policy digest, `policy_source`. Expected denial (`campaign-undeclared`/`campaign-disabled`) returns a record with no candidates/workers and reads no inventory. Review output other than to the control repository and out-of-owner destinations are rejected |
 | Packaging (`Dockerfile`) | Non-root uid 10001, env-configured port, shutdown hook. Image NOT built (no Docker); not deployed |
 
 ## Partial
+
+- Orchestrator record: only synthetic in-memory `RepositoryInventory` implementations exist; there is no GitHub adapter, so real discovery, archived/disabled filtering policy for orchestrators (the reference orchestrator does not filter them either; standalone does), credential-reach verification (§6.2 step 6), per-owner/500-repository read-credential bounds (§9), the `no-admitted-candidates` no-op, native `noop` emission, `CAO_DISPATCH_MAX`/`CAO_SAFE_OUTPUT_REPOSITORY` environment wiring, `control-precompute.json` file output and fetching policy at the exact workflow SHA (CAO-RES-003) are not implemented. Non-control review destinations need a private-repository check that no adapter provides, so they are rejected. Worker workflow lists are supplied by the caller rather than parsed from compiled workflow frontmatter. Request-level `max_repos`/`rollout_percent` narrowing reuses the resolver; cell/batch dispatch inputs (§5.4 last row) are not accepted as requests yet, only the policy values.
 
 - Operational adapter covers only the `AuditLog` service and its tables. Capabilities in health/readiness remain `unsupported` because no other operational service (cache, limiter, sessions, revocations, leases, queue, quota, CLI commands) exists; the Go `Audit` capability has no field in the OpenAPI `OperationalCapabilities`.
 - Audit: no `admin.rebuild.*` lifecycle callers, no atomic audited operations, no evidence-reader/retention role provisioning (`operational-grants.sql` is only mirrored for the audit grants in tests), no `RetainAudit` Java wrapper (retention SQL is exercised directly), no connection pool (bounded per-call connections, max 4), no cancellation propagation beyond JDBC query timeouts, and the fixed default capacity config is the only accepted one.
@@ -42,10 +46,22 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 
 ## Not implemented
 
-Orchestrator/standalone effective records, standalone workflows and operations,
-`inventory`, `web.host`, host extensions, `target-authority`, authority envelopes,
+Standalone effective records, standalone workflows and operations,
+GitHub inventory adapter, `web.host`, host extensions, `target-authority`, authority envelopes,
 exact-SHA policy fetch, canonical ingestion/storage (PostgreSQL), Dashboard Language
 execution, all other HTTP routes, authentication, operational state beyond `AuditLog` (sessions, revocations, leases, queues, quota, rate limiting, CLI commands), canonical PostgreSQL adapter, container image build verification.
+
+## Section coverage map (`specs/control-architecture.md`)
+
+| Section | State |
+| --- | --- |
+| §5.1-5.2 location/roles | partial (parse only; no exact-SHA fetch) |
+| §5.3 scope, defaults, campaigns, inventory | implemented subset; `web`, `workflows`, `operations`, `publishing`, `activity` rejected |
+| §5.4 narrowing | implemented for mode/max/rollout/target; cell/batch dispatch inputs deferred |
+| §6.2-6.4 resolution, record, revalidation | worker, manual-debug and orchestrator records; standalone/direct deferred |
+| §4.5-4.6 standalone, direct operations, envelopes | not implemented |
+| §7, Appendix B | implemented for the supported identities |
+| §8 compliance suite | T-CFG-001..005, T-ARC-001/003, T-EXE-002..005, T-RES-002..007 at record level; others not covered |
 
 ## Blocked
 
@@ -53,7 +69,6 @@ None. Environment note: the sandbox JDK truststore was empty and `~/.m2` unwrita
 
 ## Next bounded slice
 
-Canonical PostgreSQL storage: read `server/spec/storage.tsp` and `specs/dashboard-data.md` §§ on ingestion,
+Canonical PostgreSQL storage (still the highest-value gap): read `server/spec/storage.tsp` and `specs/dashboard-data.md` §§ on ingestion,
 bring up a separate canonical namespace/adapter, ingest a synthetic canonical JSONL fixture through a Java ingestion
-contract, and drive `data.available`/`evaluatedAt` from the published revision. Alternatively, orchestrator/standalone
-effective records (control-architecture §6.3).
+contract, and drive `data.available`/`evaluatedAt` from the published revision. Alternatively, standalone effective records (control-architecture §4.5, §6.3), which can reuse `InventoryPartition`.
