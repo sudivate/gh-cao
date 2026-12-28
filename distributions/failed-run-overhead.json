@@ -18,6 +18,24 @@
       246000,
       295000,
       315000
+    ],
+    "lead_window2": [
+      262000,
+      277000,
+      310000,
+      345000,
+      409000,
+      496000,
+      571000
+    ],
+    "tail_window2": [
+      195000,
+      205000,
+      228000,
+      241000,
+      267000,
+      328000,
+      413000
     ]
   },
   "quantiles": {
@@ -48,19 +66,52 @@
       68,
       73,
       87
+    ],
+    "window2_lead_s": [
+      277,
+      310,
+      345,
+      409,
+      496
+    ],
+    "window2_tail_s": [
+      205,
+      228,
+      241,
+      267,
+      328
+    ],
+    "window2_run_elapsed_s": [
+      537,
+      596,
+      633,
+      703,
+      846
+    ],
+    "window2_session_wall_s": [
+      28,
+      30.4,
+      36.6,
+      42.7,
+      56.6
     ]
   },
   "correlations": {
     "lead_tail": 0,
     "lead_exec": -0.05,
-    "tail_exec": 0.07
+    "tail_exec": 0.07,
+    "window2_lead_tail": 0.39
   },
-  "sample_size": 60,
-  "evidence_window": "2026-12-27T14:12Z..23:57Z",
+  "sample_size": 113,
+  "evidence_window": "2026-12-27T14:12Z..2026-12-28T17:45Z",
   "source_repositories": [
     "canonical-1"
   ],
-  "goodness_of_fit": "sim n=60000 lead p5/p50/p95 232/277/428 tail 205/226/295 (within 1%); run elapsed sim 524/671/1012 vs real 523/585/742 (session wall gap)",
+  "goodness_of_fit": "run 52352648069: mixture 60:53 of two windows + Gaussian copula rho .2; sim n=100000 lead p5/p50/p95 236/317/482, tail 205/235/313 (within 5% of pooled table inverse CDF); run elapsed sim 541/712/1041 vs real ~530/607/800 (session wall gap: real p50 37s vs sim 132s)",
   "fitted_at": "2026-12-28",
-  "run_id": "52194135366"
+  "run_id": "52352648069",
+  "sample_size_by_window": {
+    "2026-12-27": 60,
+    "2026-12-28": 53
+  }
 }

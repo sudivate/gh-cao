@@ -33,5 +33,5 @@
       "note": "run 51911255687; safe_output.execution events missing"
     }
   ],
-  "note": "run 52244142168: api-surface run (job-metadata-fields)"
+  "note": "run 52352648069: realism run (failed-run-elapsed); no api-surface change; inventory unchanged since source_sha"
 }

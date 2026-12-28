@@ -286,8 +286,8 @@
       "kind": "realism",
       "title": "Failed pi sessions: run duration p50 576s vs sim session wall p50 118s; proxy latency sum real p50 23.5s; refit time after failed token profile",
       "status": "todo",
-      "priority": 2,
-      "evidence": "run 51989981074: 60 failed pi sessions; proxy span first->last request p50 143s | run 52194135366: Execute step p50 68s p95 87s (n=60) vs sim failed session wall p50 133 p95 432; after failed-run-elapsed sim run elapsed p50 671 p95 1012 vs real 585/742 -> fix session wall next",
+      "priority": 1,
+      "evidence": "run 51989981074: 60 failed pi sessions; proxy span first->last request p50 143s | run 52194135366: Execute step p50 68s p95 87s (n=60) vs sim failed session wall p50 133 p95 432; after failed-run-elapsed sim run elapsed p50 671 p95 1012 vs real 585/742 -> fix session wall next | run 52352648069: real failed session wall (session.init->agent outcome) p5/p50/p95 28/37/57s on 2026-12-28 (n=53) vs sim 33/132/429; priority raised",
       "pr": null
     },
     {
@@ -323,7 +323,7 @@
       "title": "Wrap failed driver-exit sessions in the job-chain lead and tail so run elapsed matches real",
       "status": "in-progress",
       "priority": 2,
-      "evidence": "run 52194135366: 60 failed pi runs 2026-12-27; lead p50 276 tail p50 226 elapsed p50 585 vs sim 133",
+      "evidence": "run 52194135366: 60 failed pi runs 2026-12-27; lead p50 276 tail p50 226 elapsed p50 585 vs sim 133 | run 52352648069: +53 failed pi runs 2026-12-28 (lead p50 345, tail 241, elapsed 633, session wall p50 37s); re-implemented on main",
       "pr": "Model the lead and tail around failed run sessions"
     }
   ],
