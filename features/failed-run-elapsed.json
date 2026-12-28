@@ -1,0 +1,12 @@
+{
+  "id": "failed-run-elapsed",
+  "outcome": "proposed",
+  "run_id": "52194135366",
+  "history": [
+    {
+      "run_id": "52194135366",
+      "outcome": "proposed",
+      "notes": "history_run_elapsed.go historyFailedRunOverhead; failed run elapsed p5/p50/p95 before 33/133/432 after 524/671/1012 (real 523/585/742); remaining gap is session wall (failed-run-session-wall); tests: determinism, quantiles, wrap invariants"
+    }
+  ]
+}

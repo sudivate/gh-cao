@@ -1,0 +1,66 @@
+{
+  "family": "bounded empirical quantile tables (ms at ranks 0,.05,.25,.5,.75,.95,1), independent draws",
+  "parameters": {
+    "lead": [
+      221000,
+      232000,
+      253000,
+      276000,
+      333000,
+      429000,
+      522000
+    ],
+    "tail": [
+      196000,
+      205000,
+      216000,
+      226000,
+      246000,
+      295000,
+      315000
+    ]
+  },
+  "quantiles": {
+    "lead_s_p5_p25_p50_p75_p95": [
+      232,
+      253,
+      276,
+      333,
+      429
+    ],
+    "tail_s": [
+      205,
+      216,
+      226,
+      246,
+      295
+    ],
+    "run_elapsed_s": [
+      523,
+      546,
+      585,
+      634,
+      742
+    ],
+    "execute_step_s": [
+      55,
+      63,
+      68,
+      73,
+      87
+    ]
+  },
+  "correlations": {
+    "lead_tail": 0,
+    "lead_exec": -0.05,
+    "tail_exec": 0.07
+  },
+  "sample_size": 60,
+  "evidence_window": "2026-12-27T14:12Z..23:57Z",
+  "source_repositories": [
+    "canonical-1"
+  ],
+  "goodness_of_fit": "sim n=60000 lead p5/p50/p95 232/277/428 tail 205/226/295 (within 1%); run elapsed sim 524/671/1012 vs real 523/585/742 (session wall gap)",
+  "fitted_at": "2026-12-28",
+  "run_id": "52194135366"
+}

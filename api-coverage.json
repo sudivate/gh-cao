@@ -33,5 +33,5 @@
       "note": "run 51911255687; safe_output.execution events missing"
     }
   ],
-  "note": "run 52169483346: job steps proposed again; main still serves a single zero-duration agent job"
+  "note": "run 52194135366: realism run (failed-run-elapsed); no API surface change; scan not repeated"
 }
