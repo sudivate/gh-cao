@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cost-time-window-horizon-finops-lead",
+  "area": "cost",
+  "task": "Narrow the time window to 24h, 6h and 1h on the Cost page and confirm cost per repository and workflow follow the window",
+  "persona": "FinOps lead",
+  "expected": "Cost totals shrink with the window and match the sum of positive aic-total of runs in the window; no errors",
+  "dimensions": {
+    "time_window": "1h, 6h, 24h presets versus 1 week",
+    "entity": "all repositories, workflows, cost",
+    "path": "cost > data-status button reveals window control > select preset, compared with direct runs source",
+    "data_condition": "default synthetic data, 4 runs/day per repository, unobserved runs have no AIC"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "cost-hotspots-finops-engineer",
+  "status": "active",
+  "created_run_id": "52376058128",
+  "runs": [
+    {
+      "run_id": "52376058128",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-28-20-20-30",
+      "outcome": "pass",
+      "note": "costs match runs source per window; only a documented 404 on extension update"
+    }
+  ]
+}
