@@ -248,7 +248,7 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 		if err != nil {
 			return nil, historySessionTiming{}, err
 		}
-		return out, historyPlanSessionTiming(run, seed, 0), nil
+		return out, historyPlanSessionTiming(run, seed, 0, historyFailedTiming{}), nil
 	}
 	requests := historyRequestCount(run, seed, slots)
 	idle := historySessionIdle(run, seed, requests)
@@ -262,7 +262,14 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	if workload.toolCalls > 0 {
 		wall += idle.between
 	}
-	timing := historyPlanSessionTiming(run, seed, time.Duration(wall)*time.Millisecond)
+	// Failed sessions end far sooner than the success-fitted clock. Fit their
+	// request, tool and idle time to the sampled wall.
+	var failed historyFailedTiming
+	if historyIsFailure(run) {
+		failed = historyFailedSessionTiming(run, seed, requests)
+		wall = workload.fitClock(slots, requests, &idle, int(failed.wall.Milliseconds()))
+	}
+	timing := historyPlanSessionTiming(run, seed, time.Duration(wall)*time.Millisecond, failed)
 	if !serialize {
 		return nil, timing, nil
 	}

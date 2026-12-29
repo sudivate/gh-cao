@@ -24,10 +24,18 @@ func historyRunUpdatedAt(run HistoricalRun, seed int64) time.Time {
 	return times.completion
 }
 
-func historyPlanSessionTiming(run HistoricalRun, seed int64, wall time.Duration) historySessionTiming {
+// failed carries the lead and tail of a failed attempt; other conclusions ignore it.
+func historyPlanSessionTiming(run HistoricalRun, seed int64, wall time.Duration, failed historyFailedTiming) historySessionTiming {
 	start := run.startedAt().UTC()
 	times := historySessionTiming{start: start, end: start.Add(wall), completion: run.CreatedAt}
 	if run.Conclusion == nil {
+		return times
+	}
+	if historyIsFailure(run) {
+		// Actions setup precedes the agent and the conclusion jobs follow it.
+		times.start = times.start.Add(failed.lead)
+		times.end = times.start.Add(wall)
+		times.completion = times.end.Add(failed.tail)
 		return times
 	}
 	if *run.Conclusion != "success" {
