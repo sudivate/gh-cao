@@ -196,9 +196,9 @@
       "title": "Job listing fields workflow_name, head_branch, labels, runner_id/name/group, check_run_url, url, html_url, node_id absent from simulator jobs",
       "status": "in-progress",
       "priority": 4,
-      "evidence": "577 jobs/65 agent attempts (2026-12-26 15:08Z..12-27 01:56Z) pooled with 550 jobs prior window; slope 12.5/s (cross-window 12.75), hour sd 20.1k, attempt sd 4.3k, job sd 0.9k, ubuntu-24.04 share 0.906 | run 52244142168: refit 583 jobs 2026-12-27/28; slope 11.6/s, hour sd 9.0k, job sd 0.8k, label share 0.95",
+      "evidence": "547 jobs/64 agent attempts (2026-12-28 16:17Z..12-29 01:46Z) pooled with 583 jobs 2026-12-27/28; anchor 1490377387@1798474481, 13.8/s between anchors (local slope 16.8), hour/attempt/job sd 7.0k/3.5k/0.8k pooled, ubuntu-24.04 share 0.87 (PR Sous Chef 50/50 pinned; others ubuntu-latest -> see job-label-by-workflow)",
       "pr": "Serve job identity and runner fields in attempt job listings",
-      "notes": "proposed 52041405039 (7th time: earlier proposals never reached main; history_job_identity.go + tests)"
+      "notes": "run 52429557420: 8th proposal; re-implemented on main (history_job_identity.go) for the agent job only; main still has no job chain/steps/window (earlier proposals never reached main)"
     },
     {
       "id": "copilot-pre-session-lead",

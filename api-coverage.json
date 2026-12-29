@@ -5,7 +5,7 @@
     {
       "endpoint": "GET /repos/{r}/actions/runs/{id}/attempts/{n}/jobs",
       "status": "partial",
-      "note": "run 52244142168: agent job carries workflow_name, head_branch, run_url, url, html_url, check_run_url, node_id, labels, runner_id/name/group; main still serves a single zero-duration agent job without steps[]/non-agent jobs",
+      "note": "run 52429557420: agent job carries workflow_name, head_branch, run_url, url, html_url, check_run_url, node_id, labels, runner_id/name/group; main still serves a single zero-duration agent job without steps[]/non-agent jobs",
       "src": "server/internal/collectnative/jobs.go"
     },
     {
@@ -33,5 +33,5 @@
       "note": "run 51911255687; safe_output.execution events missing"
     }
   ],
-  "note": "run 52352648069: realism run (failed-run-elapsed); no api-surface change; inventory unchanged since source_sha"
+  "note": "run 52429557420: api-surface run (job-metadata-fields); agent job listing now carries identity/runner fields on the proposal branch; non-agent jobs, steps[] still missing on main"
 }

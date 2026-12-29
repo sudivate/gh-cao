@@ -1,31 +1,24 @@
 {
   "family": "linear trend + normal hourly/per-job offsets (runner_id); Bernoulli (agent label)",
   "parameters": {
-    "runner_rate_per_s": 11.6,
-    "runner_hour_sd": 9000,
+    "runner_rate_per_s": 13.8,
+    "runner_hour_sd": 7000,
     "runner_job_sd": 800,
-    "ubuntu_24_04_share": 0.95,
+    "ubuntu_24_04_share": 0.87,
     "runner_group": "GitHub Actions/0",
-    "anchor_unix": 1798396501,
-    "anchor_runner_id": 1489304441,
-    "runner_attempt_sd": 4300
+    "anchor_unix": 1798474481,
+    "anchor_runner_id": 1490377387,
+    "runner_attempt_sd": 3500
   },
   "quantiles": {
-    "runner_residual_p5_p25_p50_p75_p95": [
-      -24888,
-      -10003,
-      9664,
-      22488,
-      29580
-    ],
-    "note": "n=577 jobs, 65 attempts, 11 hours; residual from linear trend 12.5/s; hour sd 18.8k, attempt sd 4.4k, job sd 0.8k"
+    "note": "new window n=547 jobs/64 agent attempts: local-slope 16.8/s residual sd 4.2k; hour sd 3.4k, attempt 2.4k, job 0.8k; pooled with prior window (hour 9.0k, attempt 4.3k, job 0.8k)"
   },
-  "sample_size": 583,
-  "evidence_window": "2026-12-27 18:35Z..2026-12-28 07:02Z; label share pooled with 2026-12-26..27 (577 jobs)",
+  "sample_size": 1130,
+  "evidence_window": "2026-12-27 18:35Z..2026-12-29 01:46Z (two windows)",
   "source_repositories": [
     "canonical-1"
   ],
-  "goodness_of_fit": "sim n=16000 residual sd 9082 vs fit 9035; within-hour sd 788 vs 800; label share 0.952 vs 0.95",
-  "fitted_at": "2026-12-28",
-  "run_id": "52244142168"
+  "goodness_of_fit": "sim n=20000 residual sd 7818 vs pooled 7872 (tests: within 15%); label share 0.873 vs 0.87; local slope 16.8 vs long-run 13.8/s is a known mismatch over short windows",
+  "fitted_at": "2026-12-29",
+  "run_id": "52429557420"
 }
