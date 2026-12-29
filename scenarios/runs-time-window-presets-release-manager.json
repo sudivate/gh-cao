@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-28-01-47-00",
       "outcome": "fixed",
       "note": "window presets behaved (1h 3, 24h 12 rows); cards missing repository fixed by run-observed template"
+    },
+    {
+      "run_id": "52591158069",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-29-19-20-00",
+      "outcome": "fixed",
+      "note": "replay: presets matched (1h 3, 24h 12); run cards still lacked repository (prior fix unmerged); added repository-coordinate to run card template, verified"
     }
   ]
 }

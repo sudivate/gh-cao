@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "notifications-repeated-failures-oncall-lead",
+  "area": "notifications",
+  "task": "Open Notifications and find repeated workflow failures or outputs awaiting review, then cross-check against the overview attention pages and the failed-runs ledger",
+  "persona": "on-call lead",
+  "expected": "Notifications list groups repeated failures and review-pending outputs, or shows a correct empty state consistent with failed-runs, blocked-work, awaiting-review and security pages; no errors",
+  "dimensions": {
+    "time_window": "1d default horizon",
+    "entity": "all repositories, failure streaks and review outputs",
+    "path": "direct route #page-notifications > overview-failed-runs > overview-blocked-work > overview-awaiting-review > overview-security-findings",
+    "data_condition": "default synthetic data, latest run per workflow succeeded so no failure streak"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "triage-failed-runs-for-repo-last-week",
+  "status": "active",
+  "created_run_id": "52591158069",
+  "runs": [
+    {
+      "run_id": "52591158069",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-29-19-20-00",
+      "outcome": "expected-empty",
+      "note": "notifications empty as expected; 3 failed runs listed on failed-runs page; no streak; no errors"
+    }
+  ]
+}
