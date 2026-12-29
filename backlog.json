@@ -334,6 +334,42 @@
       "priority": 3,
       "evidence": "run 52493988870: 54 failed pi; sim AIC p5..p95 0.61/0.65/0.68/0.73/0.94 vs real 0.52/0.61/0.73/0.82/1.55; token profile still success-shaped (failed-run-workload)",
       "pr": null
+    },
+    {
+      "id": "gateway-label-removal",
+      "kind": "api-surface",
+      "title": "Gateway fixture serves DELETE issues/{n}/labels/{name} (remove_label commands) with role-scoped write access",
+      "status": "in-progress",
+      "priority": 3,
+      "evidence": "githubapp/webhook_gateway_labels.go consumes it; GatewayAPI returned 404",
+      "pr": "Serve issue label removal in the gateway simulator"
+    },
+    {
+      "id": "gateway-discussion-labels-graphql",
+      "kind": "api-surface",
+      "title": "Gateway fixture GraphQL: discussion label query + removeLabelsFromLabelable (webhook_gateway_labels.go), ProjectV2 node authority query (webhook_gateway_projects.go)",
+      "status": "todo",
+      "priority": 4,
+      "evidence": "api-coverage.json",
+      "pr": null
+    },
+    {
+      "id": "gateway-app-identity",
+      "kind": "api-surface",
+      "title": "Gateway fixture GET /app (App identity/permissions/events for ValidateWebhookGatewayRole) and POST actions/workflows/{id}/dispatches",
+      "status": "todo",
+      "priority": 4,
+      "evidence": "githubapp/webhook_gateway_role.go; webhook_gateway.go workflow_dispatch",
+      "pr": null
+    },
+    {
+      "id": "pi-dominant-window",
+      "kind": "realism",
+      "title": "Latest window (2026-12-29, 60 runs): 88% failure, 87% Pi engine; failure tokens p50 12.4k / aic 0.7 / wall p50 636s; success n=7 p50 124k tokens, 10.7 aic, 1056s",
+      "status": "todo",
+      "priority": 3,
+      "evidence": "60 runs 2026-12-29T06:58Z..17:18Z, github/gh-aw",
+      "pr": null
     }
   ],
   "notes": "Run 52084914526 (realism) re-proposed failed-run-workload on current main. Main lacks all earlier proposals (job chain, job steps, job identity, window); next api-surface: job-steps / job-metadata-fields, then job-chain-failed."

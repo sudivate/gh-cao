@@ -31,7 +31,19 @@
       "endpoint": "session safe_output.request (report_incomplete)",
       "status": "simulated",
       "note": "run 51911255687; safe_output.execution events missing"
+    },
+    {
+      "endpoint": "DELETE /repos/{r}/issues/{n}/labels/{name} (gateway remove_label)",
+      "status": "simulated",
+      "note": "run 52576379049: GatewayAPI serves it for seeded items (receiving role only; 404 unapplied label; 200 remaining labels)",
+      "src": "server/internal/githubapp/webhook_gateway_labels.go"
+    },
+    {
+      "endpoint": "POST /graphql discussion labels + ProjectV2 node; GET /app; POST actions/workflows/{id}/dispatches (gateway)",
+      "status": "missing",
+      "note": "GatewayAPI returns 404",
+      "src": "server/internal/githubapp/webhook_gateway_{labels,projects,role}.go"
     }
   ],
-  "note": "run 52493988870: realism run (failed-run-session-wall); no API surface changes; inventory unchanged"
+  "note": "run 52576379049: api-surface run (gateway label removal); inventory refreshed for the webhook gateway fixture"
 }

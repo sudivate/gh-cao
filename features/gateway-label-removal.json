@@ -1,0 +1,12 @@
+{
+  "id": "gateway-label-removal",
+  "outcome": "proposed",
+  "run_id": "52576379049",
+  "history": [
+    {
+      "run_id": "52576379049",
+      "outcome": "proposed",
+      "notes": "gateway_labels.go; receiving installation gains issues/pull_requests write; tests: simulator unit, githubapp end-to-end ConsumeLabel against fixture; no distribution applies (deterministic identity); discussion GraphQL still missing"
+    }
+  ]
+}

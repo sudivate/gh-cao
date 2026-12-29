@@ -1,0 +1,87 @@
+{
+  "family": "empirical",
+  "quantiles_p5_p25_p50_p75_p95": {
+    "all": {
+      "n": 60,
+      "duration_s": [
+        558,
+        606,
+        648,
+        738,
+        1056
+      ],
+      "tokens": [
+        9568,
+        11341,
+        12585,
+        13574,
+        123825
+      ],
+      "aic": [
+        0.6,
+        0.7,
+        0.7,
+        0.9,
+        10.7
+      ]
+    },
+    "failure": {
+      "n": 53,
+      "duration_s": [
+        570,
+        606,
+        636,
+        714,
+        846
+      ],
+      "tokens": [
+        9568,
+        11157,
+        12402,
+        13297,
+        15448
+      ],
+      "aic": [
+        0.6,
+        0.6,
+        0.7,
+        0.9,
+        1.1
+      ]
+    },
+    "success": {
+      "n": 7,
+      "duration_s": [
+        558,
+        1008,
+        1056,
+        1344,
+        1536
+      ],
+      "tokens": [
+        11026,
+        115238,
+        123825,
+        177919,
+        183526
+      ],
+      "aic": [
+        0.9,
+        8.9,
+        10.7,
+        21,
+        39.9
+      ]
+    },
+    "conclusion_failure_share": 0.883,
+    "pi_share": 0.867
+  },
+  "sample_size": 60,
+  "evidence_window": "2026-12-29T06:58Z/17:18Z",
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "fitted_at": "2026-12-29",
+  "run_id": "52576379049",
+  "note": "aggregate only; not yet compared with simulator output"
+}
