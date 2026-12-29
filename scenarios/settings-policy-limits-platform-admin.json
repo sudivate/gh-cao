@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-27-21-30-00",
       "outcome": "fixed",
       "note": "earlier fix absent from main; number inputs still min=0 without schema max; added NUMBER_SETTING_CONSTRAINTS, verified 5/0/99999/2000 flagged"
+    },
+    {
+      "run_id": "52437905028",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-29-03-25-00",
+      "outcome": "fixed",
+      "note": "replay: fix absent from main again (min=0, no max); re-added NUMBER_SETTING_CONSTRAINTS with schema alignment test; 5/0/99999 flagged, 2000/50 accepted"
     }
   ]
 }

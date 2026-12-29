@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "grader-observations-quality-reviewer",
+  "area": "graders",
+  "task": "Review grader results: scan the grader value chart, then check the grader results table against it and load more rows",
+  "persona": "AI quality engineer",
+  "expected": "Chart points and table rows agree per repository after loading all rows; no errors or failed API requests",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "all graders, answer-quality across all repositories",
+    "path": "graders page > chart > results table > load more rows",
+    "data_condition": "default synthetic data, pass/fail grader outcomes across three repositories"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "experiment-eval-grader-quality-engineer",
+  "status": "active",
+  "created_run_id": "52437905028",
+  "runs": [
+    {
+      "run_id": "52437905028",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-29-03-25-00",
+      "outcome": "expected-empty",
+      "note": "49 chart points; table 25 rows then 48 after Load more rows (paged); no errors"
+    }
+  ]
+}
