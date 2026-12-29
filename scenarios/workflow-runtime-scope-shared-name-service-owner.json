@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflow-runtime-scope-shared-name-service-owner",
+  "area": "workflows",
+  "task": "Open a workflow runtime for one repository whose workflow file name is shared with other repositories and verify health, daily chart and Runs tab describe only that repository",
+  "persona": "service owner",
+  "expected": "Runtime counts, daily chart and Runs tab equal the direct runs source scoped to the repository; no cross-repository leakage",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "single repository workflow (repo-00002 simulated.md) among three sharing one file name",
+    "path": "workflows > workflow link > runtime insights > runs tab, compared with direct runs source",
+    "data_condition": "default synthetic data, three repositories sharing one workflow file name, mixed conclusions"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflow-inventory-author",
+  "status": "active",
+  "created_run_id": "52509588016",
+  "runs": [
+    {
+      "run_id": "52509588016",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-29-11-45-00",
+      "outcome": "pass",
+      "note": "28 runs, 5 failed, 11 success matched direct source for repo-00002"
+    }
+  ]
+}
