@@ -245,6 +245,32 @@ export const LIST_SETTING_CONSTRAINTS = {
   }
 };
 
+/**
+ * Integer settings whose bounds `.github/workflows/shared/cao.schema.json` declares, keyed by the
+ * setting name because the schema reuses the same integer definition at every depth. Settings not
+ * listed here accept any non-negative integer. A unit test keeps these aligned with the schema.
+ * @type {Record<string, { min: number, max?: number }>}
+ */
+export const NUMBER_SETTING_CONSTRAINTS = {
+  'max-scan-repositories': { min: 1, max: 100000 },
+  'cell-count': { min: 1, max: 1000 },
+  'batch-size': { min: 1, max: 100000 },
+  replicas: { min: 1 },
+  'max-age': { min: 1, max: 86400 },
+  'max-repositories': { min: 1, max: 1000 },
+  'rollout-percent': { min: 1, max: 100 },
+  'api-requests': { min: 1, max: 1000 },
+  'cache-ttl-seconds': { min: 30, max: 86400 },
+  revision: { min: 1 },
+  workers: { min: 1, max: 32 },
+  intervalSeconds: { min: 30, max: 3600 }
+};
+
+/** @param {string} name @returns {{ min: number, max?: number }} */
+function numberSettingBounds(name) {
+  return NUMBER_SETTING_CONSTRAINTS[name] ?? { min: 0 };
+}
+
 /** @param {string} path @param {string[]} items @returns {string} */
 function listSettingProblem(path, items) {
   const constraint = LIST_SETTING_CONSTRAINTS[path];
@@ -440,7 +466,7 @@ function renderSettingControl(name, value, path, onChange) {
     id,
     type: typeof value === 'number' ? 'number' : 'text',
     value: String(value ?? ''),
-    ...(typeof value === 'number' ? { min: 0 } : {}),
+    ...(typeof value === 'number' ? numberSettingBounds(name) : {}),
     onInput: /** @param {Event} event */ (event) => {
       const input = /** @type {HTMLInputElement} */ (event.currentTarget);
       if (typeof value !== 'number') {
