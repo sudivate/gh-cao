@@ -285,10 +285,10 @@
       "id": "failed-run-session-wall",
       "kind": "realism",
       "title": "Failed pi sessions: run duration p50 576s vs sim session wall p50 118s; proxy latency sum real p50 23.5s; refit time after failed token profile",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 1,
-      "evidence": "run 51989981074: 60 failed pi sessions; proxy span first->last request p50 143s | run 52194135366: Execute step p50 68s p95 87s (n=60) vs sim failed session wall p50 133 p95 432; after failed-run-elapsed sim run elapsed p50 671 p95 1012 vs real 585/742 -> fix session wall next | run 52352648069: real failed session wall (session.init->agent outcome) p5/p50/p95 28/37/57s on 2026-12-28 (n=53) vs sim 33/132/429; priority raised",
-      "pr": null
+      "evidence": "run 51989981074: 60 failed pi sessions; proxy span first->last request p50 143s | run 52194135366: Execute step p50 68s p95 87s (n=60) vs sim failed session wall p50 133 p95 432; after failed-run-elapsed sim run elapsed p50 671 p95 1012 vs real 585/742 -> fix session wall next | run 52352648069: real failed session wall (session.init->agent outcome) p5/p50/p95 28/37/57s on 2026-12-28 (n=53) vs sim 33/132/429; priority raised | run 52493988870: +54 failed pi attempts 2026-12-28/29 (wall p5/p50/p95 24.6/34.2/88, lead 336, tail 246, elapsed 649); implemented history_failed_timing.go (wall+lead+tail, copula rho .83 with requests); sim wall 25/35/77, elapsed 619/868; AIC now follows emitted latency (p50 1.49->0.68)",
+      "pr": "Model the session wall, lead and tail of failed run attempts"
     },
     {
       "id": "failed-profile-other-engines",
@@ -323,8 +323,17 @@
       "title": "Wrap failed driver-exit sessions in the job-chain lead and tail so run elapsed matches real",
       "status": "in-progress",
       "priority": 2,
-      "evidence": "run 52194135366: 60 failed pi runs 2026-12-27; lead p50 276 tail p50 226 elapsed p50 585 vs sim 133 | run 52352648069: +53 failed pi runs 2026-12-28 (lead p50 345, tail 241, elapsed 633, session wall p50 37s); re-implemented on main",
-      "pr": "Model the lead and tail around failed run sessions"
+      "evidence": "run 52194135366: 60 failed pi runs 2026-12-27; lead p50 276 tail p50 226 elapsed p50 585 vs sim 133 | run 52352648069: +53 failed pi runs 2026-12-28 (lead p50 345, tail 241, elapsed 633, session wall p50 37s); re-implemented on main | run 52493988870: re-implemented on main together with failed-run-session-wall",
+      "pr": "Model the session wall, lead and tail of failed run attempts"
+    },
+    {
+      "id": "failed-aic-tail",
+      "kind": "realism",
+      "title": "Failed-session AIC p95 after wall refit is 0.94 vs real 1.55-2.3; requests p95 30 vs real 17-19",
+      "status": "todo",
+      "priority": 3,
+      "evidence": "run 52493988870: 54 failed pi; sim AIC p5..p95 0.61/0.65/0.68/0.73/0.94 vs real 0.52/0.61/0.73/0.82/1.55; token profile still success-shaped (failed-run-workload)",
+      "pr": null
     }
   ],
   "notes": "Run 52084914526 (realism) re-proposed failed-run-workload on current main. Main lacks all earlier proposals (job chain, job steps, job identity, window); next api-surface: job-steps / job-metadata-fields, then job-chain-failed."

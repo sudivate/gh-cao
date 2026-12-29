@@ -1,0 +1,75 @@
+{
+  "family": "bounded empirical quantile tables (ms at ranks 0,.05,.25,.5,.75,.95,1), pooled mixtures of windows",
+  "parameters": {
+    "wall_ms": [
+      19101,
+      25520,
+      30530,
+      35420,
+      42469,
+      76449,
+      102998
+    ],
+    "lead_ms": [
+      221003,
+      241288,
+      283682,
+      324872,
+      399664,
+      563610,
+      679298
+    ],
+    "tail_ms": [
+      188703,
+      204427,
+      219630,
+      237506,
+      263693,
+      312557,
+      419982
+    ]
+  },
+  "quantiles": {
+    "wall_s_p5_p25_p50_p75_p95": [
+      24.6,
+      30.7,
+      34.2,
+      40.4,
+      88
+    ],
+    "lead_s": [
+      278,
+      306,
+      336,
+      456,
+      670
+    ],
+    "tail_s": [
+      204,
+      223,
+      246,
+      268,
+      307
+    ],
+    "run_elapsed_s": [
+      529,
+      583,
+      649,
+      766,
+      954
+    ]
+  },
+  "correlations": {
+    "log_wall_log_requests": 0.83,
+    "lead_tail": 0.07,
+    "wall_tail": 0.13
+  },
+  "sample_size": 54,
+  "evidence_window": "2026-12-28T20:40Z..2026-12-29T09:12Z (plus 53 and 60 attempts earlier, 3 windows pooled)",
+  "source_repositories": [
+    "canonical-1"
+  ],
+  "goodness_of_fit": "sim n=3924: wall 24.8/35.3/77.3 vs pooled 25.5/35.4/76.4; lead 240/323/555 vs 241/325/564; tail 205/238/316 vs 204/238/313; wall-request Spearman 0.82",
+  "fitted_at": "2026-12-29",
+  "run_id": "52493988870"
+}

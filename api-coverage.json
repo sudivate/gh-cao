@@ -33,5 +33,5 @@
       "note": "run 51911255687; safe_output.execution events missing"
     }
   ],
-  "note": "run 52429557420: api-surface run (job-metadata-fields); agent job listing now carries identity/runner fields on the proposal branch; non-agent jobs, steps[] still missing on main"
+  "note": "run 52493988870: realism run (failed-run-session-wall); no API surface changes; inventory unchanged"
 }
