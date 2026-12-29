@@ -1,12 +1,17 @@
 {
   "id": "failed-run-session-wall",
   "outcome": "proposed",
-  "run_id": "52493988870",
+  "run_id": "52631455964",
   "history": [
     {
       "run_id": "52493988870",
       "outcome": "proposed",
-      "notes": "history_failed_timing.go: pooled quantile tables for wall (2 windows), lead, tail (3 windows); wall copula rho .83 with request-count rank; fitClock rescales latencies/tools/idle; AIC follows emitted latency; sim wall 24.8/35.3/77.3 vs real pooled 25.5/35.4/76.4"
+      "notes": "earlier implementation"
+    },
+    {
+      "run_id": "52631455964",
+      "outcome": "proposed",
+      "notes": "re-implemented on main: history_failed_timing.go (wall copula rho .8 with request rank, lead, tail, latency refit via fitLatency); before wall p50 126 elapsed 126, after 35/621; tests: determinism, quantiles within 15%, wall-request Spearman, budget invariants"
     }
   ]
 }

@@ -2,53 +2,53 @@
   "family": "bounded empirical quantile tables (ms at ranks 0,.05,.25,.5,.75,.95,1), pooled mixtures of windows",
   "parameters": {
     "wall_ms": [
-      19101,
-      25520,
-      30530,
-      35420,
-      42469,
-      76449,
-      102998
+      21200,
+      26400,
+      31000,
+      36000,
+      43500,
+      80400,
+      99900
     ],
     "lead_ms": [
-      221003,
-      241288,
-      283682,
-      324872,
-      399664,
-      563610,
-      679298
+      221000,
+      240200,
+      280600,
+      328400,
+      422700,
+      585900,
+      707800
     ],
     "tail_ms": [
-      188703,
-      204427,
-      219630,
-      237506,
-      263693,
-      312557,
-      419982
+      188600,
+      203900,
+      219900,
+      237000,
+      260600,
+      307200,
+      398200
     ]
   },
   "quantiles": {
     "wall_s_p5_p25_p50_p75_p95": [
-      24.6,
-      30.7,
-      34.2,
-      40.4,
-      88
+      26.4,
+      31,
+      36,
+      43.5,
+      80.4
     ],
     "lead_s": [
-      278,
-      306,
-      336,
-      456,
-      670
+      240,
+      281,
+      328,
+      423,
+      586
     ],
     "tail_s": [
       204,
-      223,
-      246,
-      268,
+      220,
+      237,
+      261,
       307
     ],
     "run_elapsed_s": [
@@ -57,19 +57,50 @@
       649,
       766,
       954
-    ]
+    ],
+    "latest_window_n40": {
+      "wall": [
+        28.6,
+        32.3,
+        38,
+        46.5,
+        91.2
+      ],
+      "lead": [
+        236,
+        269,
+        348,
+        525,
+        697
+      ],
+      "tail": [
+        202,
+        222,
+        237,
+        249,
+        300
+      ],
+      "elapsed": [
+        608,
+        657,
+        752,
+        905,
+        1150
+      ]
+    }
   },
   "correlations": {
-    "log_wall_log_requests": 0.83,
-    "lead_tail": 0.07,
-    "wall_tail": 0.13
+    "spearman_wall_requests": 0.79,
+    "spearman_lead_tail": 0.09,
+    "spearman_wall_tail": 0.15,
+    "spearman_wall_lead": 0.03
   },
-  "sample_size": 54,
-  "evidence_window": "2026-12-28T20:40Z..2026-12-29T09:12Z (plus 53 and 60 attempts earlier, 3 windows pooled)",
+  "sample_size": 207,
+  "evidence_window": "2026-12-26..2026-12-29 (4 windows pooled; latest n=40 on 2026-12-29)",
   "source_repositories": [
     "canonical-1"
   ],
-  "goodness_of_fit": "sim n=3924: wall 24.8/35.3/77.3 vs pooled 25.5/35.4/76.4; lead 240/323/555 vs 241/325/564; tail 205/238/316 vs 204/238/313; wall-request Spearman 0.82",
-  "fitted_at": "2026-12-29",
-  "run_id": "52493988870"
+  "goodness_of_fit": "sim n=629: wall 26.1/31.1/35.1/43.3/79.9 vs pooled 26.4/31/36/43.5/80.4; elapsed 506/558/621/718/896",
+  "fitted_at": "2026-12-30",
+  "run_id": "52631455964"
 }
