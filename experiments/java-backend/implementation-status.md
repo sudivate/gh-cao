@@ -1,11 +1,11 @@
 # Implementation status
 
-Source SHA: `7cb5134de200cd5d27125613422c3ecc7abdf846` (previous slices authored at `93614994…` / `2fbe39c5…` / `a19872d3…`)
-Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for the policy kernel;
+Source SHA: `071b9b99ea68cecade26b74ef207ef7188c7f7c9` (this slice); previous slices authored at `7cb5134d…` / `93614994…` / `2fbe39c5…` / `a19872d3…`
+Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for the policy kernel (this slice: §4.4 CAO-EXE-001, §5.3 inventory, §6.2–6.3, T-RES-007, T-ARC-001);
 `specs/server-operational-storage.md` (PostgreSQL operational adapter, `AuditLog`) for the storage slice.
 `.github/workflows/shared/*`, `server/internal/operational/**` and `server/postgres/operational-grants.sql` are comparison evidence only.
 
-## Implemented and verified (`mvn verify`: 73 tests, 0 failures, 0 skipped; baseline was 41)
+## Implemented and verified (`mvn verify`: 90 tests, 0 failures, 0 skipped; baseline at this slice was 73)
 
 | Spec reference | Behavior |
 | --- | --- |
@@ -25,6 +25,10 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 | Same — input bounds | event name/actor ≤ 1024 bytes, no NUL, outcome ∈ success/denied/failure, ≤ 64 attributes, values ≤ 4096 bytes, record ≤ 64 KiB; lone surrogates rejected |
 | Same — runtime/owner separation | `open` runs no DDL and fails closed when the namespace is unprovisioned, at another schema version, or its stored capacity config differs; `OperationalBootstrap` (owner only, `BootstrapMain`) creates the audit subset of the Go schema (append-only trigger, owner-only namespace delete guard, `cao_operational_retain_audit` SECURITY DEFINER with pinned search path, PUBLIC revoked). Tests prove a SELECT/INSERT-only runtime role cannot run DDL, UPDATE/DELETE audit rows, delete namespaces or call retention; retention deletes a contiguous oldest prefix (≤ 512, ≥ 400 days kept, newest row always kept) |
 | Same — transport | `PostgresEndpoint`: `postgres://` only, one TCP host, non-loopback requires `sslmode=verify-full` (`require`/`verify-ca`/`prefer` rejected), unknown URL parameters and Unix sockets rejected, password absent from `toString()` and errors |
+| §5.3 inventory, §5.4 | `control-plane.inventory` parsed (`max-scan-repositories` 1..100000, `cell-count` 1..1000, `cell-index` < `cell-count`, `batch-size` 1..100000, `batch-index` ≥ 0) with schema defaults 1000/1/0/100000/0; unknown keys and out-of-range values rejected |
+| CAO-EXE-001, §6.2, §6.3, T-RES-007 (orchestrator) | `OrchestratorPlanner` writes the orchestrator effective record: authorization status/reason, role, campaign, control repository, workflow SHA, policy digest, schema version, time, `inventory_version`, `batch_id`, configured and effective repository/rollout caps, `repo_source`, bounded `candidate_repositories` with per-target `safe_output_mode`, and `worker_workflows` with eligibility and skip reasons. Expected denials return a record with empty candidate/worker lists and read no evidence. A comparison against the output of the real JavaScript resolver (`tools/generate-golden-orchestrator.mjs`, 8 synthetic cases: cell/batch, rollout rounding, dispatch-max, allowed-repositories enrollment, live/review targets, request narrowing) asserts the shared fields, `inventory_version` (SHA-256 over the canonical per-repository JSON incl. escapes/Unicode/null) and `batch_id` are equal. Four mutations of the partition and cap arithmetic were each caught by the golden tests |
+| §4.4/§7 fail-closed evidence | Truncated owner listings, missing/redirected/renamed enrolled repositories, other-owner repositories, one name under two ids, malformed metadata, unreadable review destination, public non-central review destination, out-of-scope destination owner, batch index beyond the cell and undeclared/duplicate worker slugs all throw instead of producing a record. Widening requests (mode, max, dispatch-max) throw |
+| Domain-owned contracts | `RepositoryInventorySource` and `WorkflowCatalog` (read-only); only synthetic in-memory implementations exist, in tests |
 | `/api/health`, `/api/readiness` with the real store | `PostgresServiceState` probes the store on each request: connected when the namespace is provisioned and reachable; stopping the database flips `operational.connected`/`recoveryReady` to false. Data stays unavailable (503) because canonical storage is not implemented. `Main` opens `CAO_POSTGRES_URL` (namespace `CAO_OPERATIONAL_NAMESPACE`, else `CAO_DATABASE_NAMESPACE`, else `hosted-dashboard`) and exits non-zero for an insecure, invalid or unprovisioned store |
 | Packaging (`Dockerfile`) | Non-root uid 10001, env-configured port, shutdown hook. Image NOT built (no Docker); not deployed |
 
@@ -40,10 +44,12 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 - Debug mode: admission logic takes caller-supplied `ManualDebugEvidence`; nothing yet reads the authoritative GitHub event or checks permission live (T-RES-008 recheck at precompute is the caller's duty), and gh-aw staging (T-GHA-004) is out of scope. Ordinary `PolicyResolver` still rejects `debug`; persistent debug policy stays invalid.
 - Policy schema: only `scope`, `defaults`, `campaigns` (mode, caps, targets, workers). Not a full JSON Schema validation.
 
+- Orchestrator record: no production `RepositoryInventorySource`/`WorkflowCatalog` adapter (GitHub REST, pagination, credential/token scoping, API-capacity checks, rate limits), so nothing reads real inventory. Archived/disabled repositories are carried as candidates exactly as the JavaScript orchestrator does (the standalone path, not implemented, excludes them). Review-destination checks require owner scope and, for non-central destinations, a private repository read through the source; `central-review-shortcut` is the only unchecked case. Worker slugs and `dispatch_max` are supplied by the caller (the compiled workflow source parser is not implemented). Output fields `bundle`, `enabled`, `orchestrator_credits`, `worker_credits_per_target`, `monthly_*`, `organization`, `activation_ready` and `inventory_status` of the JavaScript record are not reproduced: the first four are deprecated/zero in the JavaScript record or gh-aw-owned, `activation_ready`/`inventory_status` belong to the activation gate which is not implemented. `target_repo` is empty for orchestrators (a single-target orchestrator shortcut is not implemented).
+
 ## Not implemented
 
-Orchestrator/standalone effective records, standalone workflows and operations,
-`inventory`, `web.host`, host extensions, `target-authority`, authority envelopes,
+Standalone effective records (§4.5), standalone workflows and operations,
+`activity`/`web`/`workflows`/`operations` policy sections, `web.host`, host extensions, `target-authority`, authority envelopes,
 exact-SHA policy fetch, canonical ingestion/storage (PostgreSQL), Dashboard Language
 execution, all other HTTP routes, authentication, operational state beyond `AuditLog` (sessions, revocations, leases, queues, quota, rate limiting, CLI commands), canonical PostgreSQL adapter, container image build verification.
 
@@ -53,7 +59,9 @@ None. Environment note: the sandbox JDK truststore was empty and `~/.m2` unwrita
 
 ## Next bounded slice
 
-Canonical PostgreSQL storage: read `server/spec/storage.tsp` and `specs/dashboard-data.md` §§ on ingestion,
+Either a GitHub REST adapter for `RepositoryInventorySource`/`WorkflowCatalog` tested against a loopback stub server
+(pagination, redirect and truncation handling), or standalone effective records (§4.5) on the same planner.
+Alternatively canonical PostgreSQL storage: read `server/spec/storage.tsp` and `specs/dashboard-data.md` §§ on ingestion,
 bring up a separate canonical namespace/adapter, ingest a synthetic canonical JSONL fixture through a Java ingestion
 contract, and drive `data.available`/`evaluatedAt` from the published revision. Alternatively, orchestrator/standalone
 effective records (control-architecture §6.3).

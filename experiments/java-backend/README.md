@@ -17,6 +17,13 @@ The fail-closed policy/authority kernel for the control-plane subset of
   default, exact-target and worker-ceiling narrowing, and narrowing-only dispatch
   requests (widening throws `PolicyException`; expected denials return stable reasons).
 
+- `OrchestratorPlanner` + `inventory` package: orchestrator effective records (§6.3, T-RES-007). Reads
+  bounded repository and workflow evidence only through the domain-owned `RepositoryInventorySource` and
+  `WorkflowCatalog` contracts (no production adapter yet; tests use synthetic in-memory sources), parses the
+  `control-plane.inventory` ceilings, applies scope, deterministic cell/batch partitioning, per-target modes,
+  rollout/dispatch caps and review-destination checks, and fails closed on partial, redirected or
+  malformed evidence. `tools/generate-golden-orchestrator.mjs` regenerates the golden vectors from the real JavaScript
+  resolver (comparison evidence; not run by Maven).
 - `operational` package: PostgreSQL adapter for the operational `AuditLog`
   (`specs/server-operational-storage.md`): tamper-evident SHA-256 hash chain compatible with the Go
   canonical record bytes, anchors, namespace isolation, runtime-versus-owner separation

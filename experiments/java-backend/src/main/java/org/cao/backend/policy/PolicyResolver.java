@@ -97,6 +97,31 @@ public final class PolicyResolver {
         }
     }
 
+    /** Non-throwing scope test used to drop out-of-scope inventory; same rule as {@link #validateScope}. */
+    static boolean inScope(ControlPolicy.Scope scope, String controlRepository, String repository) {
+        try {
+            validateScope(scope, controlRepository, repository);
+            return true;
+        } catch (PolicyException e) {
+            return false;
+        }
+    }
+
+    static void requireOwnerInScope(ControlPolicy.Scope scope, String controlRepository, String repository,
+            String name) {
+        String owner = repository.substring(0, repository.indexOf('/'));
+        List<String> owners = scope.owners().isEmpty()
+                ? List.of(controlRepository.substring(0, controlRepository.indexOf('/')))
+                : scope.owners();
+        if (owners.stream().noneMatch(candidate -> candidate.equalsIgnoreCase(owner))) {
+            throw new PolicyException(name + " owner is outside control-plane.scope.allowed-owners");
+        }
+    }
+
+    static void requireRepositoryForm(String value, String name) {
+        requireRepository(value, name);
+    }
+
     private static int narrow(int limit, Integer requested, String name, int maximum) {
         if (requested == null) {
             return limit;
