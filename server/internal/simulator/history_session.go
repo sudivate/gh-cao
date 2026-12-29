@@ -258,10 +258,17 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	for _, plan := range workload.turns[:slots] {
 		toolMillis += plan.toolDuration
 	}
-	wall := workload.proxyMillis + toolMillis + idle.startup + idle.wrapup
+	fixed := toolMillis + idle.startup + idle.wrapup
 	if workload.toolCalls > 0 {
-		wall += idle.between
+		fixed += idle.between
 	}
+	if historyIsFailed(run) {
+		// A failed session ends at the engine outcome, not after a full
+		// success-shaped request chain: fit the request time to the wall.
+		wall := historyFailedSessionWall(run, seed, requests)
+		workload.fitLatency(requests, int(wall.Milliseconds())-fixed)
+	}
+	wall := workload.proxyMillis + fixed
 	timing := historyPlanSessionTiming(run, seed, time.Duration(wall)*time.Millisecond)
 	if !serialize {
 		return nil, timing, nil

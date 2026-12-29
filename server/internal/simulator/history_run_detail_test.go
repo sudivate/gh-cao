@@ -257,12 +257,22 @@ func TestHistoryRunDetailPreservesWorkload(t *testing.T) {
 			continue
 		}
 		if category != "success" {
-			// Uncalibrated conclusions model no queue or overhead time, but the
-			// run still lasts as long as its agent session.
 			_, times, err := buildHistorySession(repositoryName(repo), expected, scenario.Seed, false)
 			if err != nil {
 				t.Fatal(err)
 			}
+			if category == "failure" {
+				// Failed attempts add the fitted activation lead and the
+				// detection and failure-handling tail around the session.
+				lead, tail := historyFailedOverhead(expected, scenario.Seed)
+				if !run.UpdatedAt.Equal(times.end.Add(tail)) || !times.start.Equal(run.StartedAt.Add(lead)) {
+					t.Fatalf("failure run %d must wrap its session in lead %s and tail %s: started %s, session %s..%s, updated %s",
+						run.ID, lead, tail, run.StartedAt, times.start, times.end, run.UpdatedAt)
+				}
+				continue
+			}
+			// Other uncalibrated conclusions model no queue or overhead time,
+			// but the run still lasts as long as its agent session.
 			if !run.UpdatedAt.Equal(times.end) || !run.UpdatedAt.After(run.StartedAt) {
 				t.Fatalf("%s run %d must end with its session at %s, got %s", category, run.ID, times.end, run.UpdatedAt)
 			}
