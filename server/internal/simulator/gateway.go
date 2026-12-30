@@ -44,6 +44,8 @@ type GatewayAPI struct {
 	head       string
 	revisions  map[string]map[string][]byte
 	dispatches []GatewayDispatch
+	labels     map[int64][]string
+	removals   []GatewayLabelRemoval
 	stats      GatewayStats
 }
 
@@ -140,6 +142,8 @@ func (a *GatewayAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		a.dispatch(w, r)
+	case r.Method == http.MethodDelete && strings.HasPrefix(endpoint, gatewayIssuePath):
+		a.removeLabel(w, r, token)
 	default:
 		writeNotFound(w)
 	}
@@ -160,6 +164,9 @@ func (a *GatewayAPI) installation(w http.ResponseWriter, r *http.Request, endpoi
 	permissions := map[string]string{"metadata": "read", "contents": "read", "actions": "read", "vulnerability_alerts": "read"}
 	token := gatewayReceivingToken
 	appID := 1
+	if id == "1" {
+		permissions["issues"], permissions["pull_requests"] = "write", "write"
+	}
 	if id == "2" {
 		permissions["contents"], permissions["actions"] = "write", "write"
 		token, appID = gatewayDispatchToken, 2

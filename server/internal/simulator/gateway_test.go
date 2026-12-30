@@ -138,3 +138,118 @@ func TestGatewayAPIFixtureCapacity(t *testing.T) {
 		t.Fatal("dispatch observations exceeded their retained bound")
 	}
 }
+
+func TestGatewayAPIRemovesOnlyAppliedLabelsWithReceivingRole(t *testing.T) {
+	api, err := NewGatewayAPI(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := api.SeedLabels(42, "ready / deploy", "bug", "Triage"); err != nil {
+		t.Fatal(err)
+	}
+	receiving, dispatch := "token "+gatewayReceivingToken, "token "+gatewayDispatchToken
+	route := func(number, label string) string {
+		return "/api/v3" + gatewayRepositoryPath + "/issues/" + number + "/labels/" + label
+	}
+	for _, test := range []struct {
+		name, endpoint, token string
+		status                int
+	}{
+		{"dispatch_role_denied", route("42", "bug"), dispatch, 403},
+		{"missing_credentials", route("42", "bug"), "", 401},
+		{"unknown_item", route("7", "bug"), receiving, 404},
+		{"invalid_number", route("zero", "bug"), receiving, 404},
+		{"unapplied_label", route("42", "missing"), receiving, 404},
+		{"unescaped_separator", route("42", "ready/deploy"), receiving, 404},
+		{"escaped_separator_label", route("42", "ready%20%2F%20deploy"), receiving, 200},
+		{"case_insensitive_name", route("42", "triage"), receiving, 200},
+		{"already_removed", route("42", "ready%20%2F%20deploy"), receiving, 404},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			response := gatewayRequest(t, api, http.MethodDelete, test.endpoint, test.token, "")
+			if response.Code != test.status {
+				t.Fatalf("status=%d want=%d body=%s", response.Code, test.status, response.Body.String())
+			}
+			if response.Header().Get("X-RateLimit-Limit") == "" {
+				t.Fatal("rate limit headers missing")
+			}
+		})
+	}
+	removals := api.LabelRemovals()
+	if len(removals) != 2 || removals[0].Label != "ready / deploy" || removals[1].Label != "Triage" || removals[1].Number != 42 {
+		t.Fatalf("removals=%+v", removals)
+	}
+	removals[0].Label = "mutated"
+	if api.LabelRemovals()[0].Label != "ready / deploy" {
+		t.Fatal("label observations exposed mutable simulator state")
+	}
+	// The remaining label list is GitHub-shaped and deterministic.
+	response := gatewayRequest(t, api, http.MethodDelete, route("42", "bug"), receiving, "")
+	if response.Code != 200 || response.Body.String() != "[]\n" {
+		t.Fatalf("last removal returned %d %q", response.Code, response.Body.String())
+	}
+}
+
+func TestGatewayAPILabelRemovalReturnsRemainingLabelsDeterministically(t *testing.T) {
+	var bodies [2]string
+	for i := range bodies {
+		api, err := NewGatewayAPI(nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := api.SeedLabels(1, "alpha", "beta"); err != nil {
+			t.Fatal(err)
+		}
+		response := gatewayRequest(t, api, http.MethodDelete,
+			gatewayRepositoryPath+"/issues/1/labels/alpha", "token "+gatewayReceivingToken, "")
+		if response.Code != 200 {
+			t.Fatalf("status=%d", response.Code)
+		}
+		bodies[i] = response.Body.String()
+	}
+	if bodies[0] != bodies[1] || !strings.Contains(bodies[0], `"name":"beta"`) || strings.Contains(bodies[0], "alpha") ||
+		!strings.Contains(bodies[0], `"node_id":"LA_kwDO`) {
+		t.Fatalf("remaining labels unstable or malformed: %s", bodies[0])
+	}
+}
+
+func TestGatewayAPILabelFixtureBounds(t *testing.T) {
+	api, err := NewGatewayAPI(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, invalid := range []struct {
+		number int64
+		labels []string
+	}{
+		{0, nil}, {1, []string{""}}, {1, []string{"dup", "DUP"}}, {1, []string{strings.Repeat("x", 51)}},
+		{1, make([]string, 101)},
+	} {
+		if api.SeedLabels(invalid.number, invalid.labels...) == nil {
+			t.Fatalf("invalid label item accepted: %+v", invalid.number)
+		}
+	}
+	for i := int64(1); i <= 64; i++ {
+		if err := api.SeedLabels(i, "one"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if api.SeedLabels(65, "one") == nil || api.SeedLabels(64, "two") != nil {
+		t.Fatal("label item capacity not enforced exactly")
+	}
+	for i := range 129 {
+		_ = api.SeedLabels(1, "one")
+		response := gatewayRequest(t, api, http.MethodDelete, gatewayRepositoryPath+"/issues/1/labels/one",
+			"token "+gatewayReceivingToken, "")
+		want := 200
+		if i == 128 {
+			want = 503
+		}
+		if response.Code != want {
+			t.Fatalf("removal %d status=%d want=%d", i, response.Code, want)
+		}
+	}
+	if len(api.LabelRemovals()) != 128 {
+		t.Fatal("label observations exceeded their retained bound")
+	}
+}

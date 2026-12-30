@@ -1489,7 +1489,12 @@ The same commands also run shared gateway suites for PostgreSQL.
 `NewGatewayAPI` provides an opt-in private `simulator/repo-00001` fixture with
 separate receiving and dispatch installations, repository-scoped token mints,
 numeric repository lookups, default-branch refs, commit-pinned workflow listings
-and raw lock-file reads, and observable repository-dispatch POSTs. `Publish`
+and raw lock-file reads, observable repository-dispatch POSTs, and issue or
+pull-request label removal (`SeedLabels` registers an item's labels;
+`DELETE /repos/simulator/repo-00001/issues/{n}/labels/{name}` answers 200 with
+the remaining labels, 404 for unknown items or unapplied labels, and 403 for
+the dispatch installation; accepted removals are observable through
+`LabelRemovals`, at most 64 items of 100 labels and 128 removals). `Publish`
 advances the synthetic default branch without mutating earlier commits. Fixture
 storage is bounded to eight revisions of 16 MiB each and 128 dispatches below
 64 KiB each. Observations contain synthetic dispatch data, not credentials;
