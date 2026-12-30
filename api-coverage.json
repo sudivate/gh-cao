@@ -41,7 +41,7 @@
     {
       "endpoint": "POST /graphql discussion labels + ProjectV2 node; GET /app; POST actions/workflows/{id}/dispatches (gateway)",
       "status": "missing",
-      "note": "GatewayAPI returns 404 (discussion label GraphQL still unserved)",
+      "note": "GatewayAPI returns 404 (discussion label GraphQL still unserved) | run 52814140945: DELETE issues/{n}/labels/{name} served (simulated); discussion label GraphQL, GET /app still missing",
       "src": "server/internal/githubapp/webhook_gateway_{labels,projects,role}.go"
     }
   ],
