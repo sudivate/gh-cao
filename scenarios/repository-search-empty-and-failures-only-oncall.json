@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repository-search-empty-and-failures-only-oncall",
+  "area": "repositories",
+  "task": "Search the Repositories table for a nonexistent repository, then open repo-00003 and list only its failed runs",
+  "persona": "on-call engineer",
+  "expected": "Nonexistent search shows a clear empty state; repo-00003 resolves to one row; repository Runs tab filtered to failure lists exactly the failed runs the runs source holds",
+  "dimensions": {
+    "time_window": "1w default horizon",
+    "entity": "nonexistent repository, repo-00003, failed runs",
+    "path": "repositories > table view > Filter rows (no match, then 00003) > repository > Runs tab > Conclusion=failure, compared with direct runs source",
+    "data_condition": "default synthetic data, repo-00003 has a single failure and five completed runs without conclusion"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repository-drilldown-oncall-owner",
+  "status": "active",
+  "created_run_id": "52845829447",
+  "runs": [
+    {
+      "run_id": "52845829447",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-30-22-10-00",
+      "outcome": "pass",
+      "note": "empty search state correct; failure filter matched direct source (run 72); column summaries ignore text filter (observation)"
+    }
+  ]
+}
