@@ -5,7 +5,7 @@
     {
       "endpoint": "GET /repos/{r}/actions/runs/{id}/attempts/{n}/jobs",
       "status": "partial",
-      "note": "run 52429557420: agent job carries workflow_name, head_branch, run_url, url, html_url, check_run_url, node_id, labels, runner_id/name/group; main still serves a single zero-duration agent job without steps[]/non-agent jobs",
+      "note": "run 52429557420: agent job carries workflow_name, head_branch, run_url, url, html_url, check_run_url, node_id, labels, runner_id/name/group; main still serves a single zero-duration agent job without steps[]/non-agent jobs | run 52735454567: agent job created/started/completed now wrap the session (queue/setup/teardown)",
       "src": "server/internal/collectnative/jobs.go"
     },
     {

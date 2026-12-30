@@ -160,8 +160,8 @@
       "title": "Agent job window: queue, setup and teardown wrap the root session (was zero-duration job)",
       "status": "in-progress",
       "priority": 1,
-      "evidence": "33 copilot agent jobs 2026-12-23T19:34Z/12-24T00:09Z (run 51473673488); queue pooled 133 | run 51604745061: re-implemented on current main (squashed history has none of the earlier proposals); sim queue/setup/teardown p50 6.3/81/14.6 vs real 7/82/15 | run 51744670551: re-implemented on current main (history_job_window.go) + issue plan reserves the teardown (teardown<9s 9.7%->2%); sim success wall p5/p50/p95 130/260/609 | run 51844960850: agent job window (queue/setup/teardown tables) now delivered inside actions-job-chain for successful first attempts; non-success keep session-span job | run 52136961147: folded into job-steps re-implementation on main",
-      "pr": "Model the agent job window around the root session"
+      "evidence": "33 copilot agent jobs 2026-12-23T19:34Z/12-24T00:09Z (run 51473673488); queue pooled 133 | run 51604745061: re-implemented on current main (squashed history has none of the earlier proposals); sim queue/setup/teardown p50 6.3/81/14.6 vs real 7/82/15 | run 51744670551: re-implemented on current main (history_job_window.go) + issue plan reserves the teardown (teardown<9s 9.7%->2%); sim success wall p5/p50/p95 130/260/609 | run 51844960850: agent job window (queue/setup/teardown tables) now delivered inside actions-job-chain for successful first attempts; non-success keep session-span job | run 5 | run 52735454567: re-implemented on main (history_job_window.go, jobs list only); copilot n=9 2026-12-29 confirms queue 5/setup 78/teardown 12; pi n=51 queue 2/setup 57/teardown 11",
+      "pr": "Wrap the agent job in fitted queue, setup and teardown"
     },
     {
       "id": "pi-job-window",

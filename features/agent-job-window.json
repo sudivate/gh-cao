@@ -1,13 +1,8 @@
 {
   "id": "agent-job-window",
   "outcome": "proposed",
-  "run_id": "51744670551",
+  "run_id": "52735454567",
   "history": [
-    {
-      "run_id": "51425376694",
-      "outcome": "proposed",
-      "notes": "re-implemented on main inside job-steps; sim job duration p50 312s vs real copilot 365s, p95 664 vs 741"
-    },
     {
       "run_id": "51473673488",
       "outcome": "proposed",
@@ -27,6 +22,11 @@
       "run_id": "51744670551",
       "outcome": "proposed",
       "notes": "re-implemented on main; shared teardown draw reserved in issue plan; success job wall p5/p50/p95 130/260/609 vs real copilot 131/257/1124"
+    },
+    {
+      "run_id": "52735454567",
+      "outcome": "proposed",
+      "notes": "re-implemented on main (checkout has no history_job_window.go): history_job_window.go + history_jobs.go; queue/setup via copula rho .43, teardown independent; compress to run lifetime and before issue delivery (2% compressed); sim success wall p50/p95 248/578 vs real copilot 345/729 n=9 (session wall gap: copilot-exec-wall)"
     }
   ]
 }

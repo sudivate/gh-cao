@@ -44,21 +44,21 @@
       18.2
     ]
   },
-  "sample_size": 91,
-  "evidence_window": "2026-12-22..2026-12-24 (stored n=71) + 2026-12-24T06Z..14Z (n=20 copilot) + 2026-12-24T12Z..20Z (n=17 copilot confirmation, p50 queue 7/setup 83/teardown 13)",
+  "sample_size": 100,
+  "evidence_window": "2026-12-22..2026-12-24 (n=91 copilot-heavy) + 2026-12-29/30 (n=9 copilot confirmation: queue 5/setup 78/teardown 12; n=51 pi: 2/57/11)",
   "source_repositories": [
     "canonical-1"
   ],
   "goodness_of_fit": "sim queue/setup/teardown p50,p95 within 15% (test, n=6000)",
   "pi_cohort_p50_s": {
     "queue": 2,
-    "setup": 60,
+    "setup": 57,
     "teardown": 11,
-    "n": 104,
-    "note": "+60 jobs 2026-12-24 single workflow, wall p50 125s"
+    "n": 155,
+    "note": "2026-12-29/30 +51"
   },
-  "fitted_at": "2026-12-24",
-  "run_id": "51744670551",
+  "fitted_at": "2026-12-30",
+  "run_id": "52735454567",
   "copilot_real_job_wall_s_p5_p50_p95": [
     155,
     400,
@@ -92,8 +92,27 @@
     ]
   },
   "real_new_window_copilot_job_wall_s_p5_p50_p95": [
-    131,
-    257,
-    1124
-  ]
+    206,
+    345,
+    729
+  ],
+  "sim_before": "zero-duration job on main (queue 0, setup 0, teardown 0)",
+  "sim_after_p50_p95_s": {
+    "queue": [
+      6,
+      19
+    ],
+    "setup": [
+      81,
+      102
+    ],
+    "teardown": [
+      14,
+      18
+    ],
+    "job_wall_success": [
+      248,
+      578
+    ]
+  }
 }
