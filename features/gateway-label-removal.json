@@ -1,12 +1,12 @@
 {
   "id": "gateway-label-removal",
+  "kind": "api-surface",
   "outcome": "proposed",
-  "run_id": "52576379049",
   "history": [
     {
-      "run_id": "52576379049",
+      "run_id": "52668509895",
       "outcome": "proposed",
-      "notes": "gateway_labels.go; receiving installation gains issues/pull_requests write; tests: simulator unit, githubapp end-to-end ConsumeLabel against fixture; no distribution applies (deterministic identity); discussion GraphQL still missing"
+      "note": "DELETE issue label route on GatewayAPI with tests; no distribution fit required"
     }
   ]
 }

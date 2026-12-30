@@ -341,7 +341,7 @@
       "title": "Gateway fixture serves DELETE issues/{n}/labels/{name} (remove_label commands) with role-scoped write access",
       "status": "in-progress",
       "priority": 3,
-      "evidence": "githubapp/webhook_gateway_labels.go consumes it; GatewayAPI returned 404",
+      "evidence": "githubapp/webhook_gateway_labels.go consumes it; GatewayAPI returned 404 | run 52668509895: re-implemented on main (simulator/gateway_labels.go): SeedLabels + DELETE issues/{n}/labels/{name}, receiving-role only (403 dispatch), 404 unknown item/unapplied label, 200 remaining labels, observable LabelRemovals, bounded 64 items/128 removals; receiving installation now reports issues+pull_requests write",
       "pr": "Serve issue label removal in the gateway simulator"
     },
     {
