@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "firewall-domain-drill-six-hour-security-engineer",
+  "area": "firewall",
+  "task": "Narrow the Firewall page to 6h and 1h windows, then drill from a blocked domain to its insights and runs and confirm counts match the canonical domains source",
+  "persona": "security engineer",
+  "expected": "Blocked totals shrink with the window and match direct domains rows; domain runs list the repository and workflow of each denied request; no errors",
+  "dimensions": {
+    "time_window": "1h and 6h presets versus default one week",
+    "entity": "blocked domain api-8d48.contoso.com, its runs",
+    "path": "firewall > time window select > domain link > domain insights > domain runs, compared with direct domains source",
+    "data_condition": "default synthetic data, denied requests concentrated in one workflow file shared by three repositories"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "firewall-blocked-domains-security-engineer",
+  "status": "active",
+  "created_run_id": "52649159594",
+  "runs": [
+    {
+      "run_id": "52649159594",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-30-01-10-00",
+      "outcome": "pass",
+      "note": "1w 27 blocked, 6h/1h 3 blocked match source; domain 10 denied across 3 repos match; no blockers; count axis shows 0.50 tick at max 1 (generic nit)"
+    }
+  ]
+}
