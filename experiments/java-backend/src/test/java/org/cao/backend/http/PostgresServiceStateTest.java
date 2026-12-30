@@ -11,7 +11,13 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
+import org.cao.backend.canonical.CanonicalBootstrap;
+import org.cao.backend.canonical.CanonicalSnapshot;
+import org.cao.backend.canonical.PostgresCanonicalStore;
+import org.cao.backend.canonical.ShardFixtures;
 import org.cao.backend.operational.OperationalBootstrap;
 import org.cao.backend.operational.OperationalStoreException;
 import org.cao.backend.operational.PostgresEndpoint;
@@ -74,6 +80,55 @@ class PostgresServiceStateTest {
                 pg.endpointUrl(), "CAO_DATABASE_NAMESPACE", "canonical-ns"))) {
                 assertEquals("canonical-ns", store.namespace());
             }
+        }
+    }
+
+    @Test
+    void readinessAndHealthTurnReadyOnlyAfterCanonicalPublication() throws Exception {
+        try (TestPostgres pg = TestPostgres.start()) {
+            PostgresEndpoint endpoint = pg.endpoint();
+            OperationalBootstrap.provision(endpoint, "hosted-dashboard");
+            CanonicalBootstrap.provision(endpoint, "hosted-dashboard");
+            PostgresOperationalStore store = PostgresOperationalStore.open(endpoint, "hosted-dashboard");
+            PostgresCanonicalStore canonical = PostgresCanonicalStore.open(endpoint, "hosted-dashboard");
+            ApiServer server = new ApiServer(new ServerConfig("127.0.0.1", 0, 1),
+                new PostgresServiceState(store, canonical));
+            server.start();
+            Path snapshot = Files.createTempDirectory("cao-java-snapshot-");
+            try {
+                JsonNode before = get(server, "/api/readiness", 503);
+                assertFalse(before.get("data").get("available").asBoolean());
+                assertTrue(before.get("data").get("rebuildRequired").asBoolean());
+                assertFalse(before.get("data").has("evaluatedAt"));
+
+                ShardFixtures.writeStandard(snapshot, "2026-10-02T14:25:38.957Z");
+                canonical.publish(CanonicalSnapshot.read(snapshot), false);
+
+                JsonNode ready = get(server, "/api/readiness", 200);
+                assertTrue(ready.get("ready").asBoolean());
+                assertEquals("2026-10-02T14:25:38.957Z", ready.get("data").get("evaluatedAt").asText());
+                assertFalse(ready.get("data").get("rebuildRequired").asBoolean());
+                assertEquals("healthy", get(server, "/api/health", 200).get("status").asText());
+
+                pg.stop();
+                JsonNode down = get(server, "/api/readiness", 503);
+                assertFalse(down.get("ready").asBoolean());
+                assertFalse(down.get("data").get("available").asBoolean());
+                assertFalse(down.get("data").get("rebuildRequired").asBoolean());
+            } finally {
+                server.stop(1);
+                store.close();
+            }
+        }
+    }
+
+    @Test
+    void canonicalStartupFailsClosedWhenUnprovisioned() throws Exception {
+        assertEquals(null, Main.openCanonical(Map.of()));
+        try (TestPostgres pg = TestPostgres.start()) {
+            Map<String, String> env = Map.of("CAO_POSTGRES_URL", pg.endpointUrl());
+            assertThrows(org.cao.backend.canonical.CanonicalStoreException.class,
+                () -> Main.openCanonical(env));
         }
     }
 }

@@ -138,6 +138,11 @@ public final class PostgresEndpoint {
         return jdbcUrl;
     }
 
+    /** Opens one verified-endpoint connection; credentials never leave this class. */
+    public java.sql.Connection connect() throws java.sql.SQLException {
+        return java.sql.DriverManager.getConnection(jdbcUrl, connectionProperties());
+    }
+
     Properties connectionProperties() {
         Properties copy = new Properties();
         copy.putAll(properties);

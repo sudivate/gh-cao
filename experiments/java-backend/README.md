@@ -26,6 +26,11 @@ The fail-closed policy/authority kernel for the control-plane subset of
   With `CAO_POSTGRES_URL` set, operational connectivity is probed live; canonical data does not
   exist yet, so both endpoints still report 503/unavailable. Without it both report everything unavailable.
   Other routes return 404.
+- `canonical` package: verified-manifest ingestion of normalized canonical shards
+  (`payload-hashes.json`, `gh-aw-logs-runs/*.jsonl`, schemaVersion 39) for `repositories`, `workflows` and `runs`
+  (`specs/dashboard-data.md` §5.2, §7–9) into Java-owned `cao_canonical_*` PostgreSQL tables with atomic
+  all-or-nothing publication, idempotent revisions, owner/runtime privilege separation and fail-closed open.
+  Health and readiness `data` now come from the published state. The layout is not interchangeable with the Go server's.
 - `Dockerfile`: non-root, provider-neutral; no data or credentials baked in.
 
 Provision (schema owner only, once) then run (after `verify`):
@@ -41,6 +46,18 @@ SELECT/INSERT on `cao_operational_audit_events` for audit (see `server/postgres/
 `CAO_POSTGRES_URL` secrets belong in an Actions/secret store, never an image; a non-loopback host needs
 `sslmode=verify-full`. `CAO_OPERATIONAL_NAMESPACE` defaults to `CAO_DATABASE_NAMESPACE`, then `hosted-dashboard`.
 Startup fails (non-zero) for an invalid, insecure or unprovisioned store.
+
+Canonical data (owner provisions once; the runtime login ingests a verified snapshot directory, which needs no DDL):
+
+```sh
+CAO_POSTGRES_URL=postgres://owner@127.0.0.1:5432/cao java -cp "$CP" org.cao.backend.canonical.CanonicalMain provision
+CAO_POSTGRES_URL=postgres://owner@127.0.0.1:5432/cao java -cp "$CP" org.cao.backend.canonical.CanonicalMain grant-runtime cao_runtime
+CAO_POSTGRES_URL=postgres://cao_runtime@127.0.0.1:5432/cao java -cp "$CP" org.cao.backend.canonical.CanonicalMain ingest ./snapshot [--force]
+```
+
+`./snapshot` holds `payload-hashes.json` and `gh-aw-logs-runs/*.jsonl` (trusted, synthetic or operator-acquired; never commit
+real data). Until a snapshot is published `/api/readiness` is 503 with `data.rebuildRequired: true`. `Main` requires the
+canonical namespace to be provisioned whenever `CAO_POSTGRES_URL` is set.
 
 Run without storage (after `verify`): `CAO_PORT=8080 java -cp "experiments/java-backend/target/cao-java-backend-0.1.0-SNAPSHOT.jar:experiments/java-backend/target/lib/*" org.cao.backend.http.Main`.
 Env: `CAO_BIND` (default `127.0.0.1`, numeric IP; non-loopback requires `CAO_ALLOW_NON_LOOPBACK=true`),

@@ -1,11 +1,12 @@
 # Implementation status
 
-Source SHA: `7cb5134de200cd5d27125613422c3ecc7abdf846` (previous slices authored at `93614994…` / `2fbe39c5…` / `a19872d3…`)
+Source SHA: `071b9b99ea68cecade26b74ef207ef7188c7f7c9` (previous slices authored at `7cb5134d…` / `93614994…` / `2fbe39c5…` / `a19872d3…`)
 Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for the policy kernel;
-`specs/server-operational-storage.md` (PostgreSQL operational adapter, `AuditLog`) for the storage slice.
+`specs/server-operational-storage.md` (PostgreSQL operational adapter, `AuditLog`) for the storage slice;
+`specs/dashboard-data.md` §§5.2, 7–9, 15–19, 30, 36, 47 and `specs/server-ingestion.md` §2.4 for the canonical ingestion slice.
 `.github/workflows/shared/*`, `server/internal/operational/**` and `server/postgres/operational-grants.sql` are comparison evidence only.
 
-## Implemented and verified (`mvn verify`: 73 tests, 0 failures, 0 skipped; baseline was 41)
+## Implemented and verified (`mvn verify`: 96 tests, 0 failures, 0 skipped; baseline was 73)
 
 | Spec reference | Behavior |
 | --- | --- |
@@ -25,15 +26,25 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 | Same — input bounds | event name/actor ≤ 1024 bytes, no NUL, outcome ∈ success/denied/failure, ≤ 64 attributes, values ≤ 4096 bytes, record ≤ 64 KiB; lone surrogates rejected |
 | Same — runtime/owner separation | `open` runs no DDL and fails closed when the namespace is unprovisioned, at another schema version, or its stored capacity config differs; `OperationalBootstrap` (owner only, `BootstrapMain`) creates the audit subset of the Go schema (append-only trigger, owner-only namespace delete guard, `cao_operational_retain_audit` SECURITY DEFINER with pinned search path, PUBLIC revoked). Tests prove a SELECT/INSERT-only runtime role cannot run DDL, UPDATE/DELETE audit rows, delete namespaces or call retention; retention deletes a contiguous oldest prefix (≤ 512, ≥ 400 days kept, newest row always kept) |
 | Same — transport | `PostgresEndpoint`: `postgres://` only, one TCP host, non-loopback requires `sslmode=verify-full` (`require`/`verify-ca`/`prefer` rejected), unknown URL parameters and Unix sockets rejected, password absent from `toString()` and errors |
-| `/api/health`, `/api/readiness` with the real store | `PostgresServiceState` probes the store on each request: connected when the namespace is provisioned and reachable; stopping the database flips `operational.connected`/`recoveryReady` to false. Data stays unavailable (503) because canonical storage is not implemented. `Main` opens `CAO_POSTGRES_URL` (namespace `CAO_OPERATIONAL_NAMESPACE`, else `CAO_DATABASE_NAMESPACE`, else `hosted-dashboard`) and exits non-zero for an insecure, invalid or unprovisioned store |
+| `/api/health`, `/api/readiness` with the real store | `PostgresServiceState` probes the store on each request: connected when the namespace is provisioned and reachable; stopping the database flips `operational.connected`/`recoveryReady` to false. Data state comes from canonical storage (next rows). `Main` opens `CAO_POSTGRES_URL` (namespace `CAO_OPERATIONAL_NAMESPACE`, else `CAO_DATABASE_NAMESPACE`, else `hosted-dashboard`) and exits non-zero for an insecure, invalid or unprovisioned store |
+| `specs/dashboard-data.md` §5.2 Go server profile, §36.1–36.2, T-FAIL-002/004 | `CanonicalSnapshot.read`: `payload-hashes.json` required, nonempty, duplicate-key-free, ≤ 4 MiB; names must be relative, forward-slash, normalized (no `..`, `/` prefix, `\`, empty segments); each hash must be 64-hex SHA-256; every manifested `gh-aw-logs-runs/*.jsonl` / `gh-aw-logs-records/*.jsonl` is hash-verified in full (symlinks and non-regular files rejected) before the snapshot is returned; at least one run shard required; `gh-aw-logs-shards/` raw JSONL rejected; only `schemaVersion` 39 is accepted (never relabeled); per-shard metadata header and record count must match; lines ≤ 16 MiB, ≤ 1 000 000 rows. A tampered shard, bad envelope or count mismatch rejects the whole snapshot and nothing is published |
+| §7–9 (REP/WF/RUN), §15.1 | `CanonicalCollection` binds `repositories`, `workflows`, `runs` to native SQL scalars (TEXT, TIMESTAMPTZ, BIGINT; no JSON/JSONB). Wrong-typed values, non-RFC 3339 instants, NUL, lone surrogates, oversize text, empty id, missing `repositoryId`/`workflowId`, `attempt` < 1 and a Run id (`github:run:…`) that does not end in its `githubRunId` are rejected rather than coerced. A `present_fields` bit string keeps an absent field distinct from an explicit `null` (RUN-005); unknown extra fields are not stored. Other collections fail explicitly as unsupported, never skipped |
+| §5.2 atomic replace, §30, T-IDB-003/T-MODEL-007, T-FAIL-005/006 | `PostgresCanonicalStore.publish`: one transaction that locks the namespace state row `FOR UPDATE`, replaces repositories/workflows/runs, enforces deferred foreign keys (Workflow→Repository, Run→Repository/Workflow) at commit and advances `revision`/`data_revision`/`evaluated_at`. Identical content revision is a no-op (`force` republishes); a broken relationship (SQLSTATE 23503) or duplicate identity (23505) rolls back and the previous dataset stays active. `state()` reads a repeatable-read read-only transaction. `evaluated_at` is the newest source timestamp in the snapshot (the Go evidence-clock rule, restricted to this subset). Run `run_at` day key is the first non-null of createdAt/startedAt/completedAt/updatedAt, else ingestion time, as in Go |
+| Same — runtime/owner separation | `CanonicalBootstrap` (owner only) creates the `cao_canonical_*` tables and registers a namespace; `open` never runs DDL and fails closed on an unprovisioned namespace or other layout; `runtime-grants.sql` (role name validated as a lowercase identifier) gives the runtime login SELECT/INSERT/DELETE on data tables and SELECT + column-level UPDATE on the state row only. Tests prove the runtime login cannot CREATE/DROP tables, delete or reset a namespace; namespaces are isolated |
+| `/api/health`, `/api/readiness` with canonical data | `PostgresServiceState(store, canonical)` derives `data.available`, `rebuildRequired` and `evaluatedAt` from the published canonical state on every call: before any publication 503 with `rebuildRequired: true`; after publication 200 with the source `evaluatedAt`; if the canonical probe fails the data is unavailable with `rebuildRequired: false` (unknown, not known-absent). `Main` opens the canonical namespace (`CAO_DATABASE_NAMESPACE`, default `hosted-dashboard`) and exits non-zero when it is unprovisioned |
+| Operator CLI | `CanonicalMain provision | grant-runtime <role> | ingest <dir> [--force]` (non-zero exit with a redacted message on invalid or unverifiable input). Smoke on numeric loopback with a packaged jar: owner provisioning → server 503 `rebuildRequired:true` → runtime-login ingest of a synthetic snapshot → server 200 with `evaluatedAt` → identical re-ingest keeps revision 1 → tampered shard exits 1 and readiness stays 200 on the prior dataset (probed with a Java HTTP client because `curl` is denied by the sandbox) |
 | Packaging (`Dockerfile`) | Non-root uid 10001, env-configured port, shutdown hook. Image NOT built (no Docker); not deployed |
 
 ## Partial
 
+- Canonical storage covers only `repositories`, `workflows` and `runs` and a subset of their fields (the columns in `CanonicalCollection`). The physical layout (`cao_canonical_*`, no daily partitions, no `cao_state` accounting/ordinal capacity bookkeeping, no `daily-run-counts`) is **not** interchangeable with the Go `schema.sql`, and no Go-provisioned database can be read. Source adapters, `inventory-sources.json`, repository memory, quality/availability metadata, retention, run bundles/deltas, checkpoints/receipts (§30, §34), cancellation and bounded-memory streaming of very large snapshots are not implemented (the snapshot is decoded in memory with a 1 000 000-row bound).
+- Normalization from raw `gh aw logs` observations (§15, conflict resolution §19, attempt convergence RUN-001) is not implemented: only already-normalized shards are read, and attempt/identity checks are structural validation, not enrichment/merging of competing observations.
+- Real TLS to a remote PostgreSQL for canonical storage is not exercised (URL validation only, shared with the operational slice).
+
 - Operational adapter covers only the `AuditLog` service and its tables. Capabilities in health/readiness remain `unsupported` because no other operational service (cache, limiter, sessions, revocations, leases, queue, quota, CLI commands) exists; the Go `Audit` capability has no field in the OpenAPI `OperationalCapabilities`.
 - Audit: no `admin.rebuild.*` lifecycle callers, no atomic audited operations, no evidence-reader/retention role provisioning (`operational-grants.sql` is only mirrored for the audit grants in tests), no `RetainAudit` Java wrapper (retention SQL is exercised directly), no connection pool (bounded per-call connections, max 4), no cancellation propagation beyond JDBC query timeouts, and the fixed default capacity config is the only accepted one.
 - Schema owner DDL is an audit-only subset of `server/internal/operational/postgres/schema.sql`; the Go store's full contract (records, cache, queues, webhook tables) is not reproduced, so a database provisioned by Go and one by Java are not interchangeable beyond the audit tables.
-- Real TLS to a remote PostgreSQL was not exercised (only URL validation); the packaged-jar smoke (BootstrapMain → Main → Java HTTP client on 127.0.0.1) used trust auth on numeric loopback and observed 503 with `operational.connected=true`; an unprovisioned namespace exited 1. A curl smoke was denied by the sandbox, so a Java client was used.
+- Real TLS to a remote PostgreSQL was not exercised (only URL validation); the packaged-jar smoke (BootstrapMain → Main → Java HTTP client on 127.0.0.1) used trust auth on numeric loopback and observed 503 with `operational.connected=true` (operational slice only, before canonical storage existed); an unprovisioned namespace exited 1. A curl smoke was denied by the sandbox, so a Java client was used.
 
 - Health/readiness: no per-client rate limiting (429), no authorized `revision`/`counts` details. curl smoke of the packaged jar was denied by the sandbox; only startup (`listening on 127.0.0.1:18080`) was observed. HTTP behavior is verified by in-process tests over real loopback sockets.
 
@@ -44,16 +55,28 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 
 Orchestrator/standalone effective records, standalone workflows and operations,
 `inventory`, `web.host`, host extensions, `target-authority`, authority envelopes,
-exact-SHA policy fetch, canonical ingestion/storage (PostgreSQL), Dashboard Language
-execution, all other HTTP routes, authentication, operational state beyond `AuditLog` (sessions, revocations, leases, queues, quota, rate limiting, CLI commands), canonical PostgreSQL adapter, container image build verification.
+exact-SHA policy fetch, canonical ingestion beyond the three-collection subset, Dashboard Language
+execution, all HTTP routes other than health/readiness (including `/api/repositories*` and `/api/workflows/*/runs`, which would read the new tables), authentication, remaining canonical collections (campaigns, domains, tools, audits, issues, …), operational state beyond `AuditLog` (sessions, revocations, leases, queues, quota, rate limiting, CLI commands), canonical PostgreSQL adapter, container image build verification.
 
 ## Blocked
 
 None. Environment note: the sandbox JDK truststore was empty and `~/.m2` unwritable, so Maven ran with a truststore built from the system CA bundle (`MAVEN_OPTS=-Djavax.net.ssl.trustStore=…`) and `-Dmaven.repo.local` under /tmp (local only). PostgreSQL server binaries (`/usr/lib/postgresql/<n>/bin` or `CAO_TEST_POSTGRES_BIN`) are required for `verify`; their absence fails the build rather than skipping.
 
+## Section-level coverage map (this and earlier slices)
+
+| Specification | Covered | Deferred |
+| --- | --- | --- |
+| `control-architecture.md` | §5, §5.4, §6.2–6.4 (worker/manual-debug), §7, App. A/B subset | §6.3 orchestrator/standalone records, inventory, web.host, target-authority, exact-SHA fetch |
+| `server-operational-storage.md` | `AuditLog` adapter | cache, limiter, sessions, revocations, leases, queue, quota |
+| `dashboard-data.md` | §5.2 (verified manifest, atomic replace, no JSON columns), §7–9, §15.1, §16 (shape check), §30/36 (partial), T-MODEL-007, T-FAIL-002/004/005/006 | §10–14 run-owned records, §17–19 provenance/conflict, §20–29 browser-only chunk/IDB sections (not applicable to the Java backend), §31 derived results, §41 retention, §43 query layer, daily-run-counts (§72.2) |
+| `server-ingestion.md` | §2.4 verified snapshot publication (subset) | §3–§13 enrollment, admission, collection, projection, cold start, gap recovery, rate limits, retention/erasure |
+| `dashboard.md`, Dashboard Language | — | all |
+| `server/spec` OpenAPI | `/api/health`, `/api/readiness` | all other routes, auth, rate limiting (429) |
+
 ## Next bounded slice
 
-Canonical PostgreSQL storage: read `server/spec/storage.tsp` and `specs/dashboard-data.md` §§ on ingestion,
-bring up a separate canonical namespace/adapter, ingest a synthetic canonical JSONL fixture through a Java ingestion
-contract, and drive `data.available`/`evaluatedAt` from the published revision. Alternatively, orchestrator/standalone
-effective records (control-architecture §6.3).
+Read-only canonical HTTP: `GET /api/repositories`, `/api/repositories/{id}`, `/api/repositories/{id}/runs` and
+`/api/workflows/{id}/runs` (`server/spec/canonical.tsp`) over the new tables in a repeatable-read transaction with
+bounded pagination, 404 for unknown ids and 503 when data is unavailable — still without authentication, so loopback-only.
+Alternatively, the first Dashboard Language query subset over the same tables, or orchestrator/standalone effective records
+(control-architecture §6.3). Authentication must precede any non-loopback exposure of these routes.
