@@ -45,6 +45,7 @@ type GatewayAPI struct {
 	revisions  map[string]map[string][]byte
 	dispatches []GatewayDispatch
 	stats      GatewayStats
+	labels     gatewayLabelState
 }
 
 func NewGatewayAPI(workflows map[string][]byte) (*GatewayAPI, error) {
@@ -112,6 +113,7 @@ func (a *GatewayAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	setRateHeaders(w, successRate(APIWindow{}, nil))
 	w.Header().Set("Content-Type", "application/json")
 	endpoint := strings.TrimPrefix(r.URL.Path, "/api/v3")
+	escaped := strings.TrimPrefix(r.URL.EscapedPath(), "/api/v3")
 	if strings.HasPrefix(endpoint, "/app/installations/") {
 		a.installation(w, r, endpoint)
 		return
@@ -140,6 +142,8 @@ func (a *GatewayAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		a.dispatch(w, r)
+	case r.Method == http.MethodDelete && strings.HasPrefix(escaped, gatewayRepositoryPath+"/issues/"):
+		a.removeLabel(w, r, token, strings.TrimPrefix(escaped, gatewayRepositoryPath+"/issues/"))
 	default:
 		writeNotFound(w)
 	}
@@ -157,11 +161,14 @@ func (a *GatewayAPI) installation(w http.ResponseWriter, r *http.Request, endpoi
 		writeNotFound(w)
 		return
 	}
-	permissions := map[string]string{"metadata": "read", "contents": "read", "actions": "read", "vulnerability_alerts": "read"}
+	permissions := map[string]string{"metadata": "read", "contents": "read", "actions": "read", "vulnerability_alerts": "read",
+		"issues": "write", "pull_requests": "write"}
 	token := gatewayReceivingToken
 	appID := 1
 	if id == "2" {
 		permissions["contents"], permissions["actions"] = "write", "write"
+		delete(permissions, "issues")
+		delete(permissions, "pull_requests")
 		token, appID = gatewayDispatchToken, 2
 	}
 	switch {
