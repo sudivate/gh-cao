@@ -351,12 +351,36 @@ function jsonListSettingProblem(path, text) {
   return { value: parsed, problem: '' };
 }
 
+/**
+ * Integer settings whose bounds `.github/workflows/shared/cao.schema.json` declares, keyed by the
+ * setting name wherever it appears. Other numbers keep the non-negative integer default. A unit
+ * test keeps these aligned with the schema.
+ * @type {Record<string, { min: number, max?: number }>}
+ */
+export const NUMBER_SETTING_CONSTRAINTS = {
+  'max-repositories': { min: 1, max: 1000 },
+  'rollout-percent': { min: 1, max: 100 },
+  'monthly-ai-credit-budget': { min: 0 },
+  'cache-ttl-seconds': { min: 30, max: 86400 }
+};
+
+/** @param {string} name @returns {{ min: number, max?: number }} */
+function numberSettingBounds(name) {
+  return NUMBER_SETTING_CONSTRAINTS[name] ?? { min: 0 };
+}
+
 /** @param {string} path @param {string} value @returns {string} */
 function textSettingProblem(path, value) {
   const constraint = TEXT_SETTING_CONSTRAINTS[path];
   if (!constraint) return '';
   const tooLong = constraint.maxLength !== undefined && value.length > constraint.maxLength;
   return !tooLong && constraint.patterns.some((pattern) => pattern.test(value)) ? '' : constraint.message;
+}
+
+/** @param {string} name */
+function numberSettingAttributes(name) {
+  const { min, max } = numberSettingBounds(name);
+  return { min, step: 1, ...(max === undefined ? {} : { max }) };
 }
 
 /** @param {string} name */
@@ -440,7 +464,7 @@ function renderSettingControl(name, value, path, onChange) {
     id,
     type: typeof value === 'number' ? 'number' : 'text',
     value: String(value ?? ''),
-    ...(typeof value === 'number' ? { min: 0 } : {}),
+    ...(typeof value === 'number' ? numberSettingAttributes(name) : {}),
     onInput: /** @param {Event} event */ (event) => {
       const input = /** @type {HTMLInputElement} */ (event.currentTarget);
       if (typeof value !== 'number') {
