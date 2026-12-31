@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "evals-answer-triage-by-repository-quality-lead",
+  "area": "evals",
+  "task": "Review eval answer distribution per workflow, then filter the observed-answers table to NO answers per repository and compare with the direct eval-observations source",
+  "persona": "ML quality lead",
+  "expected": "Chart percentages and table filter counts match the canonical eval-observations rows",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "eval task-completed, answers NO/UNKNOWN, repo-00002 and repo-00003",
+    "path": "evals chart > view toggle to table > lazy list scroll > Answer and Repository column filters, compared with direct eval-observations source",
+    "data_condition": "default synthetic data, 70 observations with mixed YES/NO/UNKNOWN"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "experiment-eval-grader-quality-engineer",
+  "status": "active",
+  "created_run_id": "52940897529",
+  "runs": [
+    {
+      "run_id": "52940897529",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-31-09-52-00",
+      "outcome": "pass",
+      "note": "chart and table filters match direct source; no blockers"
+    }
+  ]
+}
