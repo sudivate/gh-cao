@@ -3,39 +3,39 @@
   "parameters": {
     "wall_ms": [
       21200,
-      26400,
-      31000,
-      36000,
-      43500,
-      80400,
+      26537,
+      31022,
+      36145,
+      43351,
+      78077,
       99900
     ],
     "lead_ms": [
       221000,
-      240200,
-      280600,
-      328400,
-      422700,
-      585900,
+      243225,
+      284427,
+      322415,
+      399160,
+      573680,
       707800
     ],
     "tail_ms": [
       188600,
-      203900,
-      219900,
-      237000,
-      260600,
-      307200,
+      204061,
+      219681,
+      236068,
+      257767,
+      304718,
       398200
     ]
   },
   "quantiles": {
     "wall_s_p5_p25_p50_p75_p95": [
-      26.4,
+      26.5,
       31,
-      36,
-      43.5,
-      80.4
+      36.1,
+      43.4,
+      78.1
     ],
     "lead_s": [
       240,
@@ -87,20 +87,51 @@
         905,
         1150
       ]
+    },
+    "latest_window_n62_2026-12-31": {
+      "wall": [
+        27.1,
+        31.1,
+        36.5,
+        42.5,
+        52.7
+      ],
+      "lead": [
+        266,
+        294,
+        308,
+        343,
+        392
+      ],
+      "tail": [
+        206,
+        219,
+        233,
+        249,
+        266
+      ],
+      "elapsed": [
+        524,
+        560,
+        585,
+        624,
+        684
+      ]
     }
   },
   "correlations": {
     "spearman_wall_requests": 0.79,
     "spearman_lead_tail": 0.09,
     "spearman_wall_tail": 0.15,
-    "spearman_wall_lead": 0.03
+    "spearman_wall_lead": 0.03,
+    "spearman_wall_requests_2026-12-31": 0.69
   },
-  "sample_size": 207,
-  "evidence_window": "2026-12-26..2026-12-29 (4 windows pooled; latest n=40 on 2026-12-29)",
+  "sample_size": 269,
+  "evidence_window": "2026-12-26..2026-12-31 (5 windows pooled; latest n=62 on 2026-12-31)",
   "source_repositories": [
     "canonical-1"
   ],
-  "goodness_of_fit": "sim n=629: wall 26.1/31.1/35.1/43.3/79.9 vs pooled 26.4/31/36/43.5/80.4; elapsed 506/558/621/718/896",
-  "fitted_at": "2026-12-30",
-  "run_id": "52631455964"
+  "goodness_of_fit": "run 52986170443: sim n=3000 wall 26.2/31.0/36.0/43.1/78.4, lead 243/284/321/397/567, tail 204/219/236/257/305 (all within 2% of the pooled table); elapsed 507/560/615/701/868",
+  "fitted_at": "2026-12-31",
+  "run_id": "52986170443"
 }

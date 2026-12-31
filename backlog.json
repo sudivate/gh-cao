@@ -287,7 +287,7 @@
       "title": "Failed pi sessions: run duration p50 576s vs sim session wall p50 118s; proxy latency sum real p50 23.5s; refit time after failed token profile",
       "status": "in-progress",
       "priority": 1,
-      "evidence": "run 51989981074: 60 failed pi sessions; proxy span first->last request p50 143s | run 52194135366: Execute step p50 68s p95 87s (n=60) vs sim failed session wall p50 133 p95 432; after failed-run-elapsed sim run elapsed p50 671 p95 1012 vs real 585/742 -> fix session wall next | run 52352648069: real failed session wall (session.init->agent outcome) p5/p50/p95 28/37/57s on 2026-12-28 (n=53) vs sim 33/132/429; priority raised | run 52493988870: +54 failed pi attempts 2026-12-28/29 (wall p5/p50/p95 24.6/34.2/88, lead 336, tail 246, elapsed 649); implemented history_failed_timing.go (wall+lead+tail, copula rho .83 with requests); sim wall 25/35/77, elapsed 619/868; AIC now follows emitted latency (p50 1.49->0.68) | run 52631455964: +40 failed pi attempts 2026-12-29 (wall 28.6/32.3/38/46.5/91, lead p50 348, tail 237, elapsed 752); re-implemented on main (history_failed_timing.go) with 4 windows pooled; sim wall 26/31/35/43/80, elapsed 506/558/621/718/896",
+      "evidence": "run 51989981074: 60 failed pi sessions; proxy span first->last request p50 143s | run 52194135366: Execute step p50 68s p95 87s (n=60) vs sim failed session wall p50 133 p95 432; after failed-run-elapsed sim run elapsed p50 671 p95 1012 vs real 585/742 -> fix session wall next | run 52352648069: real failed session wall (session.init->agent outcome) p5/p50/p95 28/37/57s on 2026-12-28 (n=53) vs sim 33/132/429; priority raised | run 52493988870: +54 failed pi attempts 2026-12-28/29 (wall p5/p50/p95 24.6/34.2/88, lead 336, tail 246, elapsed 649); implemented history_failed_timing.go (wall+lead+tail, copula rho .83 with requests); sim wall 25/35/77, elapsed 619/868; AIC now follows emitted latency (p50 1.49->0.68) | run 52631455964: +40 failed pi attempts 2026-12-29 (wall 28.6/32.3/38/46.5/91, lead p50 348, tail 237, elapsed 752); re-implemented on main (history_failed_timing.go) with 4 windows pooled; sim wall 26/31/35/43/80, elapsed 506/558/621/718/896 | run 52986170443: +62 failed pi attempts 2026-12-31 (wall 27/31/36/43/53, lead p50 308, tail 234, elapsed 585); re-implemented on main (history_failed_timing.go); sim wall 26/31/36/43/78 lead 243/284/321/397/567 tail 204/219/236/257/305",
       "pr": "Model the session wall, lead and tail of failed run attempts"
     },
     {
@@ -323,7 +323,7 @@
       "title": "Wrap failed driver-exit sessions in the job-chain lead and tail so run elapsed matches real",
       "status": "in-progress",
       "priority": 2,
-      "evidence": "run 52194135366: 60 failed pi runs 2026-12-27; lead p50 276 tail p50 226 elapsed p50 585 vs sim 133 | run 52352648069: +53 failed pi runs 2026-12-28 (lead p50 345, tail 241, elapsed 633, session wall p50 37s); re-implemented on main | run 52493988870: re-implemented on main together with failed-run-session-wall | run 52631455964: +40 failed pi attempts 2026-12-29 (wall 28.6/32.3/38/46.5/91, lead p50 348, tail 237, elapsed 752); re-implemented on main (history_failed_timing.go) with 4 windows pooled; sim wall 26/31/35/43/80, elapsed 506/558/621/718/896",
+      "evidence": "run 52194135366: 60 failed pi runs 2026-12-27; lead p50 276 tail p50 226 elapsed p50 585 vs sim 133 | run 52352648069: +53 failed pi runs 2026-12-28 (lead p50 345, tail 241, elapsed 633, session wall p50 37s); re-implemented on main | run 52493988870: re-implemented on main together with failed-run-session-wall | run 52631455964: +40 failed pi attempts 2026-12-29 (wall 28.6/32.3/38/46.5/91, lead p50 348, tail 237, elapsed 752); re-implemented on main (history_failed_timing.go) with 4 windows pooled; sim wall 26/31/35/43/80, elapsed 506/558/621/718/896 | run 52986170443: +62 failed pi attempts 2026-12-31 (wall 27/31/36/43/53, lead p50 308, tail 234, elapsed 585); re-implemented on main (history_failed_timing.go); sim wall 26/31/36/43/78 lead 243/284/321/397/567 tail 204/219/236/257/305",
       "pr": "Model the session wall, lead and tail of failed run attempts"
     },
     {
@@ -396,6 +396,15 @@
       "status": "todo",
       "priority": 2,
       "evidence": "run 52868236166: 56 failed pi 2026-12-30, latency per later request p5/p50/p95 1.0/2.5/6.8s; session proxy sum p5/p50/p95 14.5/20.7/36.4s",
+      "pr": null
+    },
+    {
+      "id": "failed-request-count",
+      "kind": "realism",
+      "title": "Failed-session request count: sim p5/p50/p95 5/12/30 (success-shaped) vs real 10/11/15 (62 failed pi, 2026-12-31); wall-request copula now couples to it",
+      "status": "todo",
+      "priority": 2,
+      "evidence": "run 52986170443: 62 failed pi attempts, firewall.token_usage events p5/p25/p50/p75/p95 10/10/11/13/15",
       "pr": null
     }
   ],

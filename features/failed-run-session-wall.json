@@ -1,7 +1,7 @@
 {
   "id": "failed-run-session-wall",
   "outcome": "proposed",
-  "run_id": "52631455964",
+  "run_id": "52986170443",
   "history": [
     {
       "run_id": "52493988870",
@@ -12,6 +12,11 @@
       "run_id": "52631455964",
       "outcome": "proposed",
       "notes": "re-implemented on main: history_failed_timing.go (wall copula rho .8 with request rank, lead, tail, latency refit via fitLatency); before wall p50 126 elapsed 126, after 35/621; tests: determinism, quantiles within 15%, wall-request Spearman, budget invariants"
+    },
+    {
+      "run_id": "52986170443",
+      "outcome": "proposed",
+      "notes": "re-implemented on main again (earlier proposals did not reach main): history_failed_timing.go wall copula rho .78 with request rank + fitWall rescale of latency/tool/idle, lead and tail independent; 5 windows pooled n=269; before wall p50 134 elapsed 134, after 36/615; tests: determinism, quantiles within 15%, wall-request Spearman, session.result duration equals planned wall; updated 2 tests assuming failures end with session"
     }
   ]
 }

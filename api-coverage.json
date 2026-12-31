@@ -51,5 +51,5 @@
       "src": "server/internal/githubapp/webhook_gateway_role.go; webhook_gateway.go"
     }
   ],
-  "note": "run 52919074430: api-surface run (gateway app identity + workflow dispatch); not re-scanned"
+  "note": "run 52986170443: realism run (failed run timing); not re-scanned"
 }

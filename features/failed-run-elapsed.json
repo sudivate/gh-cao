@@ -1,7 +1,7 @@
 {
   "id": "failed-run-elapsed",
   "outcome": "proposed",
-  "run_id": "52352648069",
+  "run_id": "52986170443",
   "history": [
     {
       "run_id": "52194135366",
@@ -12,6 +12,11 @@
       "run_id": "52352648069",
       "outcome": "proposed",
       "notes": "re-implemented on main (earlier proposals never reached main): historyFailedRunOverhead in history_run_elapsed.go, 2-window mixture + copula; elapsed p5/p50/p95 before 33/132/429 after 541/712/1041 vs real ~530/607/800; session wall still 132s vs real 37s (failed-run-session-wall); updated 2 tests that assumed failures end with session"
+    },
+    {
+      "run_id": "52986170443",
+      "outcome": "proposed",
+      "notes": "re-implemented on main again (earlier proposals did not reach main): history_failed_timing.go wall copula rho .78 with request rank + fitWall rescale of latency/tool/idle, lead and tail independent; 5 windows pooled n=269; before wall p50 134 elapsed 134, after 36/615; tests: determinism, quantiles within 15%, wall-request Spearman, session.result duration equals planned wall; updated 2 tests assuming failures end with session"
     }
   ]
 }
