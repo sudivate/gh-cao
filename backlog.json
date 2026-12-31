@@ -357,10 +357,10 @@
       "id": "gateway-app-identity",
       "kind": "api-surface",
       "title": "Gateway fixture GET /app (App identity/permissions/events for ValidateWebhookGatewayRole) and POST actions/workflows/{id}/dispatches",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 4,
-      "evidence": "githubapp/webhook_gateway_role.go; webhook_gateway.go workflow_dispatch",
-      "pr": null
+      "evidence": "githubapp/webhook_gateway_role.go; webhook_gateway.go workflow_dispatch | run 52919074430: implemented GET /app + workflow dispatch (run-id gap lognormal n=59)",
+      "pr": "Serve GitHub App identity and workflow dispatch in the gateway simulator"
     },
     {
       "id": "pi-dominant-window",

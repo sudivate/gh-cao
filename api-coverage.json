@@ -39,11 +39,17 @@
       "src": "server/internal/githubapp/webhook_gateway_labels.go"
     },
     {
-      "endpoint": "POST /graphql discussion labels + ProjectV2 node; GET /app; POST actions/workflows/{id}/dispatches (gateway)",
+      "endpoint": "POST /graphql discussion labels + ProjectV2 node",
       "status": "missing",
-      "note": "GatewayAPI returns 404 (discussion label GraphQL still unserved) | run 52814140945: DELETE issues/{n}/labels/{name} served (simulated); discussion label GraphQL, GET /app still missing",
+      "note": "GatewayAPI returns 404 (discussion label GraphQL, ProjectV2 still unserved)",
       "src": "server/internal/githubapp/webhook_gateway_{labels,projects,role}.go"
+    },
+    {
+      "endpoint": "GET /app; POST /repos/{r}/actions/workflows/{file}/dispatches (gateway)",
+      "status": "simulated",
+      "note": "run 52919074430: GatewayAPI serves both; numeric workflow IDs unsupported (404)",
+      "src": "server/internal/githubapp/webhook_gateway_role.go; webhook_gateway.go"
     }
   ],
-  "note": "run 52868236166: realism run (failed-session usage); API coverage unchanged, not re-scanned"
+  "note": "run 52919074430: api-surface run (gateway app identity + workflow dispatch); not re-scanned"
 }

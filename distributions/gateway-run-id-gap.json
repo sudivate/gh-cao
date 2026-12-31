@@ -1,0 +1,23 @@
+{
+  "family": "lognormal",
+  "parameters": {
+    "mu": 14.223,
+    "sigma": 0.299
+  },
+  "quantiles": {
+    "p5": 1098124,
+    "p25": 1268137,
+    "p50": 1542241,
+    "p75": 1751512,
+    "p95": 2251369
+  },
+  "ks": 0.111,
+  "sample_size": 59,
+  "evidence_window": "2026-12-30..2026-12-31 (~11h)",
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "fitted_at": "2026-12-31",
+  "run_id": "52919074430",
+  "note": "gap between consecutive run IDs of one workflow; global ID rate ~2.3k/s"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "gateway-app-identity",
+  "kind": "api-surface",
+  "outcome": "proposed",
+  "history": [
+    {
+      "run_id": "52919074430",
+      "outcome": "proposed",
+      "note": "GatewayAPI serves GET /app (iss-selected App 1/2, events, permissions) and POST actions/workflows/{file}/dispatches (403 receiver, 404 unknown/numeric, 422 ref/inputs/trigger, 204 legacy vs 200 run details at 2026-03-10); run-id gaps lognormal mu 14.223 sigma 0.299 n=59 KS 0.11; tests: determinism, quantiles p50/p95 within 15%, real githubapp ValidateWebhookGatewayRole"
+    }
+  ]
+}
