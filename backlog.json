@@ -342,7 +342,7 @@
       "status": "in-progress",
       "priority": 3,
       "evidence": "githubapp/webhook_gateway_labels.go consumes it; GatewayAPI returned 404 | run 52668509895: re-implemented on main (simulator/gateway_labels.go): SeedLabels + DELETE issues/{n}/labels/{name}, receiving-role only (403 dispatch), 404 unknown item/unapplied label, 200 remaining labels, observable LabelRemovals, bounded 64 items/128 removals; receiving installation now reports issues+pull_requests write | run 52814140945: re-implemented on main (simulator/gateway_labels.go) with SeedLabels, LabelRemovals, receiving installation issues/pull_requests write, dispatch installation without; webhookgateway/githubapp/simulator tests pass",
-      "pr": "Serve issue label removal in the gateway simulator"
+      "pr": "Serve issue label removal in the gateway simulator (run 53041008048, third proposal)"
     },
     {
       "id": "gateway-discussion-labels-graphql",

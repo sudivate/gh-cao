@@ -35,7 +35,7 @@
     {
       "endpoint": "DELETE /repos/{r}/issues/{n}/labels/{name} (gateway remove_label)",
       "status": "simulated",
-      "note": "run 52668509895: GatewayAPI serves it via SeedLabels (re-proposed on main; receiving role only; 404 unapplied; 200 remaining labels)",
+      "note": "run 52668509895: GatewayAPI serves it via SeedLabels (re-proposed on main; receiving role only; 404 unapplied; 200 remaining labels) | run 53041008048: re-implemented on current main (gateway_labels.go) with GET list + SeedLabels/Labels",
       "src": "server/internal/githubapp/webhook_gateway_labels.go"
     },
     {
@@ -51,5 +51,5 @@
       "src": "server/internal/githubapp/webhook_gateway_role.go; webhook_gateway.go"
     }
   ],
-  "note": "run 52986170443: realism run (failed run timing); not re-scanned"
+  "note": "run 53041008048: api-surface run (gateway label removal); inventory not re-scanned"
 }
