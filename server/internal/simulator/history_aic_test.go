@@ -13,10 +13,11 @@ func TestHistoryProxyAICDistribution(t *testing.T) {
 	type sessionCost struct{ aic, latency int }
 	var costs []sessionCost
 	var replayed bool
-	for repo := range 4 {
+	for repo := range 6 {
 		for offset := range 1000 {
 			run := scenario.HistoricalRun(repo, offset)
-			if run.Conclusion == nil {
+			// Failed sessions have their own profile (history_failed_usage_test.go).
+			if run.Conclusion == nil || *run.Conclusion == "failure" {
 				continue
 			}
 			name := repositoryName(repo)

@@ -293,6 +293,10 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 			route.complexity, route.effort, route.latencyMs)
 	}
 	totalAIC := historySessionAIC(run, seed, workload.proxyMillis)
+	failedUsage := historyFailedUsage(run, seed, requests)
+	if failedUsage != nil {
+		totalAIC = failedUsage.totalAIC
+	}
 	var localCalls, toolSlots int
 	shortToolLoop := historyUsesShortToolCount(requests, toolMillis)
 	success := *run.Conclusion == "success"
@@ -353,13 +357,21 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 			nextAIC := int((int64(totalAIC)*int64(cumulativeWeight) + int64(workload.priceWeight/2)) / int64(workload.priceWeight))
 			aic := float64(nextAIC-allocatedAIC) / historyAICUnits
 			allocatedAIC = nextAIC
+			if failedUsage != nil {
+				aic = float64(failedUsage.requests[requestNumber-1].aic) / historyAICUnits
+			}
 			if route.routed {
 				event("firewall.model_routing", "firewall",
 					`{"schema":"model-routing/v0.28.70","stage":"request","provider":"copilot","selectedModel":"synthetic-model","selectedEffort":%q,"requestId":"%s-%d","routed":"as_selected","deviations":[],"requestedModel":"synthetic-model","requestedEffort":%q,"outcome":"completed","status":200}`,
 					route.effort, sessionID, requestNumber, route.effort)
 			}
 			cacheRead, cacheWrite, reasoning := historyCacheUsage(run, requestNumber, request.input, request.output)
-			input := request.input
+			input, output := request.input, request.output
+			if failedUsage != nil {
+				used := failedUsage.requests[requestNumber-1]
+				input, output, cacheRead, cacheWrite = used.input, used.output, used.cacheRead, used.cacheWrite
+				_, _, reasoning = historyCacheUsage(run, requestNumber, input, output)
+			}
 			if success {
 				input = freshInput[requestNumber-1]
 				if requestNumber == 1 {
@@ -371,7 +383,7 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 			}
 			event("firewall.token_usage", "firewall",
 				`{"requestId":"%s-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d,"cacheReadInputTokens":%d,"cacheCreationInputTokens":%d,"reasoningOutputTokens":%d}}`,
-				sessionID, requestNumber, request.latency, aic, input, request.output, cacheRead, cacheWrite, reasoning)
+				sessionID, requestNumber, request.latency, aic, input, output, cacheRead, cacheWrite, reasoning)
 		}
 		if code, message, warned := historySteering(run, seed, turn, slots); warned {
 			event("firewall.steering", "firewall", `{"code":"%s","status":"%s","message":%q}`, code, code, message)

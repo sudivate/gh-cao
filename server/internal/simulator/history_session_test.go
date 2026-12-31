@@ -135,10 +135,11 @@ func TestHistoryTurnAndProxyRequestCountDistributions(t *testing.T) {
 	scenario := Scenario{Seed: 17, History: &History{Days: 10, RunsPerDay: 100, AsOf: "2026-12-01T00:00:00Z"}}
 	var counts, turnCounts []int
 	var equal, distinct int
-	for repo := range 4 {
+	for repo := range 6 {
 		for offset := range 1000 {
 			run := scenario.HistoricalRun(repo, offset)
-			if run.Conclusion == nil {
+			// Failed sessions have their own profile (history_failed_usage_test.go).
+			if run.Conclusion == nil || *run.Conclusion == "failure" {
 				continue
 			}
 			content, err := historySession(repositoryName(repo), run, scenario.Seed)
