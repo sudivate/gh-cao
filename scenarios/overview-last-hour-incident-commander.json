@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-last-hour-incident-commander",
+  "area": "overview",
+  "task": "During an incident, narrow the Overview time window to 1 hour, 6 hours and 24 hours and check that the tiles agree with canonical sources",
+  "persona": "incident commander",
+  "expected": "Issues and grader tiles equal the issues and grader-observations rows inside each window; weekly rhythm unaffected by the horizon; no errors",
+  "dimensions": {
+    "time_window": "1h, 6h, 24h presets versus default one week",
+    "entity": "overview tiles, all repositories",
+    "path": "overview > data status horizon popover > time window select > tiles compared with direct issues and grader-observations sources",
+    "data_condition": "recent sparse window, issues older than 24h, grader results in last hour"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-health-tiles-engineering-director",
+  "status": "active",
+  "created_run_id": "52882771468",
+  "runs": [
+    {
+      "run_id": "52882771468",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-31-02-30-00",
+      "outcome": "expected-empty",
+      "note": "1h/6h/24h tiles match direct sources (issues 0/0/0, graders 1/1/9); repo coverage 0/3 expected"
+    }
+  ]
+}
