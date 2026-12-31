@@ -45,5 +45,5 @@
       "src": "server/internal/githubapp/webhook_gateway_{labels,projects,role}.go"
     }
   ],
-  "note": "run 52668509895: api-surface run (gateway label removal); distributions unchanged"
+  "note": "run 52868236166: realism run (failed-session usage); API coverage unchanged, not re-scanned"
 }

@@ -1,7 +1,7 @@
 {
   "id": "failed-run-workload",
   "outcome": "proposed",
-  "run_id": "52084914526",
+  "run_id": "52868236166",
   "history": [
     {
       "run_id": "51989981074",
@@ -12,6 +12,11 @@
       "run_id": "52084914526",
       "outcome": "proposed",
       "notes": "re-implemented on main: failed sessions get request-count mixture, cache chain, token-priced AIC; before AIC p95 11.0 / fresh p50 59k; after 1.57 / 3.2k; tests: determinism, chain+price invariants, quantiles"
+    },
+    {
+      "run_id": "52868236166",
+      "outcome": "proposed",
+      "notes": "re-implemented on main as history_failed_usage.go from 56 failed pi 2026-12-30 pooled with 12-27; before AIC p50 1.45/p95 10.75, out p50 22.7k -> after .72/1.09, 4.4k; success cohort tests now exclude failures"
     }
   ]
 }

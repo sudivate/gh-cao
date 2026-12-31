@@ -384,9 +384,18 @@
       "id": "failed-run-token-profile-main",
       "kind": "realism",
       "title": "Failed session tokens on main: p50 239k vs real pi 11k, tool calls p50 2 vs real 8; failed-run-workload re-implementation needed",
+      "status": "in-progress",
+      "priority": 2,
+      "evidence": "run 52631455964: sim n=629 failures vs 40 real pi failures 2026-12-29 | run 52868236166: 56 failed pi 2026-12-30; implemented on main (history_failed_usage.go); sim failed requests 8/ AIC .72/ out 4.4k vs real 7.5/.62/3.8k (before 12/1.45/22.7k)",
+      "pr": "Model the token and AI Credit profile of failed agent sessions"
+    },
+    {
+      "id": "failed-run-latency-profile",
+      "kind": "realism",
+      "title": "Failed-session proxy latency: real pi sum p50 21s (per request 1-7s, corr with output 0.98) vs sim latency still success-shaped (output-slot based); wall/elapsed unchanged by token profile",
       "status": "todo",
       "priority": 2,
-      "evidence": "run 52631455964: sim n=629 failures vs 40 real pi failures 2026-12-29",
+      "evidence": "run 52868236166: 56 failed pi 2026-12-30, latency per later request p5/p50/p95 1.0/2.5/6.8s; session proxy sum p5/p50/p95 14.5/20.7/36.4s",
       "pr": null
     }
   ],
