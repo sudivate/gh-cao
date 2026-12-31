@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-mobile-health-tiles-vp-engineering",
+  "area": "overview",
+  "task": "On a phone-sized viewport read the Overview health tiles and weekly rhythm, then use the mobile menu to reach Repositories and compare per-repository counts",
+  "persona": "VP engineering",
+  "expected": "Tiles and weekly rhythm agree with canonical sources; mobile menu navigates to Repositories whose counts agree with runs and issues sources; no errors",
+  "dimensions": {
+    "time_window": "default horizon, this week vs last week",
+    "entity": "all repositories",
+    "path": "overview at 390px > mobile menu > repositories",
+    "data_condition": "default synthetic data, mid-week so later weekdays not yet reached"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-health-tiles-engineering-director",
+  "status": "active",
+  "created_run_id": "53009176630",
+  "runs": [
+    {
+      "run_id": "53009176630",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-31-17-52-00",
+      "outcome": "pass",
+      "note": "tiles, rhythm, issue and run counts match direct sources; mobile menu works"
+    }
+  ]
+}

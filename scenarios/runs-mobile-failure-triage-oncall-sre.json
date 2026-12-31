@@ -46,6 +46,13 @@
       "evaluated_at": "2026-12-30-15-52-00",
       "outcome": "fixed",
       "note": "replay: mobile cards lacked repository again (prior fixes unmerged); added repository-coordinate to run card template details plus contract test, verified"
+    },
+    {
+      "run_id": "53009176630",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-31-17-52-00",
+      "outcome": "fixed",
+      "note": "replay: mobile cards lacked repository again (prior fixes unmerged); added repository-coordinate to run card template details plus data-view test using the real runs view, verified"
     }
   ]
 }
