@@ -23,20 +23,28 @@ The fail-closed policy/authority kernel for the control-plane subset of
   (`OperationalBootstrap` creates tables; the runtime opens pre-provisioned state only), and
   verified-TLS-or-loopback URL validation. Only audit is implemented; no other operational service exists.
 - `ApiServer`: `GET /api/health` and `GET /api/readiness` per `server/spec/generated/openapi.json`.
-  With `CAO_POSTGRES_URL` set, operational connectivity is probed live; canonical data does not
-  exist yet, so both endpoints still report 503/unavailable. Without it both report everything unavailable.
+  With `CAO_POSTGRES_URL` set, operational connectivity is probed live and data availability
+  follows the published canonical revision (503 until a snapshot is ingested). Without it both report everything unavailable.
   Other routes return 404.
+- `canonical` package: PostgreSQL adapter for the canonical snapshot (`specs/dashboard-data.md` §5.2). `CanonicalSnapshot`
+  verifies `payload-hashes.json` and every shard hash before any row is read; `PostgresCanonicalStore.ingest` atomically
+  replaces a namespace's `repositories`, `campaigns` and `workflows` rows and publishes a revision in `cao_state`
+  (previous state is preserved on failure). Anything not implemented (other collections, non-empty inventory,
+  repository memory) is rejected, never skipped. `data.available`/`evaluatedAt` in health/readiness come from the published revision.
 - `Dockerfile`: non-root, provider-neutral; no data or credentials baked in.
 
-Provision (schema owner only, once) then run (after `verify`):
+Provision (schema owner only, once), ingest a verified snapshot directory, then run (after `verify`):
 
 ```sh
 CP="experiments/java-backend/target/cao-java-backend-0.1.0-SNAPSHOT.jar:experiments/java-backend/target/lib/*"
 CAO_POSTGRES_URL=postgres://owner@127.0.0.1:5432/cao java -cp "$CP" org.cao.backend.operational.BootstrapMain
+CAO_POSTGRES_URL=postgres://owner@127.0.0.1:5432/cao java -cp "$CP" org.cao.backend.canonical.CanonicalMain bootstrap
+CAO_POSTGRES_URL=postgres://runtime@127.0.0.1:5432/cao java -cp "$CP" org.cao.backend.canonical.CanonicalMain ingest /path/to/snapshot [--force]
 CAO_POSTGRES_URL=postgres://runtime@127.0.0.1:5432/cao CAO_PORT=8080 java -cp "$CP" org.cao.backend.http.Main
 ```
 
-Runtime needs only SELECT on `cao_operational_namespaces`, `UPDATE(protected_bytes, protected_entries)` and
+Canonical runtime needs SELECT/INSERT/UPDATE on `cao_state` and SELECT/INSERT/UPDATE/DELETE on
+`repositories`, `campaigns` and `workflows` (see `server/postgres/canonical-grants.sql`). Operational runtime needs only SELECT on `cao_operational_namespaces`, `UPDATE(protected_bytes, protected_entries)` and
 SELECT/INSERT on `cao_operational_audit_events` for audit (see `server/postgres/operational-grants.sql`).
 `CAO_POSTGRES_URL` secrets belong in an Actions/secret store, never an image; a non-loopback host needs
 `sslmode=verify-full`. `CAO_OPERATIONAL_NAMESPACE` defaults to `CAO_DATABASE_NAMESPACE`, then `hosted-dashboard`.

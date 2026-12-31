@@ -1,0 +1,148 @@
+-- Generated read-only from server/internal/postgresx/schema.sql at the recorded source SHA (cao_state and the
+-- repositories/campaigns/workflows tables). Run only by the schema owner through CanonicalBootstrap.
+
+CREATE TABLE IF NOT EXISTS cao_state (
+  namespace TEXT NOT NULL,
+  revision BIGINT NOT NULL,
+  workflow_subject_revision BIGINT NOT NULL,
+  workflow_subject_digest TEXT NOT NULL,
+  data_revision TEXT NOT NULL,
+  evaluated_at TIMESTAMPTZ NOT NULL,
+  schema_version BIGINT NOT NULL,
+  capacity_revision BIGINT,
+  bundle_epoch TIMESTAMPTZ,
+  verified_snapshot TEXT,
+  PRIMARY KEY (namespace)
+);
+
+CREATE TABLE IF NOT EXISTS repositories (
+  namespace TEXT NOT NULL,
+  ordinal BIGINT NOT NULL CHECK (ordinal >= 0),
+  present_fields BIT VARYING NOT NULL,
+  id TEXT NOT NULL CHECK (id <> ''),
+  name TEXT,
+  observed_at TIMESTAMPTZ,
+  organization_link_object BOOLEAN,
+  organization_link_relation TEXT,
+  organization_link_href TEXT,
+  organization_link_label TEXT,
+  owner TEXT,
+  repository_link_object BOOLEAN,
+  repository_link_relation TEXT,
+  repository_link_href TEXT,
+  repository_link_label TEXT,
+  rollout_mode TEXT,
+  lifecycle TEXT,
+  visibility TEXT,
+
+  PRIMARY KEY (namespace, id),
+  UNIQUE (namespace, ordinal),
+  CHECK (bit_length(present_fields) = 15),
+  FOREIGN KEY (namespace) REFERENCES cao_state(namespace) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS campaigns (
+  namespace TEXT NOT NULL,
+  ordinal BIGINT NOT NULL CHECK (ordinal >= 0),
+  present_fields BIT VARYING NOT NULL,
+  ai_credit_allowance NUMERIC,
+  campaign_link_object BOOLEAN,
+  campaign_link_relation TEXT,
+  campaign_link_href TEXT,
+  campaign_link_label TEXT,
+  current_version TEXT,
+  description TEXT,
+  enabled BOOLEAN,
+  experimental BOOLEAN,
+  icon TEXT,
+  id TEXT NOT NULL CHECK (id <> ''),
+  inventory_warnings BIGINT,
+  max_repositories BIGINT,
+  min_version TEXT,
+  mode TEXT,
+  monthly_ai_credit_budget NUMERIC,
+  name TEXT,
+  observed_at TIMESTAMPTZ,
+  readme TEXT,
+  readme_path TEXT,
+  rollout_percent NUMERIC,
+  slug TEXT,
+  source_coordinate TEXT,
+  update_state TEXT,
+  version TEXT,
+  worker_count BIGINT,
+
+  PRIMARY KEY (namespace, id),
+  UNIQUE (namespace, ordinal),
+  CHECK (bit_length(present_fields) = 26),
+  FOREIGN KEY (namespace) REFERENCES cao_state(namespace) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS workflows (
+  namespace TEXT NOT NULL,
+  ordinal BIGINT NOT NULL CHECK (ordinal >= 0),
+  present_fields BIT VARYING NOT NULL,
+  admission_reason TEXT,
+  admission_status TEXT,
+  campaign_id TEXT,
+  created_at TIMESTAMPTZ,
+  external_link_object BOOLEAN,
+  external_link_relation TEXT,
+  external_link_href TEXT,
+  external_link_label TEXT,
+  gh_aw_current_version TEXT,
+  gh_aw_inventory_version TEXT,
+  gh_aw_inventory_version_observed_at TIMESTAMPTZ,
+  gh_aw_inventory_update_state TEXT,
+  gh_aw_run_version TEXT,
+  gh_aw_run_version_observed_at TIMESTAMPTZ,
+  gh_aw_run_version_run_id TEXT,
+  gh_aw_update_state TEXT,
+  gh_aw_version TEXT,
+  gh_aw_version_source TEXT,
+  github_id TEXT,
+  id TEXT NOT NULL CHECK (id <> ''),
+  inventory_ready BOOLEAN,
+  max_ai_credits NUMERIC,
+  name TEXT,
+  observed_at TIMESTAMPTZ,
+  organization_link_object BOOLEAN,
+  organization_link_relation TEXT,
+  organization_link_href TEXT,
+  organization_link_label TEXT,
+  path TEXT,
+  registry_state TEXT,
+  repository_id TEXT,
+  repository_link_object BOOLEAN,
+  repository_link_relation TEXT,
+  repository_link_href TEXT,
+  repository_link_label TEXT,
+  role TEXT,
+  rollout_mode TEXT,
+  source_coordinate TEXT,
+  source_current_version TEXT,
+  source_kind TEXT,
+  source_update_state TEXT,
+  source_version TEXT,
+  state TEXT,
+  updated_at TIMESTAMPTZ,
+  workflow_link_object BOOLEAN,
+  workflow_link_relation TEXT,
+  workflow_link_href TEXT,
+  workflow_link_label TEXT,
+
+  PRIMARY KEY (namespace, id),
+  UNIQUE (namespace, ordinal),
+  CHECK (bit_length(present_fields) = 48),
+  FOREIGN KEY (namespace) REFERENCES cao_state(namespace) ON DELETE CASCADE,
+  FOREIGN KEY (namespace, campaign_id) REFERENCES campaigns(namespace, id) DEFERRABLE INITIALLY DEFERRED,
+  CHECK (repository_id IS NOT NULL AND repository_id <> ''),
+  FOREIGN KEY (namespace, repository_id) REFERENCES repositories(namespace, id) DEFERRABLE INITIALLY DEFERRED
+);
+
+CREATE INDEX IF NOT EXISTS workflows_campaign_id ON workflows (namespace, campaign_id, ordinal);
+
+CREATE INDEX IF NOT EXISTS workflows_repository_id ON workflows (namespace, repository_id, ordinal);
+
+CREATE INDEX IF NOT EXISTS workflows_subject_page ON workflows
+  (namespace, repository_id COLLATE "C", coalesce(path,'') COLLATE "C", id COLLATE "C");

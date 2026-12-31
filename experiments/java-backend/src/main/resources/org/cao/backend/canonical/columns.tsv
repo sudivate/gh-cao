@@ -1,0 +1,89 @@
+repositories	repositories	id	id		TEXT
+repositories	repositories	name	name		TEXT
+repositories	repositories	observedAt	observed_at	timestamp	TIMESTAMPTZ
+repositories	repositories	organizationLink	organization_link_object	object	BOOLEAN
+repositories	repositories	organizationLink.relation	organization_link_relation		TEXT
+repositories	repositories	organizationLink.href	organization_link_href		TEXT
+repositories	repositories	organizationLink.label	organization_link_label		TEXT
+repositories	repositories	owner	owner		TEXT
+repositories	repositories	repositoryLink	repository_link_object	object	BOOLEAN
+repositories	repositories	repositoryLink.relation	repository_link_relation		TEXT
+repositories	repositories	repositoryLink.href	repository_link_href		TEXT
+repositories	repositories	repositoryLink.label	repository_link_label		TEXT
+repositories	repositories	rolloutMode	rollout_mode		TEXT
+repositories	repositories	lifecycle	lifecycle		TEXT
+repositories	repositories	visibility	visibility		TEXT
+campaigns	campaigns	aiCreditAllowance	ai_credit_allowance	numeric	NUMERIC
+campaigns	campaigns	campaignLink	campaign_link_object	object	BOOLEAN
+campaigns	campaigns	campaignLink.relation	campaign_link_relation		TEXT
+campaigns	campaigns	campaignLink.href	campaign_link_href		TEXT
+campaigns	campaigns	campaignLink.label	campaign_link_label		TEXT
+campaigns	campaigns	currentVersion	current_version		TEXT
+campaigns	campaigns	description	description		TEXT
+campaigns	campaigns	enabled	enabled	boolean	BOOLEAN
+campaigns	campaigns	experimental	experimental	boolean	BOOLEAN
+campaigns	campaigns	icon	icon		TEXT
+campaigns	campaigns	id	id		TEXT
+campaigns	campaigns	inventoryWarnings	inventory_warnings	numeric	BIGINT
+campaigns	campaigns	maxRepositories	max_repositories	numeric	BIGINT
+campaigns	campaigns	minVersion	min_version		TEXT
+campaigns	campaigns	mode	mode		TEXT
+campaigns	campaigns	monthlyAiCreditBudget	monthly_ai_credit_budget	numeric	NUMERIC
+campaigns	campaigns	name	name		TEXT
+campaigns	campaigns	observedAt	observed_at	timestamp	TIMESTAMPTZ
+campaigns	campaigns	readme	readme		TEXT
+campaigns	campaigns	readmePath	readme_path		TEXT
+campaigns	campaigns	rolloutPercent	rollout_percent	numeric	NUMERIC
+campaigns	campaigns	slug	slug		TEXT
+campaigns	campaigns	sourceCoordinate	source_coordinate		TEXT
+campaigns	campaigns	updateState	update_state		TEXT
+campaigns	campaigns	version	version		TEXT
+campaigns	campaigns	workerCount	worker_count	numeric	BIGINT
+workflows	workflows	admissionReason	admission_reason		TEXT
+workflows	workflows	admissionStatus	admission_status		TEXT
+workflows	workflows	campaignId	campaign_id		TEXT
+workflows	workflows	createdAt	created_at	timestamp	TIMESTAMPTZ
+workflows	workflows	externalLink	external_link_object	object	BOOLEAN
+workflows	workflows	externalLink.relation	external_link_relation		TEXT
+workflows	workflows	externalLink.href	external_link_href		TEXT
+workflows	workflows	externalLink.label	external_link_label		TEXT
+workflows	workflows	ghAwCurrentVersion	gh_aw_current_version		TEXT
+workflows	workflows	ghAwInventoryVersion	gh_aw_inventory_version		TEXT
+workflows	workflows	ghAwInventoryVersionObservedAt	gh_aw_inventory_version_observed_at	timestamp	TIMESTAMPTZ
+workflows	workflows	ghAwInventoryUpdateState	gh_aw_inventory_update_state		TEXT
+workflows	workflows	ghAwRunVersion	gh_aw_run_version		TEXT
+workflows	workflows	ghAwRunVersionObservedAt	gh_aw_run_version_observed_at	timestamp	TIMESTAMPTZ
+workflows	workflows	ghAwRunVersionRunId	gh_aw_run_version_run_id		TEXT
+workflows	workflows	ghAwUpdateState	gh_aw_update_state		TEXT
+workflows	workflows	ghAwVersion	gh_aw_version		TEXT
+workflows	workflows	ghAwVersionSource	gh_aw_version_source		TEXT
+workflows	workflows	githubId	github_id		TEXT
+workflows	workflows	id	id		TEXT
+workflows	workflows	inventoryReady	inventory_ready	boolean	BOOLEAN
+workflows	workflows	maxAiCredits	max_ai_credits	numeric	NUMERIC
+workflows	workflows	name	name		TEXT
+workflows	workflows	observedAt	observed_at	timestamp	TIMESTAMPTZ
+workflows	workflows	organizationLink	organization_link_object	object	BOOLEAN
+workflows	workflows	organizationLink.relation	organization_link_relation		TEXT
+workflows	workflows	organizationLink.href	organization_link_href		TEXT
+workflows	workflows	organizationLink.label	organization_link_label		TEXT
+workflows	workflows	path	path		TEXT
+workflows	workflows	registryState	registry_state		TEXT
+workflows	workflows	repositoryId	repository_id		TEXT
+workflows	workflows	repositoryLink	repository_link_object	object	BOOLEAN
+workflows	workflows	repositoryLink.relation	repository_link_relation		TEXT
+workflows	workflows	repositoryLink.href	repository_link_href		TEXT
+workflows	workflows	repositoryLink.label	repository_link_label		TEXT
+workflows	workflows	role	role		TEXT
+workflows	workflows	rolloutMode	rollout_mode		TEXT
+workflows	workflows	sourceCoordinate	source_coordinate		TEXT
+workflows	workflows	sourceCurrentVersion	source_current_version		TEXT
+workflows	workflows	sourceKind	source_kind		TEXT
+workflows	workflows	sourceUpdateState	source_update_state		TEXT
+workflows	workflows	sourceVersion	source_version		TEXT
+workflows	workflows	state	state		TEXT
+workflows	workflows	updatedAt	updated_at	timestamp	TIMESTAMPTZ
+workflows	workflows	workflowLink	workflow_link_object	object	BOOLEAN
+workflows	workflows	workflowLink.relation	workflow_link_relation		TEXT
+workflows	workflows	workflowLink.href	workflow_link_href		TEXT
+workflows	workflows	workflowLink.label	workflow_link_label		TEXT
