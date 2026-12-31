@@ -34,6 +34,7 @@ type GatewayDispatch struct {
 
 type GatewayStats struct {
 	TokenMints, HeadReads, WorkflowLists, WorkflowReads int
+	LabelReads, LabelRemovals                           int
 }
 
 // GatewayAPI is an opt-in, bounded GitHub fixture for one private synthetic
@@ -44,11 +45,12 @@ type GatewayAPI struct {
 	head       string
 	revisions  map[string]map[string][]byte
 	dispatches []GatewayDispatch
+	labels     map[int64][]string
 	stats      GatewayStats
 }
 
 func NewGatewayAPI(workflows map[string][]byte) (*GatewayAPI, error) {
-	api := &GatewayAPI{revisions: make(map[string]map[string][]byte)}
+	api := &GatewayAPI{revisions: make(map[string]map[string][]byte), labels: make(map[int64][]string)}
 	if err := api.Publish(strings.Repeat("a", 40), workflows); err != nil {
 		return nil, err
 	}
@@ -134,6 +136,8 @@ func (a *GatewayAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(map[string]any{"object": map[string]string{"type": "commit", "sha": a.head}})
 	case r.Method == http.MethodGet && strings.HasPrefix(endpoint, gatewayRepositoryPath+"/contents/"):
 		a.contents(w, r, strings.TrimPrefix(endpoint, gatewayRepositoryPath+"/contents/"))
+	case strings.HasPrefix(endpoint, gatewayRepositoryPath+"/issues/"):
+		a.issueLabels(w, r, token, strings.TrimPrefix(endpoint, gatewayRepositoryPath+"/issues/"))
 	case r.Method == http.MethodPost && endpoint == gatewayRepositoryPath+"/dispatches":
 		if token != gatewayDispatchToken {
 			w.WriteHeader(http.StatusForbidden)
@@ -160,6 +164,9 @@ func (a *GatewayAPI) installation(w http.ResponseWriter, r *http.Request, endpoi
 	permissions := map[string]string{"metadata": "read", "contents": "read", "actions": "read", "vulnerability_alerts": "read"}
 	token := gatewayReceivingToken
 	appID := 1
+	if id == "1" {
+		permissions["issues"], permissions["pull_requests"] = "write", "write"
+	}
 	if id == "2" {
 		permissions["contents"], permissions["actions"] = "write", "write"
 		token, appID = gatewayDispatchToken, 2
