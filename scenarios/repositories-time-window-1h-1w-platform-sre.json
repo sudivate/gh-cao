@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repositories-time-window-1h-1w-platform-sre",
+  "area": "repositories",
+  "task": "On the Repositories page step the time window from 1h to 30d and confirm per-repository run counts, failures, AIC and issue shares match canonical sources",
+  "persona": "platform SRE",
+  "expected": "Counts follow the window (whole UTC-day buckets for daily chart), table metrics and issue shares match direct runs/issues sources; no errors",
+  "dimensions": {
+    "time_window": "1h, 6h, 24h, 3d, 1w, 30d presets",
+    "entity": "all repositories, runs, issues",
+    "path": "repositories > reveal time window > presets > cards/table, compared with direct runs and issues sources",
+    "data_condition": "default synthetic data, one pull-request safe output excluded from issue share"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repository-drilldown-oncall-owner",
+  "status": "active",
+  "created_run_id": "53051336898",
+  "runs": [
+    {
+      "run_id": "53051336898",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-31-23-08-00",
+      "outcome": "pass",
+      "note": "daily counts, table runs/failures/AIC and issue shares matched sources; 1h/6h daily chart zero by design"
+    }
+  ]
+}
