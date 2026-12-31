@@ -30,6 +30,15 @@ func historyPlanSessionTiming(run HistoricalRun, seed int64, wall time.Duration)
 	if run.Conclusion == nil {
 		return times
 	}
+	if historyFailed(run) {
+		// Failed attempts have their own fitted setup before the session and
+		// handling after it. The run ends after that tail, not with the session.
+		lead, tail := historyFailedOverhead(run, seed)
+		times.start = times.start.Add(lead)
+		times.end = times.end.Add(lead)
+		times.completion = times.end.Add(tail)
+		return times
+	}
 	if *run.Conclusion != "success" {
 		// The fitted queue and overhead cohort is successful runs only. Do not
 		// model it for other conclusions; the run ends with its session.

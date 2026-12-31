@@ -254,6 +254,9 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	idle := historySessionIdle(run, seed, requests)
 	var workload historyWorkload
 	workload.draw(run, seed, rng, slots, requests, serialize)
+	if historyFailed(run) {
+		workload.fitWall(&idle, slots, requests, historyFailedWall(run, seed, requests))
+	}
 	var toolMillis int
 	for _, plan := range workload.turns[:slots] {
 		toolMillis += plan.toolDuration
