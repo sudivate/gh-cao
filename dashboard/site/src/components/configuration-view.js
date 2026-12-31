@@ -245,6 +245,19 @@ export const LIST_SETTING_CONSTRAINTS = {
   }
 };
 
+/**
+ * Integer settings whose bounds `.github/workflows/shared/cao.schema.json` declares, keyed by
+ * property name (each name is declared once with these bounds, or shared through one `$ref`).
+ * A unit test keeps these aligned with the schema.
+ * @type {Record<string, { minimum: number, maximum?: number }>}
+ */
+export const NUMBER_SETTING_CONSTRAINTS = {
+  'max-repositories': { minimum: 1, maximum: 1000 },
+  'rollout-percent': { minimum: 1, maximum: 100 },
+  'monthly-ai-credit-budget': { minimum: 0 },
+  'cache-ttl-seconds': { minimum: 30, maximum: 86400 }
+};
+
 /** @param {string} path @param {string[]} items @returns {string} */
 function listSettingProblem(path, items) {
   const constraint = LIST_SETTING_CONSTRAINTS[path];
@@ -359,6 +372,16 @@ function textSettingProblem(path, value) {
   return !tooLong && constraint.patterns.some((pattern) => pattern.test(value)) ? '' : constraint.message;
 }
 
+/** @param {string} name @returns {{ min: number, max?: number, step: number }} */
+function numberControlBounds(name) {
+  const constraint = NUMBER_SETTING_CONSTRAINTS[name];
+  return {
+    min: constraint?.minimum ?? 0,
+    ...(constraint?.maximum === undefined ? {} : { max: constraint.maximum }),
+    step: 1
+  };
+}
+
 /** @param {string} name */
 function settingLabel(name) {
   if (name === '$schema') return 'Schema';
@@ -440,7 +463,7 @@ function renderSettingControl(name, value, path, onChange) {
     id,
     type: typeof value === 'number' ? 'number' : 'text',
     value: String(value ?? ''),
-    ...(typeof value === 'number' ? { min: 0 } : {}),
+    ...(typeof value === 'number' ? numberControlBounds(name) : {}),
     onInput: /** @param {Event} event */ (event) => {
       const input = /** @type {HTMLInputElement} */ (event.currentTarget);
       if (typeof value !== 'number') {

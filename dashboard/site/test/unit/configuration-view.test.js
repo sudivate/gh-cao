@@ -940,7 +940,7 @@ describe('Configuration dashboard view', () => {
     await vi.waitFor(() => expect(copyButton.nextElementSibling?.textContent).toBe('Updated JSON copied.'));
   });
 
-  it('keeps a number below its minimum out of the draft and flags the control', () => {
+  it('keeps a number outside the schema bounds out of the draft and flags the control', () => {
     const rendered = renderConfigurationView(context({
       document: { version: 1, 'control-plane': { defaults: { 'max-repositories': 7 } } },
       raw: '',
@@ -953,10 +953,13 @@ describe('Configuration dashboard view', () => {
       rendered.querySelector('#configuration-control-plane-defaults-max-repositories')
     );
     if (!(input instanceof HTMLInputElement)) throw new Error('number setting did not render');
-    input.value = '-5';
-    input.dispatchEvent(new Event('input'));
-    expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(rendered.querySelector('.configuration-edit-status')?.textContent).toBe('No changes');
+    expect([input.min, input.max, input.step]).toEqual(['1', '1000', '1']);
+    for (const rejected of ['-5', '0', '1001', '99999', '2.5']) {
+      input.value = rejected;
+      input.dispatchEvent(new Event('input'));
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      expect(rendered.querySelector('.configuration-edit-status')?.textContent).toBe('No changes');
+    }
 
     input.value = '9';
     input.dispatchEvent(new Event('input'));
@@ -1086,6 +1089,46 @@ describe('Configuration dashboard view', () => {
     expect(source).toContain(`const REGISTRY_KEYS = [${Object.keys(properties).map((key) => `'${key}'`).join(', ')}];`);
     expect(schema.$defs.repository.pattern.replaceAll('\\/', '/')).toBe('^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$');
     expect(schema.$defs.marketplace.properties.registries.maxItems).toBe(32);
+  });
+
+  it('keeps number setting constraints aligned with the published policy schema', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const { NUMBER_SETTING_CONSTRAINTS } = await import('../../src/components/configuration-view.js');
+    const schema = JSON.parse(readFileSync(resolve(process.cwd(), '../../.github/workflows/shared/cao.schema.json'), 'utf8'));
+    const { $defs } = schema;
+    const bounds = (/** @type {{ minimum: number, maximum?: number }} */ definition) => ({
+      minimum: definition.minimum,
+      ...(definition.maximum === undefined ? {} : { maximum: definition.maximum })
+    });
+    expect(NUMBER_SETTING_CONSTRAINTS['max-repositories']).toEqual(bounds($defs.maxRepositories));
+    expect(NUMBER_SETTING_CONSTRAINTS['rollout-percent']).toEqual(bounds($defs.rolloutPercent));
+    expect(NUMBER_SETTING_CONSTRAINTS['monthly-ai-credit-budget']).toEqual(bounds($defs.monthlyAiCreditBudget));
+    expect(NUMBER_SETTING_CONSTRAINTS['cache-ttl-seconds'])
+      .toEqual(bounds($defs.marketplace.properties['cache-ttl-seconds']));
+  });
+
+  it('keeps the marketplace cache TTL within the schema bounds', () => {
+    const rendered = renderConfigurationView(context({
+      document: { version: 1, 'control-plane': { marketplace: { 'cache-ttl-seconds': 300, registries: [] } } },
+      raw: '',
+      diagnostics: []
+    }));
+    if (!rendered) throw new Error('configuration view did not render');
+    document.body.append(rendered);
+
+    const input = /** @type {HTMLInputElement} */ (rendered.querySelector('#configuration-control-plane-marketplace-cache-ttl-seconds'));
+    for (const rejected of ['5', '29', '86401']) {
+      input.value = rejected;
+      input.dispatchEvent(new Event('input'));
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      expect(rendered.querySelector('.configuration-edit-status')?.textContent).toBe('No changes');
+    }
+    input.value = '5000';
+    input.dispatchEvent(new Event('input'));
+    expect(input.hasAttribute('aria-invalid')).toBe(false);
+    expect(rendered.querySelector('.configuration-edit-status')?.textContent).toBe('Modified locally');
+    rendered.remove();
   });
 
   it('keeps list setting constraints aligned with the published policy schema', async () => {
