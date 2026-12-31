@@ -30,6 +30,10 @@ type GatewayDispatch struct {
 	EventType  string
 	Payload    json.RawMessage
 	APIVersion string
+	// Workflow, Ref and RunID are set only for workflow_dispatch requests.
+	Workflow string
+	Ref      string
+	RunID    int64
 }
 
 type GatewayStats struct {
@@ -45,6 +49,7 @@ type GatewayAPI struct {
 	revisions  map[string]map[string][]byte
 	dispatches []GatewayDispatch
 	stats      GatewayStats
+	runs       gatewayRunSequence
 }
 
 func NewGatewayAPI(workflows map[string][]byte) (*GatewayAPI, error) {
@@ -112,6 +117,10 @@ func (a *GatewayAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	setRateHeaders(w, successRate(APIWindow{}, nil))
 	w.Header().Set("Content-Type", "application/json")
 	endpoint := strings.TrimPrefix(r.URL.Path, "/api/v3")
+	if endpoint == "/app" {
+		a.app(w, r)
+		return
+	}
 	if strings.HasPrefix(endpoint, "/app/installations/") {
 		a.installation(w, r, endpoint)
 		return
@@ -140,6 +149,13 @@ func (a *GatewayAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		a.dispatch(w, r)
+	case r.Method == http.MethodPost && strings.HasPrefix(endpoint, gatewayRepositoryPath+"/actions/workflows/") &&
+		strings.HasSuffix(endpoint, "/dispatches"):
+		if token != gatewayDispatchToken {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		a.workflowDispatch(w, r, strings.TrimSuffix(strings.TrimPrefix(endpoint, gatewayRepositoryPath+"/actions/workflows/"), "/dispatches"))
 	default:
 		writeNotFound(w)
 	}
@@ -157,13 +173,12 @@ func (a *GatewayAPI) installation(w http.ResponseWriter, r *http.Request, endpoi
 		writeNotFound(w)
 		return
 	}
-	permissions := map[string]string{"metadata": "read", "contents": "read", "actions": "read", "vulnerability_alerts": "read"}
-	token := gatewayReceivingToken
 	appID := 1
+	token := gatewayReceivingToken
 	if id == "2" {
-		permissions["contents"], permissions["actions"] = "write", "write"
 		token, appID = gatewayDispatchToken, 2
 	}
+	permissions := gatewayAppPermissions(appID)
 	switch {
 	case mint && r.Method == http.MethodPost:
 		var request struct {
