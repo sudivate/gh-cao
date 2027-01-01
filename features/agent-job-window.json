@@ -1,18 +1,8 @@
 {
   "id": "agent-job-window",
   "outcome": "proposed",
-  "run_id": "52735454567",
+  "run_id": "53074393533",
   "history": [
-    {
-      "run_id": "51473673488",
-      "outcome": "proposed",
-      "notes": "window only, no steps; sim job wall p50 259s vs real copilot 400s (session wall gap tracked in copilot-exec-wall)"
-    },
-    {
-      "run_id": "51604745061",
-      "outcome": "proposed",
-      "notes": "re-implemented on current main; non-success runs compress lead/teardown to 0 (job-steps-lead-nonsuccess); sim job wall p95 610 vs real 1124 (copilot-exec-wall)"
-    },
     {
       "run_id": "51660462815",
       "outcome": "proposed",
@@ -27,6 +17,11 @@
       "run_id": "52735454567",
       "outcome": "proposed",
       "notes": "re-implemented on main (checkout has no history_job_window.go): history_job_window.go + history_jobs.go; queue/setup via copula rho .43, teardown independent; compress to run lifetime and before issue delivery (2% compressed); sim success wall p50/p95 248/578 vs real copilot 345/729 n=9 (session wall gap: copilot-exec-wall)"
+    },
+    {
+      "run_id": "53074393533",
+      "outcome": "proposed",
+      "notes": "re-implemented on main again (history_job_window.go + history_jobs.go, separate PCG stream, copula rho .44); created-lead p50 141s vs real ~137s; new window is pi-dominated (pi-engine-window-cohort)"
     }
   ]
 }

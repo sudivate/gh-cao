@@ -52,13 +52,14 @@
   "goodness_of_fit": "sim queue/setup/teardown p50,p95 within 15% (test, n=6000)",
   "pi_cohort_p50_s": {
     "queue": 2,
-    "setup": 57,
-    "teardown": 11,
-    "n": 155,
-    "note": "2026-12-29/30 +51"
+    "setup": 60,
+    "teardown": 12,
+    "exec": 66,
+    "n": 213,
+    "note": "2026-12-29/30 n=155 + 2026-12-31 n=58"
   },
   "fitted_at": "2026-12-30",
-  "run_id": "52735454567",
+  "run_id": "53074393533",
   "copilot_real_job_wall_s_p5_p50_p95": [
     155,
     400,
@@ -76,19 +77,24 @@
       19
     ],
     "setup": [
-      64.1,
-      81.9,
-      100.7
+      63,
+      82,
+      100
     ],
     "teardown": [
-      9.7,
-      14.5,
-      18.4
+      0,
+      14,
+      18
     ],
     "job_wall_success": [
-      130,
-      260,
-      609
+      136,
+      267,
+      605
+    ],
+    "run_start_to_job_created": [
+      73,
+      141,
+      234
     ]
   },
   "real_new_window_copilot_job_wall_s_p5_p50_p95": [
@@ -114,5 +120,16 @@
       248,
       578
     ]
-  }
+  },
+  "copilot_2026_12_31": {
+    "n": 3,
+    "queue_p50_s": 2,
+    "setup_p50_s": 99,
+    "teardown_p50_s": 13
+  },
+  "pi_2026_12_31_wall_s_p5_p50_p95": [
+    120,
+    142,
+    181
+  ]
 }

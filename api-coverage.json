@@ -5,7 +5,7 @@
     {
       "endpoint": "GET /repos/{r}/actions/runs/{id}/attempts/{n}/jobs",
       "status": "partial",
-      "note": "run 52429557420: agent job carries workflow_name, head_branch, run_url, url, html_url, check_run_url, node_id, labels, runner_id/name/group; main still serves a single zero-duration agent job without steps[]/non-agent jobs | run 52735454567: agent job created/started/completed now wrap the session (queue/setup/teardown)",
+      "note": "run 52429557420: agent job carries workflow_name, head_branch, run_url, url, html_url, check_run_url, node_id, labels, runner_id/name/group; main still serves a single zero-duration agent job without steps[]/non-agent jobs | run 52735454567: agent job created/started/completed now wrap the session (queue/setup/teardown) | run 53074393533: agent job created/started/completed wrap the session again (re-proposed)",
       "src": "server/internal/collectnative/jobs.go"
     },
     {
@@ -51,5 +51,5 @@
       "src": "server/internal/githubapp/webhook_gateway_role.go; webhook_gateway.go"
     }
   ],
-  "note": "run 53041008048: api-surface run (gateway label removal); inventory not re-scanned"
+  "note": "run 53074393533: realism run (agent job window); inventory not re-scanned"
 }
