@@ -82,18 +82,25 @@ public final class PolicyResolver {
     }
 
     /** Owners default to the control repository owner; owner and repository lists are cumulative. */
-    static void validateScope(ControlPolicy.Scope scope, String controlRepository, String target) {
+    public static void validateScope(ControlPolicy.Scope scope, String controlRepository, String target) {
+        validateOwner(scope, controlRepository, target, "target_repo");
         String normalized = target.toLowerCase(Locale.ROOT);
+        if (!scope.repositories().isEmpty()
+                && scope.repositories().stream().noneMatch(candidate -> candidate.equalsIgnoreCase(normalized))) {
+            throw new PolicyException("target_repo is not allowed");
+        }
+    }
+
+    /** Owner-only check used for destinations that are not enrolled targets. */
+    public static void validateOwner(ControlPolicy.Scope scope, String controlRepository, String repository,
+            String label) {
+        String normalized = repository.toLowerCase(Locale.ROOT);
         String owner = normalized.substring(0, normalized.indexOf('/'));
         List<String> owners = scope.owners().isEmpty()
                 ? List.of(controlRepository.substring(0, controlRepository.indexOf('/')))
                 : scope.owners();
         if (owners.stream().noneMatch(candidate -> candidate.equalsIgnoreCase(owner))) {
-            throw new PolicyException("target_repo owner is outside control-plane.scope.allowed-owners");
-        }
-        if (!scope.repositories().isEmpty()
-                && scope.repositories().stream().noneMatch(candidate -> candidate.equalsIgnoreCase(normalized))) {
-            throw new PolicyException("target_repo is not allowed");
+            throw new PolicyException(label + " owner is outside control-plane.scope.allowed-owners");
         }
     }
 

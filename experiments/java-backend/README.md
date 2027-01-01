@@ -17,6 +17,10 @@ The fail-closed policy/authority kernel for the control-plane subset of
   default, exact-target and worker-ceiling narrowing, and narrowing-only dispatch
   requests (widening throws `PolicyException`; expected denials return stable reasons).
 
+- `inventory` package: deterministic cell/batch partition of a caller-supplied repository inventory
+  (`InventoryPartition`, digest identical to the reference `inventoryDigest`), rollout/dispatch caps
+  (`RolloutCaps`) and the orchestrator effective record (`OrchestratorRecord`, §6.3/CAO-EXE-001). Pure
+  computation over evidence; it discovers nothing, holds no credentials and dispatches nothing.
 - `operational` package: PostgreSQL adapter for the operational `AuditLog`
   (`specs/server-operational-storage.md`): tamper-evident SHA-256 hash chain compatible with the Go
   canonical record bytes, anchors, namespace isolation, runtime-versus-owner separation

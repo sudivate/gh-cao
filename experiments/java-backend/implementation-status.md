@@ -1,11 +1,11 @@
 # Implementation status
 
-Source SHA: `7cb5134de200cd5d27125613422c3ecc7abdf846` (previous slices authored at `93614994…` / `2fbe39c5…` / `a19872d3…`)
-Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for the policy kernel;
+Source SHA: `071b9b99ea68cecade26b74ef207ef7188c7f7c9` (previous slices authored at `7cb5134d…` / `93614994…` / `2fbe39c5…` / `a19872d3…`)
+Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for the policy kernel and this run's orchestrator slice (§5.3 inventory, §6.3 orchestrator record, CAO-EXE-001);
 `specs/server-operational-storage.md` (PostgreSQL operational adapter, `AuditLog`) for the storage slice.
 `.github/workflows/shared/*`, `server/internal/operational/**` and `server/postgres/operational-grants.sql` are comparison evidence only.
 
-## Implemented and verified (`mvn verify`: 73 tests, 0 failures, 0 skipped; baseline was 41)
+## Implemented and verified (`mvn verify`: 90 tests, 0 failures, 0 skipped; baseline at this SHA was 73)
 
 | Spec reference | Behavior |
 | --- | --- |
@@ -18,6 +18,7 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 | §6.4, T-RES-004/005 | `WorkerRevalidator`: current policy intersected with the parent `DispatchEnvelope`; narrowing/revocation honored, broadening never widens; identity/target mismatch fatal |
 | §6.3, T-RES-006/007 (worker only) | `EffectiveRecord`: worker/denial record with status, reason, identity, mode, repo, workflow SHA, policy digest, schema version, time, envelope |
 | CAO-EXE-004, §6.3, T-EXE-002..005 (evidence-model level) | `ManualDebugAdmission`: single-run debug worker admitted only for `workflow_dispatch`, human non-bot actor equal to triggering actor, write/maintain/admin permission, matching target/output repos, `debug` event mode, no dispatcher correlation inputs; policy resolution (identity, enablement, scope, limits) still applies; record carries `launch_kind: manual-debug`, `debug_actor`, `safe_outputs_staged: true`, empty correlation fields, no envelope, empty candidate/worker lists. Missing evidence fails closed. Expected denials return a plain denial record |
+| §5.3 `inventory`, §6.3 orchestrator record, CAO-EXE-001 (evidence-model level) | `PolicyParser` accepts `control-plane.inventory` (`max-scan-repositories` 1..100000, `cell-count` 1..1000, `cell-index` < `cell-count`, `batch-size` 1..100000, `batch-index` ≥ 0; unknown keys/non-integers rejected; schema defaults 1000/1/0/100000/0). `InventoryPartition`: de-duplicates by repository id, orders by id, selects cell `id % cell-count == cell-index`, slices the batch, rejects `batch-index` ≥ batch count, and produces `inventory_version` = `sha256:` over ECMAScript-`JSON.stringify` lines (`JsJson`) and `batch_id`; asserted equal to vectors produced by running copies of the reference `inventoryDigest`/`createInventory` on synthetic data (incl. quote/backslash/control/U+2028/emoji/null fields, duplicate ids, mixed case). `RolloutCaps`: min(policy cap, ceil(candidates × rollout%) ≥ 1, dispatch cap) with zero for no candidates/no eligible worker, matching reference arithmetic vectors. `OrchestratorRecord.build`: resolves policy (denials yield an empty record; widening/`debug` throw), requires caller-supplied inventory evidence that is within `max-scan-repositories`, within owner/repository scope and (when `allowed-repositories` is set) covers every enrolled repository, validates the review destination (control repository, or evidenced-private within allowed owners; live not target-bound), computes worker eligibility with the reference skip reasons, per-candidate `safe_output_mode` (exact-target override, narrowed by request) and emits the §6.3 orchestrator fields. No discovery, credentials, network or dispatch |
 | §7, Appendix B | `campaign-undeclared`, `campaign-disabled`, `worker-disabled` denials; unknown worker fatal; policy SHA-256 digest recorded |
 | `server/spec/generated/openapi.json` `/api/health`, `/api/readiness` | JDK `HttpServer` on numeric loopback (non-loopback needs `CAO_ALLOW_NON_LOOPBACK=true`); HealthResponse/ReadinessResponse/OperationalState/DataState shapes; 503 when operational store or canonical data is missing (always today: `ServiceState.unconfigured()`); all capabilities `unsupported`; 404/405 otherwise; `Cache-Control: no-store`; 503 once shutdown begins; env config validation |
 | `specs/server-operational-storage.md` — PostgreSQL operational adapter, `AuditLog` | `PostgresOperationalStore` implements the audit service over real PostgreSQL (tested against a disposable loopback PostgreSQL 18 started by the tests, never skipped): append serializes on the locked `cao_operational_namespaces` row, gap-free per-namespace sequence, database `clock_timestamp()` truncated to ms, `hash = SHA-256(prev_hash ‖ record)` over the stored canonical record; `list` (filter by event/actor/after-sequence, limit ≤ 1000); `verify` (repeatable-read read-only) detects edits, gaps, broken chain, indexed-column divergence, anchor mismatch and head truncation; anchors before the retained window count as expired |
@@ -30,6 +31,9 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 
 ## Partial
 
+- Orchestrator record: fields follow §6.3 and the reference `control.mjs` shape, not a checked JSON Schema; repository archive/disabled filtering for orchestrators is not applied (the reference keeps them as candidates); the reference's `organization` listing fallbacks (`orgs/` then `users/`), live `GET` of the review destination, workflow listing and API-capacity checks are caller duties not implemented here; the record is not written to `control-precompute.json`; `orchestrator_credits`/monthly budget fields are omitted (deprecated).
+- The reference orders ties with `localeCompare` on `full_name`; Java relies on unique ids (duplicate ids collapse), so equal-id tie-breaking is not reproduced.
+
 - Operational adapter covers only the `AuditLog` service and its tables. Capabilities in health/readiness remain `unsupported` because no other operational service (cache, limiter, sessions, revocations, leases, queue, quota, CLI commands) exists; the Go `Audit` capability has no field in the OpenAPI `OperationalCapabilities`.
 - Audit: no `admin.rebuild.*` lifecycle callers, no atomic audited operations, no evidence-reader/retention role provisioning (`operational-grants.sql` is only mirrored for the audit grants in tests), no `RetainAudit` Java wrapper (retention SQL is exercised directly), no connection pool (bounded per-call connections, max 4), no cancellation propagation beyond JDBC query timeouts, and the fixed default capacity config is the only accepted one.
 - Schema owner DDL is an audit-only subset of `server/internal/operational/postgres/schema.sql`; the Go store's full contract (records, cache, queues, webhook tables) is not reproduced, so a database provisioned by Go and one by Java are not interchangeable beyond the audit tables.
@@ -40,10 +44,20 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 - Debug mode: admission logic takes caller-supplied `ManualDebugEvidence`; nothing yet reads the authoritative GitHub event or checks permission live (T-RES-008 recheck at precompute is the caller's duty), and gh-aw staging (T-GHA-004) is out of scope. Ordinary `PolicyResolver` still rejects `debug`; persistent debug policy stays invalid.
 - Policy schema: only `scope`, `defaults`, `campaigns` (mode, caps, targets, workers). Not a full JSON Schema validation.
 
+## Coverage map (`specs/control-architecture.md`)
+
+| Section | State |
+| --- | --- |
+| §4.4 CAO-EXE-001..004 | orchestrator record (evidence-level), worker revalidation, manual-debug admission (evidence-level); dispatch itself not implemented |
+| §4.5 standalone, §4.6 direct operations/envelopes | not implemented |
+| §5.1–5.4 configuration | campaigns, scope, defaults, `inventory`; `web`, `workflows`, `operations`, `publishing`, `target-authority` deferred |
+| §6.1–6.4 resolution | worker and orchestrator records; exact-SHA fetch and `control-precompute.json` writing deferred |
+| §7, §8.2 | T-CFG-001..005, T-ARC-001/003, T-EXE-002..005, T-RES-002..007 covered at the library level; T-GHA-*, T-SEC-001, T-RES-001/008 out of scope |
+
 ## Not implemented
 
-Orchestrator/standalone effective records, standalone workflows and operations,
-`inventory`, `web.host`, host extensions, `target-authority`, authority envelopes,
+Standalone effective records, standalone workflows and operations,
+`web.host`, host extensions, `target-authority`, authority envelopes,
 exact-SHA policy fetch, canonical ingestion/storage (PostgreSQL), Dashboard Language
 execution, all other HTTP routes, authentication, operational state beyond `AuditLog` (sessions, revocations, leases, queues, quota, rate limiting, CLI commands), canonical PostgreSQL adapter, container image build verification.
 
@@ -53,7 +67,7 @@ None. Environment note: the sandbox JDK truststore was empty and `~/.m2` unwrita
 
 ## Next bounded slice
 
-Canonical PostgreSQL storage: read `server/spec/storage.tsp` and `specs/dashboard-data.md` §§ on ingestion,
+Primary: canonical PostgreSQL storage: read `server/spec/storage.tsp` and `specs/dashboard-data.md` §§ on ingestion,
 bring up a separate canonical namespace/adapter, ingest a synthetic canonical JSONL fixture through a Java ingestion
-contract, and drive `data.available`/`evaluatedAt` from the published revision. Alternatively, orchestrator/standalone
-effective records (control-architecture §6.3).
+contract, and drive `data.available`/`evaluatedAt` from the published revision. Alternatively, standalone effective records
+(control-architecture §4.5/§6.3), which can reuse `InventoryPartition`/`RolloutCaps`.
