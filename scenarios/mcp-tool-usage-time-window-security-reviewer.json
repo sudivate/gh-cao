@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "mcp-tool-usage-time-window-security-reviewer",
+  "area": "mcps",
+  "task": "Check MCP tool usage across time window presets and confirm totals match the tools source",
+  "persona": "Security reviewer",
+  "expected": "Top MCP tools chart and table totals follow the selected window and match direct tools source counts for github MCP calls",
+  "dimensions": {
+    "time_window": "1h, 6h, 24h, 3d, 1w, 30d presets",
+    "entity": "all repositories, github MCP tools",
+    "path": "mcps > data status > window select > presets, compared with direct tools source (mcp-server=github)",
+    "data_condition": "default synthetic data, backfill still collecting, two github MCP tools"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "mcp-tool-usage-security-reviewer",
+  "status": "active",
+  "created_run_id": "53141623303",
+  "runs": [
+    {
+      "run_id": "53141623303",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2027-01-01-13-07-00",
+      "outcome": "pass",
+      "note": "totals matched source at 1h/24h/3d; grows consistently during backfill"
+    }
+  ]
+}

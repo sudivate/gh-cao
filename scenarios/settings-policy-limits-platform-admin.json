@@ -53,6 +53,13 @@
       "evaluated_at": "2026-12-31-09-52-00",
       "outcome": "fixed",
       "note": "replay: min=0/no max again; added NUMBER_SETTING_CONSTRAINTS for max-repositories, rollout-percent, monthly-ai-credit-budget, cache-ttl-seconds + step=1; 0/99999/5 flagged, 50/5000 accepted"
+    },
+    {
+      "run_id": "53141623303",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2027-01-01-13-07-00",
+      "outcome": "fixed",
+      "note": "replay: min=0/no max again; added NUMBER_SETTING_CONSTRAINTS for all schema-bounded integers + step=1; 0/99999/1001/5(ttl) flagged, 5/50/2000 accepted"
     }
   ]
 }
