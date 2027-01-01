@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "maintenance-workflows-disable-command-platform-ops",
+  "area": "maintenance-workflows",
+  "task": "On Maintenance > Workflows select a workflow and open each row's Disable approval to confirm the command targets the exact workflow file and repository",
+  "persona": "platform operations engineer",
+  "expected": "Each Disable approval shows `gh aw disable <exact file> --repo <its own repository>` even when three repositories share one workflow file name; selection shows a count and Update stays disabled without version evidence",
+  "dimensions": {
+    "time_window": "not applicable (inventory)",
+    "entity": "all six maintenance workflows across three repositories",
+    "path": "maintenance-workflows > select row > per-row Disable approval dialog > Cancel",
+    "data_condition": "default synthetic data, shared workflow file name across repositories, unknown source versions"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "maintenance-update-planner-platform-ops",
+  "status": "active",
+  "created_run_id": "53198342668",
+  "runs": [
+    {
+      "run_id": "53198342668",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2027-01-01-21-15-00",
+      "outcome": "expected-empty",
+      "note": "all six disable commands named the correct repository; Update disabled due to unknown source versions (documented missing evidence)"
+    }
+  ]
+}
