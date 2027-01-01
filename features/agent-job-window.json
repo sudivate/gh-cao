@@ -1,7 +1,7 @@
 {
   "id": "agent-job-window",
   "outcome": "proposed",
-  "run_id": "53074393533",
+  "run_id": "53179623112",
   "history": [
     {
       "run_id": "51660462815",
@@ -22,6 +22,11 @@
       "run_id": "53074393533",
       "outcome": "proposed",
       "notes": "re-implemented on main again (history_job_window.go + history_jobs.go, separate PCG stream, copula rho .44); created-lead p50 141s vs real ~137s; new window is pi-dominated (pi-engine-window-cohort)"
+    },
+    {
+      "run_id": "53179623112",
+      "outcome": "proposed",
+      "notes": "re-implemented on main (history_job_window.go + history_jobs.go); table unchanged (copilot 100 jobs), copula rho .43; window clamps to run start/issue clock/completion; tests: quantiles p50/p95 within 15% n=6000, correlation, determinism, bounds; new window is pi failures only (pi-job-window)"
     }
   ]
 }

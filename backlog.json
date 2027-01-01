@@ -169,7 +169,7 @@
       "title": "Pi cohort job window: queue p50 3s, setup p50 64s, teardown 13s (copilot 7/80/16); 14 pi jobs",
       "status": "todo",
       "priority": 3,
-      "evidence": "87 pi agent jobs; 60 more 2026-12-24 (PR Sous Chef cohort): queue p50 2s(1/3), setup 60s(49/71), teardown 11s(9/17), job wall p50 125s",
+      "evidence": "87 pi agent jobs; 60 more 2026-12-24 (PR Sous Chef cohort): queue p50 2s(1/3), setup 60s(49/71), teardown 11s(9/17), job wall p50 125s | run 53179623112: 62 pi agent jobs 2027-01-01 (60 failed runs, jobs all success): queue 1/2/3, setup 50/60/71, teardown 9/11/16 (p5/p50/p95), created lead after run start p5/p50/p95 176/200/254s",
       "pr": null
     },
     {
