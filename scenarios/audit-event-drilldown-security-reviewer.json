@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "audit-event-drilldown-security-reviewer",
+  "area": "audit",
+  "task": "Drill into an audit event and find the runs carrying it, via campaign insights and the audit event route",
+  "persona": "Security reviewer",
+  "expected": "Audit insights status counts and related runs match the audits source; empty campaign audit list is explained",
+  "dimensions": {
+    "time_window": "default horizon",
+    "entity": "audit event summary, campaign build-health",
+    "path": "campaigns > campaign insights > audit events > audit-insights > runs tab > audit-runs, compared with direct audits source",
+    "data_condition": "default synthetic data, campaigns disabled with no runs, 84 unavailable audit-summary observations"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "steering-warnings-cao-operator",
+  "status": "active",
+  "created_run_id": "53084672891",
+  "runs": [
+    {
+      "run_id": "53084672891",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2027-01-01-04-10-00",
+      "outcome": "expected-empty",
+      "note": "campaign audit list empty (no campaign runs); direct route shows 84 observations matching source"
+    }
+  ]
+}
