@@ -245,6 +245,33 @@ export const LIST_SETTING_CONSTRAINTS = {
   }
 };
 
+/**
+ * Integer settings whose bounds `.github/workflows/shared/cao.schema.json` declares. Each entry
+ * matches a policy path and carries the schema `minimum` and optional `maximum`, so the number
+ * control rejects values the policy schema rejects. A unit test keeps these aligned with the schema.
+ * @type {{ pattern: RegExp, minimum: number, maximum?: number }[]}
+ */
+export const NUMBER_SETTING_CONSTRAINTS = [
+  { pattern: /^control-plane\.(defaults|campaigns\.[^.]+|workflows\.[^.]+|operations\.[^.]+)\.max-repositories$/, minimum: 1, maximum: 1000 },
+  { pattern: /^control-plane\.(defaults|campaigns\.[^.]+|workflows\.[^.]+)\.rollout-percent$/, minimum: 1, maximum: 100 },
+  { pattern: /^control-plane\.(defaults|campaigns\.[^.]+|workflows\.[^.]+)\.monthly-ai-credit-budget$/, minimum: 0 },
+  { pattern: /^control-plane\.campaigns\.[^.]+\.workflow-values\.\d+\.api-requests$/, minimum: 1, maximum: 1000 },
+  { pattern: /^control-plane\.marketplace\.cache-ttl-seconds$/, minimum: 30, maximum: 86400 },
+  { pattern: /^control-plane\.web\.host\.target\.replicas$/, minimum: 1 }
+];
+
+/** @param {string} path @returns {{ minimum: number, maximum?: number }} */
+function numberSettingBounds(path) {
+  const constraint = NUMBER_SETTING_CONSTRAINTS.find((candidate) => candidate.pattern.test(path));
+  return constraint ?? { minimum: 0 };
+}
+
+/** @param {string} path @returns {{ min: number, max?: number, step: number }} */
+function numberControlAttributes(path) {
+  const { minimum, maximum } = numberSettingBounds(path);
+  return { min: minimum, ...(maximum === undefined ? {} : { max: maximum }), step: 1 };
+}
+
 /** @param {string} path @param {string[]} items @returns {string} */
 function listSettingProblem(path, items) {
   const constraint = LIST_SETTING_CONSTRAINTS[path];
@@ -440,7 +467,7 @@ function renderSettingControl(name, value, path, onChange) {
     id,
     type: typeof value === 'number' ? 'number' : 'text',
     value: String(value ?? ''),
-    ...(typeof value === 'number' ? { min: 0 } : {}),
+    ...(typeof value === 'number' ? numberControlAttributes(path) : {}),
     onInput: /** @param {Event} event */ (event) => {
       const input = /** @type {HTMLInputElement} */ (event.currentTarget);
       if (typeof value !== 'number') {

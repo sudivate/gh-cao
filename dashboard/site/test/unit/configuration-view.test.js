@@ -965,6 +965,78 @@ describe('Configuration dashboard view', () => {
     rendered.remove();
   });
 
+  it('keeps numbers outside the policy schema bounds out of the draft and flags the control', () => {
+    const rendered = renderConfigurationView(context({
+      document: {
+        version: 1,
+        'control-plane': { defaults: { 'max-repositories': 7 }, marketplace: { 'cache-ttl-seconds': 300 } }
+      },
+      raw: '',
+      diagnostics: []
+    }));
+    if (!rendered) throw new Error('configuration view did not render');
+    document.body.append(rendered);
+
+    const repositories = /** @type {HTMLInputElement} */ (
+      rendered.querySelector('#configuration-control-plane-defaults-max-repositories')
+    );
+    const ttl = /** @type {HTMLInputElement} */ (
+      rendered.querySelector('#configuration-control-plane-marketplace-cache-ttl-seconds')
+    );
+    expect([repositories.min, repositories.max, repositories.step]).toEqual(['1', '1000', '1']);
+    expect([ttl.min, ttl.max, ttl.step]).toEqual(['30', '86400', '1']);
+
+    for (const [input, rejected] of /** @type {const} */ ([
+      [repositories, '0'], [repositories, '99999'], [repositories, '2.5'], [ttl, '5'], [ttl, '99999']
+    ])) {
+      input.value = rejected;
+      input.dispatchEvent(new Event('input'));
+      expect(input.getAttribute('aria-invalid'), rejected).toBe('true');
+      expect(rendered.querySelector('.configuration-edit-status')?.textContent, rejected).toBe('No changes');
+    }
+
+    repositories.value = '50';
+    repositories.dispatchEvent(new Event('input'));
+    ttl.value = '2000';
+    ttl.dispatchEvent(new Event('input'));
+    expect(repositories.hasAttribute('aria-invalid')).toBe(false);
+    expect(ttl.hasAttribute('aria-invalid')).toBe(false);
+    expect(rendered.querySelector('.configuration-edit-status')?.textContent).toBe('Modified locally');
+    rendered.remove();
+  });
+
+  it('keeps number setting constraints aligned with the published policy schema', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const { NUMBER_SETTING_CONSTRAINTS } = await import('../../src/components/configuration-view.js');
+    const schema = JSON.parse(readFileSync(resolve(process.cwd(), '../../.github/workflows/shared/cao.schema.json'), 'utf8'));
+    /** @param {string} path */
+    const bounds = (path) => NUMBER_SETTING_CONSTRAINTS.find((entry) => entry.pattern.test(path));
+    /** @param {{ minimum: number, maximum?: number } | undefined} actual @param {{ minimum: number, maximum?: number }} expected */
+    const expectBounds = (actual, expected) => {
+      expect(actual?.minimum).toBe(expected.minimum);
+      expect(actual?.maximum).toBe(expected.maximum);
+    };
+    for (const path of [
+      'control-plane.defaults.max-repositories',
+      'control-plane.campaigns.c.max-repositories',
+      'control-plane.workflows.w.max-repositories',
+      'control-plane.operations.o.max-repositories'
+    ]) expectBounds(bounds(path), schema.$defs.maxRepositories);
+    for (const path of [
+      'control-plane.defaults.rollout-percent',
+      'control-plane.campaigns.c.rollout-percent',
+      'control-plane.workflows.w.rollout-percent'
+    ]) expectBounds(bounds(path), schema.$defs.rolloutPercent);
+    expectBounds(bounds('control-plane.defaults.monthly-ai-credit-budget'), schema.$defs.monthlyAiCreditBudget);
+    expectBounds(bounds('control-plane.marketplace.cache-ttl-seconds'), schema.$defs.marketplace.properties['cache-ttl-seconds']);
+    expectBounds(
+      bounds('control-plane.campaigns.c.workflow-values.0.api-requests'),
+      schema.$defs.campaignPolicy.properties['workflow-values'].items.properties['api-requests']
+    );
+    expectBounds(bounds('control-plane.web.host.target.replicas'), schema.$defs.hostTarget.properties.replicas);
+  });
+
   it('keeps a text value the policy schema rejects out of the draft and flags the control', () => {
     const rendered = renderConfigurationView(context({
       document: { version: 1, 'gh-aw-version': 'v1.4.8', 'control-plane': { web: { favicon: './favicon.svg' } } },
