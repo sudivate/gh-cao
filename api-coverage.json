@@ -64,5 +64,5 @@
       "src": "server/internal/collect/projector_remote_value_history.go"
     }
   ],
-  "note": "run 53219106956: api-surface run (dependabot alerts); scanned value collectors only"
+  "note": "run 53245320388: realism run (failed request count); no API scan changes"
 }

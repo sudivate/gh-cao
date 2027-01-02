@@ -1,0 +1,12 @@
+{
+  "id": "failed-request-count",
+  "outcome": "proposed",
+  "run_id": "53245320388",
+  "history": [
+    {
+      "run_id": "53245320388",
+      "outcome": "proposed",
+      "notes": "history_failed_requests.go: two-cohort quantile-table mixture (118 recent + 113 earlier); sim 5/8/12/18/31 -> 6/8/10/12/15 vs real recent 9/10/11/13/16; success fit test restricted to successes"
+    }
+  ]
+}

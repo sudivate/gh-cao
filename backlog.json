@@ -402,10 +402,10 @@
       "id": "failed-request-count",
       "kind": "realism",
       "title": "Failed-session request count: sim p5/p50/p95 5/12/30 (success-shaped) vs real 10/11/15 (62 failed pi, 2026-12-31); wall-request copula now couples to it",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 2,
-      "evidence": "run 52986170443: 62 failed pi attempts, firewall.token_usage events p5/p25/p50/p75/p95 10/10/11/13/15",
-      "pr": null
+      "evidence": "run 52986170443: 62 failed pi attempts, firewall.token_usage events p5/p25/p50/p75/p95 10/10/11/13/15 | run 53245320388: 56 failed pi attempts 2027-01-01/02 p5/p50/p95 9/11/16; implemented history_failed_requests.go mixture of 2 quantile tables; sim 5/12/31 -> 6/10/15",
+      "pr": "Model the request count of failed agent sessions"
     },
     {
       "id": "pi-engine-window-cohort",
@@ -441,6 +441,24 @@
       "status": "todo",
       "priority": 5,
       "evidence": "collect/projector_remote_value_history.go:322; simulator has no timeline route",
+      "pr": null
+    },
+    {
+      "id": "failed-tool-calls",
+      "kind": "realism",
+      "title": "Failed-session tool calls: sim p5/p50/p95 1/2/14 vs real 5/8/12 (56 failed pi, 2027-01-01/02)",
+      "status": "todo",
+      "priority": 2,
+      "evidence": "run 53245320388: tool.execution_start per failed attempt 5/7/8/10/12; sim local tool augmentation only applies to successes",
+      "pr": null
+    },
+    {
+      "id": "failed-output-tokens",
+      "kind": "realism",
+      "title": "Failed-session output tokens: sim p50 24k/p95 90k vs real p50 4.4k (per-request output 400 vs sim 2k)",
+      "status": "todo",
+      "priority": 2,
+      "evidence": "run 53245320388: pooled failed-session-usage distribution; sim probe n=1500 out 5.5k/14k/24k/40k/90k",
       "pr": null
     }
   ],
