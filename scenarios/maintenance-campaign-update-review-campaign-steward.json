@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "maintenance-campaign-update-review-campaign-steward",
+  "area": "maintenance-campaigns",
+  "task": "On Updates > Campaigns, filter to campaign packages with an update available and preview the Update command",
+  "persona": "campaign steward",
+  "expected": "Only packages with update available are listed with a correct count; Update opens a command preview",
+  "dimensions": {
+    "time_window": "not applicable (package inventory)",
+    "entity": "campaign packages",
+    "path": "maintenance-campaigns > Update filter > Update available > Apply > Update dialog",
+    "data_condition": "default synthetic data, one of three packages with update available, one with unknown versions"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "maintenance-update-planner-platform-ops",
+  "status": "active",
+  "created_run_id": "53277710157",
+  "runs": [
+    {
+      "run_id": "53277710157",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2027-01-02-09-40-00",
+      "outcome": "fixed",
+      "note": "filtered count read '1 items'; singular noun fixed in card-list-selection/pagination; Update preview needs cao-url, unconfigured in local Aspire (expected)"
+    }
+  ]
+}
