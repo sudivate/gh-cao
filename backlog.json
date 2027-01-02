@@ -419,20 +419,20 @@
     {
       "id": "dependabot-alerts",
       "kind": "api-surface",
-      "title": "Serve the github/gh-aw Dependabot alert list (cursor paging, numeric repository alias, state/severity filters)",
+      "title": "Serve the Dependabot alert and PR search lifecycle (github/gh-aw) in the simulator",
       "status": "in-progress",
       "priority": 3,
-      "evidence": "structural fixture (no mined evidence); consumer collect/native_remote_value_dependabot.go",
-      "pr": "Serve the github/gh-aw Dependabot alert list in the simulator"
+      "evidence": "structural fixture (no mined evidence); consumer collect/native_remote_value_dependabot.go | run 53291946283: re-implemented with PR search (search/issues) on main",
+      "pr": "Serve the Dependabot alert and pull request lifecycle in the simulator"
     },
     {
       "id": "dependabot-pr-search",
       "kind": "api-surface",
       "title": "GET /search/issues for is:pr author:app/dependabot lifecycle (total_count, incomplete_results, closed_at, user, pull_request) for dependabotValueReadPulls",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 3,
       "evidence": "collect/native_remote_value_dependabot.go dependabotValueReadPulls; simulator serves no search/issues",
-      "pr": null
+      "pr": "Serve the Dependabot alert and pull request lifecycle in the simulator"
     },
     {
       "id": "issue-timeline",

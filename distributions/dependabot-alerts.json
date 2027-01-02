@@ -20,7 +20,14 @@
     ],
     "fix_sigma": 1.2,
     "p_fixed": 0.78,
-    "p_dismissed": 0.13
+    "p_dismissed": 0.13,
+    "pr_security_p": 0.3,
+    "pr_security_delay_median_days": 0.3,
+    "pr_version_count_median": 150,
+    "pr_version_mean_gap_days": 2,
+    "pr_merged_p": 0.72,
+    "pr_merged_median_days": 1.3,
+    "pr_closed_median_days": 5
   },
   "quantiles": {
     "critical_fix_days": {
@@ -42,6 +49,6 @@
   "sample_size": 0,
   "evidence_window": "none (structural prior; no Dependabot data in gh aw logs)",
   "source_repositories": [],
-  "fitted_at": "2027-01-01",
-  "run_id": "53219106956"
+  "fitted_at": "2027-01-02",
+  "run_id": "53291946283"
 }

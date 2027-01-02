@@ -48,13 +48,13 @@
     {
       "endpoint": "GET /repos/github/gh-aw/dependabot/alerts (+ /repositories/{id}/dependabot/alerts alias)",
       "status": "simulated",
-      "note": "run 53219106956: cursor paging (after, rel=next), state/severity/per_page/direction/sort=created; other repos 403 disabled; sort=updated, page, before/first/last rejected 400",
+      "note": "run 53219106956: cursor paging (after, rel=next), state/severity/per_page/direction/sort=created; other repos 403 disabled; sort=updated, page, before/first/last rejected 400 | run 53291946283: re-implemented on main (history_dependabot_api.go)",
       "src": "server/internal/collect/native_remote_value_dependabot.go"
     },
     {
       "endpoint": "GET /search/issues (is:pr author:app/dependabot)",
-      "status": "missing",
-      "note": "dependabotValueReadPulls; simulator has no search/issues handler",
+      "status": "simulated",
+      "note": "run 53291946283: history_dependabot_api.go serves is:pr author:app/dependabot repo:github/gh-aw with created/is:open/is:closed, sort=created, 1000 cap, 422 for other queries; search/code etc still 404",
       "src": "server/internal/collect/native_remote_value_dependabot.go"
     },
     {
@@ -64,5 +64,5 @@
       "src": "server/internal/collect/projector_remote_value_history.go"
     }
   ],
-  "note": "run 53245320388: realism run (failed request count); no API scan changes"
+  "note": "run 53291946283: api-surface run (Dependabot lifecycle); source_sha 071b9b9"
 }
