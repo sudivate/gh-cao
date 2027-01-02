@@ -1,0 +1,47 @@
+{
+  "family": "mixture/lognormal (structural prior)",
+  "parameters": {
+    "count_median": 220,
+    "count_sigma": 0.4,
+    "gap_burst_p": 0.35,
+    "gap_burst_mean_days": 0.02,
+    "gap_slow_mean_days": 3.5,
+    "severity_weights": [
+      0.05,
+      0.3,
+      0.45,
+      0.2
+    ],
+    "fix_median_days": [
+      2,
+      4,
+      9,
+      20
+    ],
+    "fix_sigma": 1.2,
+    "p_fixed": 0.78,
+    "p_dismissed": 0.13
+  },
+  "quantiles": {
+    "critical_fix_days": {
+      "p5": 0.3,
+      "p50": 2.07,
+      "p95": 14.83
+    },
+    "medium_fix_days": {
+      "p5": 1.21,
+      "p50": 8.88,
+      "p95": 66.12
+    },
+    "alert_count": {
+      "p5": 107,
+      "p50": 224,
+      "p95": 432
+    }
+  },
+  "sample_size": 0,
+  "evidence_window": "none (structural prior; no Dependabot data in gh aw logs)",
+  "source_repositories": [],
+  "fitted_at": "2027-01-01",
+  "run_id": "53219106956"
+}

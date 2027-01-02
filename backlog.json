@@ -415,6 +415,33 @@
       "priority": 3,
       "evidence": "run 53074393533 window 2026-12-31, 58 pi success jobs: wall p5/p50/p95 120/142/181 s",
       "pr": null
+    },
+    {
+      "id": "dependabot-alerts",
+      "kind": "api-surface",
+      "title": "Serve the github/gh-aw Dependabot alert list (cursor paging, numeric repository alias, state/severity filters)",
+      "status": "in-progress",
+      "priority": 3,
+      "evidence": "structural fixture (no mined evidence); consumer collect/native_remote_value_dependabot.go",
+      "pr": "Serve the github/gh-aw Dependabot alert list in the simulator"
+    },
+    {
+      "id": "dependabot-pr-search",
+      "kind": "api-surface",
+      "title": "GET /search/issues for is:pr author:app/dependabot lifecycle (total_count, incomplete_results, closed_at, user, pull_request) for dependabotValueReadPulls",
+      "status": "todo",
+      "priority": 3,
+      "evidence": "collect/native_remote_value_dependabot.go dependabotValueReadPulls; simulator serves no search/issues",
+      "pr": null
+    },
+    {
+      "id": "issue-timeline",
+      "kind": "api-surface",
+      "title": "GET /repos/{r}/issues/{n}/timeline (daily file diet value collector)",
+      "status": "todo",
+      "priority": 5,
+      "evidence": "collect/projector_remote_value_history.go:322; simulator has no timeline route",
+      "pr": null
     }
   ],
   "notes": "Run 52631455964 (realism) re-implemented failed-run timing on main. Main still lacks job chain/steps/window, failed token profile. Next api-surface: gateway GraphQL/app identity, job-steps."

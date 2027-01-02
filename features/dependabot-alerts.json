@@ -1,0 +1,12 @@
+{
+  "id": "dependabot-alerts",
+  "outcome": "proposed",
+  "run_id": "53219106956",
+  "history": [
+    {
+      "run_id": "53219106956",
+      "outcome": "proposed",
+      "notes": "structural fixture: count lognormal med 220 s .4; gap mixture burst .35 mean .02d / slow 3.5d; severity .05/.30/.45/.20; fix lognormal med 2/4/9/20d sigma 1.2, fixed .78 dismissed .13 auto .09, censored open ~3.6%; verified with production dependabotValueReadAlerts"
+    }
+  ]
+}

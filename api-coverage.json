@@ -23,11 +23,6 @@
       "note": "run 51264222430: session safe_output.request/result events for add_comment/review/assign kinds simulated in the UAS; the REST objects they target are still not served"
     },
     {
-      "endpoint": "dependabot alerts, search/issues (value collectors)",
-      "status": "missing",
-      "note": "not verified this run"
-    },
-    {
       "endpoint": "session safe_output.request (report_incomplete)",
       "status": "simulated",
       "note": "run 51911255687; safe_output.execution events missing"
@@ -49,7 +44,25 @@
       "status": "simulated",
       "note": "run 52919074430: GatewayAPI serves both; numeric workflow IDs unsupported (404)",
       "src": "server/internal/githubapp/webhook_gateway_role.go; webhook_gateway.go"
+    },
+    {
+      "endpoint": "GET /repos/github/gh-aw/dependabot/alerts (+ /repositories/{id}/dependabot/alerts alias)",
+      "status": "simulated",
+      "note": "run 53219106956: cursor paging (after, rel=next), state/severity/per_page/direction/sort=created; other repos 403 disabled; sort=updated, page, before/first/last rejected 400",
+      "src": "server/internal/collect/native_remote_value_dependabot.go"
+    },
+    {
+      "endpoint": "GET /search/issues (is:pr author:app/dependabot)",
+      "status": "missing",
+      "note": "dependabotValueReadPulls; simulator has no search/issues handler",
+      "src": "server/internal/collect/native_remote_value_dependabot.go"
+    },
+    {
+      "endpoint": "GET /repos/{r}/issues/{n}/timeline",
+      "status": "missing",
+      "note": "daily file diet collector",
+      "src": "server/internal/collect/projector_remote_value_history.go"
     }
   ],
-  "note": "run 53179623112: realism run (agent job window); inventory not re-scanned"
+  "note": "run 53219106956: api-surface run (dependabot alerts); scanned value collectors only"
 }
