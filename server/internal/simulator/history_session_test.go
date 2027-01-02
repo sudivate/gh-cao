@@ -172,8 +172,12 @@ func TestHistoryTurnAndProxyRequestCountDistributions(t *testing.T) {
 			if turns < 1 || turns > requests {
 				t.Fatalf("turn count %d outside [1, %d] for run %d", turns, requests, run.ID)
 			}
-			counts = append(counts, requests)
-			turnCounts = append(turnCounts, turns)
+			// The request and turn fits describe successful attempts; failed
+			// sessions have their own request fit (history_failed_requests.go).
+			if *run.Conclusion == "success" {
+				counts = append(counts, requests)
+				turnCounts = append(turnCounts, turns)
+			}
 			if turns == requests {
 				equal++
 			} else {
@@ -181,8 +185,8 @@ func TestHistoryTurnAndProxyRequestCountDistributions(t *testing.T) {
 			}
 		}
 	}
-	if len(counts) < 3000 {
-		t.Fatalf("insufficient sampled traces: %d", len(counts))
+	if len(counts) < 1500 {
+		t.Fatalf("insufficient sampled successful traces: %d", len(counts))
 	}
 	if equal == 0 || distinct == 0 {
 		t.Fatal("expected both equal and distinct turn/request counts")

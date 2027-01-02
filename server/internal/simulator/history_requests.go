@@ -14,6 +14,9 @@ const (
 // attempts on 2026-12-07 UTC (successful agent-phase proxy requests, excluding
 // routing classification). Bound the far tail to keep synthetic traces small.
 func historyRequestCount(run HistoricalRun, seed int64, slots int) int {
+	if run.Conclusion != nil && *run.Conclusion == "failure" {
+		return historyFailedRequestCount(run, seed)
+	}
 	rng := rand.New(rand.NewPCG(uint64(seed)^0xa6e17c, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 
 	// Draw a uniform rank within the legacy workload slot count's bucket.
