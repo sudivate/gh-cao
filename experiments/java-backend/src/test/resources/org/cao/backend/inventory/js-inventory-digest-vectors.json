@@ -1,0 +1,51 @@
+{
+ "repositories": [
+  {
+   "id": 30,
+   "full_name": "acme/web",
+   "archived": false,
+   "disabled": false,
+   "private": true,
+   "pushed_at": "2026-01-02T03:04:05Z",
+   "default_branch": "main"
+  },
+  {
+   "id": 7,
+   "full_name": "acme/payments-api",
+   "archived": true,
+   "disabled": false,
+   "private": false,
+   "pushed_at": null,
+   "default_branch": "trunk"
+  },
+  {
+   "id": 9007199254740991,
+   "full_name": "acme/big.id_repo",
+   "archived": false,
+   "disabled": true,
+   "private": true,
+   "pushed_at": "2025-12-31T23:59:59Z",
+   "default_branch": "f\"e\\a/té \u0001😀"
+  },
+  {
+   "id": 13,
+   "full_name": "acme/lone",
+   "archived": false,
+   "disabled": false,
+   "private": false,
+   "pushed_at": null,
+   "default_branch": "x\ud800y\udc00"
+  },
+  {
+   "id": 12,
+   "full_name": "acme/empty",
+   "archived": false,
+   "disabled": false,
+   "private": false,
+   "pushed_at": null,
+   "default_branch": "a\tb\nc\b\f\r"
+  }
+ ],
+ "version": "sha256:2ff7986e1607c9b2b08dd3d73f6bfc0892ff1592786ea8e274d699e0f666108b",
+ "empty": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

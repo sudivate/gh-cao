@@ -17,6 +17,11 @@ The fail-closed policy/authority kernel for the control-plane subset of
   default, exact-target and worker-ceiling narrowing, and narrowing-only dispatch
   requests (widening throws `PolicyException`; expected denials return stable reasons).
 
+- `inventory` package and `OrchestratorPlanner`: the authorized orchestrator effective record
+  (§6.3) — JS-compatible inventory version, cell/batch selection, effective repository caps, candidate
+  repositories and worker eligibility — over domain contracts (`InventorySource`, `WorkflowCatalog`) that have
+  only in-memory test implementations. `control-plane.inventory` is parsed. No GitHub adapter exists yet.
+
 - `operational` package: PostgreSQL adapter for the operational `AuditLog`
   (`specs/server-operational-storage.md`): tamper-evident SHA-256 hash chain compatible with the Go
   canonical record bytes, anchors, namespace isolation, runtime-versus-owner separation

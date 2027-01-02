@@ -8,8 +8,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.regex.Pattern;
 
 /**
- * Builds the derived effective record of specs/control-architecture.md §6.3. Only denials and worker
- * records are supported; orchestrator and standalone records need inventory and are rejected explicitly.
+ * Builds the derived effective record of specs/control-architecture.md §6.3. Worker records and denials
+ * are built here; authorized orchestrator records need inventory and are built by
+ * {@link OrchestratorPlanner}. Standalone records are rejected explicitly.
  */
 public final class EffectiveRecord {
     public static final int SCHEMA_VERSION = 1;
@@ -23,20 +24,41 @@ public final class EffectiveRecord {
         if (workflowSha == null || !SHA.matcher(workflowSha).matches()) {
             throw new PolicyException("workflow SHA must be a 40-character lowercase hex commit");
         }
-        if (resolution.role() != Role.WORKER) {
-            throw new PolicyException("orchestrator effective records are not implemented");
+        if (resolution.role() == Role.ORCHESTRATOR && resolution.authorized()) {
+            throw new PolicyException("authorized orchestrator records require inventory; use OrchestratorPlanner");
         }
-        if (resolution.authorized() && parent == null) {
+        if (resolution.role() == Role.WORKER && resolution.authorized() && parent == null) {
             throw new PolicyException("an authorized worker record requires the dispatch envelope");
         }
+        ObjectNode node = common(resolution, workflowSha, clock);
+        ControlPolicy.Worker worker = resolution.worker() == null || policy.campaigns().get(resolution.campaign()) == null
+                ? null : policy.campaigns().get(resolution.campaign()).workers().get(resolution.worker());
+        if (resolution.role() == Role.WORKER) {
+            node.put("worker_enabled", worker != null && worker.enabled());
+            node.put("worker_max_mode", worker == null || worker.maxMode() == null ? "" : worker.maxMode().wire());
+            if (resolution.authorized()) {
+                ObjectNode envelope = node.putObject("dispatch_envelope");
+                envelope.put("mode", parent.mode().wire());
+                envelope.put("max_repositories", parent.maxRepositories());
+                envelope.put("rollout_percent", parent.rolloutPercent());
+                envelope.put("policy_sha256", parent.policyDigest());
+            }
+        }
+        node.putArray("candidate_repositories");
+        node.putArray("worker_workflows");
+        return node;
+    }
+
+    /** Fields shared by every role: identity, effective mode and routing, revision, digest and time. */
+    static ObjectNode common(Resolution resolution, String workflowSha, Clock clock) {
         ObjectNode node = MAPPER.createObjectNode();
         node.put("schema_version", SCHEMA_VERSION);
         node.put("authorized", resolution.authorized());
         node.put("reason", resolution.reason());
-        node.put("control_role", "worker");
+        node.put("control_role", resolution.role() == Role.WORKER ? "worker" : "orchestrator");
         node.put("campaign", resolution.campaign());
-        node.put("worker", resolution.worker());
-        node.put("target_repo", resolution.targetRepository());
+        node.put("worker", resolution.worker() == null ? "" : resolution.worker());
+        node.put("target_repo", resolution.targetRepository() == null ? "" : resolution.targetRepository());
         node.put("safe_output_mode", resolution.mode().wire());
         node.put("safe_output_repo", resolution.authorized() ? resolution.targetRepository() : "");
         node.put("control_repository", resolution.controlRepository());
@@ -45,19 +67,6 @@ public final class EffectiveRecord {
         node.put("effective_max_repos", resolution.maxRepositories());
         node.put("effective_rollout_percent", resolution.rolloutPercent());
         node.put("resolved_at", Instant.now(clock).truncatedTo(ChronoUnit.SECONDS).toString());
-        ControlPolicy.Worker worker = policy.campaigns().get(resolution.campaign()) == null ? null
-                : policy.campaigns().get(resolution.campaign()).workers().get(resolution.worker());
-        node.put("worker_enabled", worker != null && worker.enabled());
-        node.put("worker_max_mode", worker == null || worker.maxMode() == null ? "" : worker.maxMode().wire());
-        if (resolution.authorized()) {
-            ObjectNode envelope = node.putObject("dispatch_envelope");
-            envelope.put("mode", parent.mode().wire());
-            envelope.put("max_repositories", parent.maxRepositories());
-            envelope.put("rollout_percent", parent.rolloutPercent());
-            envelope.put("policy_sha256", parent.policyDigest());
-        }
-        node.putArray("candidate_repositories");
-        node.putArray("worker_workflows");
         return node;
     }
 }

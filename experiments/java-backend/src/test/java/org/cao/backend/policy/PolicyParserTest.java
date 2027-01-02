@@ -88,4 +88,18 @@ class PolicyParserTest {
                 "{\"version\":1,\"control-plane\":{\"campaigns\":{\"c\":{\"workers\":"
                         + "{\"a\":{\"workflow\":\"w\"},\"b\":{\"workflow\":\"w\"}}}}}}")));
     }
+
+    @Test
+    void parsesInventoryBoundsWithDefaultsAndRejectsInvalidValues() {
+        ControlPolicy policy = PolicyParser.parse(bytes(MINIMAL));
+        assertEquals(new ControlPolicy.Inventory(1000, 1, 0, 100_000, 0), policy.inventory());
+        ControlPolicy custom = PolicyParser.parse(bytes(
+                "{\"version\":1,\"control-plane\":{\"inventory\":{\"cell-count\":4,\"cell-index\":3,\"batch-size\":50}}}"));
+        assertEquals(new ControlPolicy.Inventory(1000, 4, 3, 50, 0), custom.inventory());
+        for (String bad : new String[] {"{\"cell-count\":2,\"cell-index\":2}", "{\"max-scan-repositories\":0}",
+            "{\"batch-size\":100001}", "{\"batch-index\":-1}", "{\"cell-count\":1001}", "{\"extra\":1}", "[]"}) {
+            assertThrows(PolicyException.class, () -> PolicyParser.parse(bytes(
+                    "{\"version\":1,\"control-plane\":{\"inventory\":" + bad + "}}")), bad);
+        }
+    }
 }

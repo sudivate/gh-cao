@@ -81,6 +81,20 @@ public final class PolicyResolver {
                 policy.digest());
     }
 
+    static boolean ownerAllowed(ControlPolicy.Scope scope, String controlRepository, String repository) {
+        String owner = repository.substring(0, repository.indexOf('/'));
+        List<String> owners = scope.owners().isEmpty()
+                ? List.of(controlRepository.substring(0, controlRepository.indexOf('/')))
+                : scope.owners();
+        return owners.stream().anyMatch(candidate -> candidate.equalsIgnoreCase(owner));
+    }
+
+    static boolean inScope(ControlPolicy.Scope scope, String controlRepository, String repository) {
+        return ownerAllowed(scope, controlRepository, repository)
+                && (scope.repositories().isEmpty()
+                        || scope.repositories().stream().anyMatch(candidate -> candidate.equalsIgnoreCase(repository)));
+    }
+
     /** Owners default to the control repository owner; owner and repository lists are cumulative. */
     static void validateScope(ControlPolicy.Scope scope, String controlRepository, String target) {
         String normalized = target.toLowerCase(Locale.ROOT);
