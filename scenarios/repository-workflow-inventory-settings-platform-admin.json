@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repository-workflow-inventory-settings-platform-admin",
+  "area": "repositories",
+  "task": "From a repository detail page, review its workflow inventory, runs, settings and insights tabs and confirm totals match the repository list",
+  "persona": "platform admin",
+  "expected": "Workflow inventory, runs, compiler settings and insights tabs populate for the repository; run and AIC totals match the repository list; no errors",
+  "dimensions": {
+    "time_window": "1 week",
+    "entity": "single repository, workflow inventory and settings",
+    "path": "repositories > repository detail > Workflows, Runs, Settings, Insights tabs",
+    "data_condition": "default synthetic data, runs without a recorded conclusion, no upgrade feed"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repository-drilldown-oncall-owner",
+  "status": "active",
+  "created_run_id": "53233083908",
+  "runs": [
+    {
+      "run_id": "53233083908",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2027-01-02-02-25-00",
+      "outcome": "expected-empty",
+      "note": "tabs populated and consistent (28 runs, $0.92); blank conclusion for null-conclusion runs and unavailable upgrade status are simulator/expected"
+    }
+  ]
+}
